@@ -26,23 +26,24 @@ describe.each(['typescript', 'tsx'])('%s untyped function-type parameter names',
     () => {
       const cpuMeasurements: DeepReturnCpuMeasurement[] = [];
       const deadline = performance.now() + parseHangCeilingMs;
-      parseCpuTime(32_000, deadline, cpuMeasurements);
-      parseCpuTime(32_000, deadline, cpuMeasurements);
+      parseCpuTime(40_000, deadline, cpuMeasurements);
+      parseCpuTime(40_000, deadline, cpuMeasurements);
       const smaller: number[] = [];
       const larger: number[] = [];
       for (let sample = 0; sample < 5; sample++) {
-        smaller.push(parseCpuTime(16_000, deadline, cpuMeasurements));
-        larger.push(parseCpuTime(32_000, deadline, cpuMeasurements));
+        smaller.push(parseCpuTime(4000, deadline, cpuMeasurements));
+        larger.push(parseCpuTime(40_000, deadline, cpuMeasurements));
       }
-      // Thread CPU time includes foreground GC and allocation overhead. A median prevents a single
-      // unusually fast or slow sample from deciding whether parser growth is superlinear.
+      // Thread CPU samples still include runtime and allocation overhead. Compare the fastest
+      // samples at tenfold depth to reduce uneven overhead relative to the linear/quadratic gap
+      // (ratios of 10 and 100); 18 rejects growth faster than about n^1.25.
       process.stdout.write(
         `Deep-return CPU measurements: ${JSON.stringify({ dialect, measurements: cpuMeasurements })}\n`
       );
-      const smallerMedian = smaller.toSorted((a, b) => a - b)[2]!;
-      const largerMedian = larger.toSorted((a, b) => a - b)[2]!;
-      expect(largerMedian, `parse CPU samples (microseconds): ${JSON.stringify({ smaller, larger })}`).toBeLessThan(
-        3 * smallerMedian
+      const smallerFastest = Math.min(...smaller);
+      const largerFastest = Math.min(...larger);
+      expect(largerFastest, `parse CPU samples (microseconds): ${JSON.stringify({ smaller, larger })}`).toBeLessThan(
+        18 * smallerFastest
       );
     },
     2 * parseHangCeilingMs
