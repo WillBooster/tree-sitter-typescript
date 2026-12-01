@@ -2093,7 +2093,7 @@ module.exports = function defineGrammar(dialect) {
 
       module: ($) => seq('module', $._module),
 
-      internal_module: ($) => seq('namespace', $._module),
+      internal_module: ($) => prec.dynamic(1, seq('namespace', $._module)),
 
       global_declaration: ($) =>
         seq(
