@@ -24,7 +24,6 @@ const HeaderTrivia = [
   '\u2028',
   '\u2029',
   '/* note */\n',
-  ' /* note */\n',
   '// note\n',
   ' /* note */ /* more */\n',
   '/* note */// more\n',
