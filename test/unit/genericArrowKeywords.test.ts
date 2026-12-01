@@ -43,9 +43,9 @@ test('requires a line break before a constraint on a readonly-named parameter', 
   try {
     for (const [trivia, hasError] of [
       [' ', true],
-      [' /* note */ ', true],
+      [' /* first */ /* second */ ', true],
       ['\n', false],
-      [' /* note\ncontinued */ ', false],
+      [' /* first */ /* second\ncontinued */ ', false],
     ] as const) {
       const source = `const fn = <readonly${trivia}extends T>() => value;`;
       const tree = parser.parse(source)!;

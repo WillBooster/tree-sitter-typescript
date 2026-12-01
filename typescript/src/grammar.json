@@ -32045,169 +32045,115 @@
           }
         },
         {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "FIELD",
-                  "name": "name",
-                  "content": {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "SYMBOL",
-                        "name": "_type_identifier"
-                      },
-                      {
-                        "type": "ALIAS",
-                        "content": {
-                          "type": "CHOICE",
-                          "members": [
-                            {
-                              "type": "STRING",
-                              "value": "abstract"
-                            },
-                            {
-                              "type": "STRING",
-                              "value": "as"
-                            },
-                            {
-                              "type": "STRING",
-                              "value": "satisfies"
-                            },
-                            {
-                              "type": "STRING",
-                              "value": "any"
-                            },
-                            {
-                              "type": "STRING",
-                              "value": "number"
-                            },
-                            {
-                              "type": "STRING",
-                              "value": "boolean"
-                            },
-                            {
-                              "type": "STRING",
-                              "value": "string"
-                            },
-                            {
-                              "type": "STRING",
-                              "value": "symbol"
-                            },
-                            {
-                              "type": "STRING",
-                              "value": "bigint"
-                            },
-                            {
-                              "type": "STRING",
-                              "value": "unknown"
-                            },
-                            {
-                              "type": "STRING",
-                              "value": "never"
-                            },
-                            {
-                              "type": "STRING",
-                              "value": "object"
-                            },
-                            {
-                              "type": "SYMBOL",
-                              "name": "undefined"
-                            },
-                            {
-                              "type": "STRING",
-                              "value": "unique"
-                            },
-                            {
-                              "type": "STRING",
-                              "value": "keyof"
-                            },
-                            {
-                              "type": "STRING",
-                              "value": "infer"
-                            },
-                            {
-                              "type": "SYMBOL",
-                              "name": "_contextual_type_identifier"
-                            }
-                          ]
-                        },
-                        "named": true,
-                        "value": "type_identifier"
-                      }
-                    ]
-                  }
-                },
-                {
-                  "type": "FIELD",
-                  "name": "constraint",
-                  "content": {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "SYMBOL",
-                        "name": "constraint"
-                      },
-                      {
-                        "type": "BLANK"
-                      }
-                    ]
-                  }
-                }
-              ]
-            },
-            {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "FIELD",
-                  "name": "name",
-                  "content": {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "STRING",
-                      "value": "readonly"
-                    },
-                    "named": true,
-                    "value": "type_identifier"
-                  }
-                },
-                {
+          "type": "FIELD",
+          "name": "name",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_type_identifier"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
                   "type": "CHOICE",
                   "members": [
                     {
-                      "type": "SEQ",
-                      "members": [
-                        {
-                          "type": "SYMBOL",
-                          "name": "_readonly_constraint_start"
-                        },
-                        {
-                          "type": "FIELD",
-                          "name": "constraint",
-                          "content": {
-                            "type": "ALIAS",
-                            "content": {
-                              "type": "SYMBOL",
-                              "name": "_readonly_constraint"
-                            },
-                            "named": true,
-                            "value": "constraint"
-                          }
-                        }
-                      ]
+                      "type": "STRING",
+                      "value": "abstract"
                     },
                     {
-                      "type": "BLANK"
+                      "type": "STRING",
+                      "value": "as"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "satisfies"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "any"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "number"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "boolean"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "string"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "symbol"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "bigint"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "unknown"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "never"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "object"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "undefined"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "unique"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "keyof"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "infer"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_readonly_type_parameter_name"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_contextual_type_identifier"
                     }
                   ]
-                }
-              ]
-            }
-          ]
+                },
+                "named": true,
+                "value": "type_identifier"
+              }
+            ]
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "constraint",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "constraint"
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
+          }
         },
         {
           "type": "FIELD",
@@ -32255,19 +32201,6 @@
               "value": ":"
             }
           ]
-        },
-        {
-          "type": "SYMBOL",
-          "name": "type"
-        }
-      ]
-    },
-    "_readonly_constraint": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "STRING",
-          "value": "extends"
         },
         {
           "type": "SYMBOL",
@@ -56449,7 +56382,7 @@
     },
     {
       "type": "SYMBOL",
-      "name": "_readonly_constraint_start"
+      "name": "_readonly_type_parameter_name"
     }
   ],
   "inline": [
