@@ -32029,67 +32029,72 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "REPEAT",
-          "content": {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "STRING",
-                "value": "const"
-              },
-              {
-                "type": "STRING",
-                "value": "in"
-              },
-              {
-                "type": "STRING",
-                "value": "out"
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "STRING",
+                    "value": "const"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "in"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "out"
+                  }
+                ]
               }
-            ]
-          }
-        },
-        {
-          "type": "FIELD",
-          "name": "name",
-          "content": {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "_type_identifier"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "STRING",
-                      "value": "abstract"
+            },
+            {
+              "type": "FIELD",
+              "name": "name",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "_type_identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "STRING",
+                          "value": "abstract"
+                        },
+                        {
+                          "type": "STRING",
+                          "value": "as"
+                        },
+                        {
+                          "type": "STRING",
+                          "value": "satisfies"
+                        },
+                        {
+                          "type": "STRING",
+                          "value": "bigint"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "_contextual_type_identifier"
+                        }
+                      ]
                     },
-                    {
-                      "type": "STRING",
-                      "value": "as"
-                    },
-                    {
-                      "type": "STRING",
-                      "value": "satisfies"
-                    },
-                    {
-                      "type": "STRING",
-                      "value": "bigint"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "_contextual_type_identifier"
-                    }
-                  ]
-                },
-                "named": true,
-                "value": "type_identifier"
+                    "named": true,
+                    "value": "type_identifier"
+                  }
+                ]
               }
-            ]
-          }
+            }
+          ]
         },
         {
           "type": "FIELD",
@@ -35226,10 +35231,6 @@
       "type_predicate"
     ],
     [
-      "primary_type",
-      "type_parameter"
-    ],
-    [
       "accessibility_modifier",
       "primary_type"
     ],
@@ -35643,6 +35644,10 @@
     [
       "jsx_namespace_name",
       "predefined_type"
+    ],
+    [
+      "primary_type",
+      "type_parameter"
     ],
     [
       "predefined_type",
@@ -56883,6 +56888,12 @@
       {
         "type": "STRING",
         "value": "enum"
+      }
+    ],
+    "type_parameter_names": [
+      {
+        "type": "STRING",
+        "value": "readonly"
       }
     ]
   }

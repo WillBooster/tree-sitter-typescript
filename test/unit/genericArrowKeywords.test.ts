@@ -41,23 +41,34 @@ const h = <readonly = T>() => value;
 test('requires a line break before a constraint on a readonly-named parameter', async () => {
   const parser = new Parser().setLanguage(await loadCurrentWasmBuild('typescript'));
   try {
-    for (const [trivia, hasError] of [
-      [' ', true],
-      [' /* first */ /* second */ ', true],
-      ['\n', false],
-      [' /* first */ /* second\ncontinued */ ', false],
-    ] as const) {
-      const source = `const fn = <readonly${trivia}extends T>() => value;`;
-      const tree = parser.parse(source)!;
-      try {
-        expect(tree.rootNode.hasError, source).toBe(hasError);
-        if (!hasError) {
-          const parameter = tree.rootNode.descendantsOfType('type_parameter')[0];
-          expect(parameter?.childForFieldName('name')?.text, source).toBe('readonly');
-          expect(parameter?.childForFieldName('constraint')?.text, source).toBe('extends T');
+    for (const template of [
+      'const fn = <PARAM>() => value;',
+      'const fn = <T, PARAM>() => value;',
+      'const fn = <const PARAM>() => value;',
+      'const fn = async <T, PARAM>() => value;',
+      'function fn<T, PARAM>() {}',
+      'type Fn = <T, PARAM>() => T;',
+      'interface I<T, PARAM> {}',
+    ]) {
+      for (const [trivia, hasError] of [
+        [' ', true],
+        [' /* first */ /* second */ ', true],
+        ['\n', false],
+        [' /* first */ /* second\ncontinued */ ', false],
+      ] as const) {
+        const source = template.replace('PARAM', `readonly${trivia}extends T`);
+        const tree = parser.parse(source)!;
+        try {
+          expect(tree.rootNode.hasError, source).toBe(hasError);
+          if (!hasError) {
+            const parameter = tree.rootNode
+              .descendantsOfType('type_parameter')
+              .find((node) => node.childForFieldName('name')?.text === 'readonly');
+            expect(parameter?.childForFieldName('constraint')?.text, source).toBe('extends T');
+          }
+        } finally {
+          tree.delete();
         }
-      } finally {
-        tree.delete();
       }
     }
   } finally {

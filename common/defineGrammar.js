@@ -4,6 +4,7 @@ const JavaScript = require('../javascript/grammar');
 const TYPE_MODULE_KEYWORDS = ['in', 'out', 'abstract', 'as', 'satisfies', 'is', 'asserts', 'bigint'];
 
 const PREDEFINED_TYPE_NAMES = ['any', 'number', 'boolean', 'string', 'symbol', 'bigint', 'unknown', 'never', 'object'];
+const TYPE_PARAMETER_MODIFIERS = ['const', 'in', 'out'];
 
 const TYPESCRIPT_CONTEXTUAL_TYPE_NAMES = [
   'accessor',
@@ -337,7 +338,6 @@ module.exports = function defineGrammar(dialect) {
       [$.call_expression, $._type_query_call_expression_in_type_annotation],
       [$._arrow_predefined_parent_start, $._arrow_predefined_function_start],
       [$.primary_type, $.type_predicate],
-      [$.primary_type, $.type_parameter],
       [$.accessibility_modifier, $.primary_type],
       [$.override_modifier, $.primary_type],
       [$.infer_type],
@@ -456,18 +456,26 @@ module.exports = function defineGrammar(dialect) {
       [$.array_pattern, $._non_rest_pattern],
       [$.array_pattern, $._type_arguments_target, $.predefined_type],
       [$.jsx_namespace_name, $.predefined_type],
-      [$.predefined_type, $.type_parameter],
-      ...(dialect === 'typescript' ? [[$.literal_type, $.type_parameter]] : []),
+      ...(dialect === 'typescript'
+        ? [
+            [$.primary_type, $._type_parameter_header],
+            [$.predefined_type, $._type_parameter_header],
+            [$.literal_type, $._type_parameter_header],
+          ]
+        : [
+            [$.primary_type, $.type_parameter],
+            [$.predefined_type, $.type_parameter],
+          ]),
 
       [$._template_literal_type_head],
       [$._template_literal_type_head, $._template_string_head],
-      ...(dialect === 'typescript'
-        ? [[$.primary_type, $.type_parameter]]
-        : [
+      ...(dialect === 'tsx'
+        ? [
             [$.jsx_opening_element, $.type_parameter],
             [$.jsx_opening_element, $.jsx_self_closing_element, $.type_parameter],
             [$.jsx_namespace_name, $.primary_type],
-          ]),
+          ]
+        : []),
       [$.primary_expression, $.call_expression, $.instantiation_expression],
     ],
 
@@ -486,6 +494,7 @@ module.exports = function defineGrammar(dialect) {
     reserved: {
       as_type_names: () => ['const'],
       assertion_bindings: () => [...JavaScript.grammar.reserved.global, 'enum'],
+      type_parameter_names: () => ['readonly'],
     },
 
     rules: withSharedHeads({
@@ -2630,6 +2639,13 @@ module.exports = function defineGrammar(dialect) {
 
       type_parameter: ($) => typeParameter($, dialect),
 
+      ...(dialect === 'typescript'
+        ? {
+            _type_parameter_header: ($) =>
+              choice(seq(choice(...TYPE_PARAMETER_MODIFIERS), $._type_parameter_header), typeParameterName($, dialect)),
+          }
+        : {}),
+
       default_type: ($) => seq('=', $.type),
 
       constraint: ($) => seq(choice('extends', ':'), $.type),
@@ -2669,8 +2685,7 @@ module.exports = function defineGrammar(dialect) {
 
       // A type name may be a reserved word, which TypeScript reports only as a semantic error. The reserved words must be
       // allowed on the identifier inside the alias: around the alias, the keyword token still wins in the lexer.
-      _type_identifier: ($) =>
-        alias(choice(reserved('properties', $.identifier), 'out', 'is', 'asserts'), $.type_identifier),
+      _type_identifier: ($) => typeIdentifier($, 'properties'),
 
       _type_reference_identifier: ($) =>
         choice(
@@ -2798,22 +2813,31 @@ function guardedTypeArgumentOpening($) {
 }
 
 function typeParameter($, dialect) {
+  return seq(
+    dialect === 'typescript'
+      ? $._type_parameter_header
+      : seq(repeat(choice(...TYPE_PARAMETER_MODIFIERS)), typeParameterName($, dialect)),
+    field('constraint', optional($.constraint)),
+    field('value', optional($.default_type))
+  );
+}
+
+function typeParameterName($, dialect) {
   const keywordNames =
     dialect === 'typescript'
       ? [...PREDEFINED_TYPE_NAMES, $.undefined, 'unique', 'keyof', 'infer', $._readonly_type_parameter_name]
       : ['bigint'];
-  return seq(
-    repeat(choice('const', 'in', 'out')),
-    field(
-      'name',
-      choice(
-        $._type_identifier,
-        alias(choice('abstract', 'as', 'satisfies', ...keywordNames, $._contextual_type_identifier), $.type_identifier)
-      )
-    ),
-    field('constraint', optional($.constraint)),
-    field('value', optional($.default_type))
+  return field(
+    'name',
+    choice(
+      dialect === 'typescript' ? typeIdentifier($, 'type_parameter_names') : $._type_identifier,
+      alias(choice('abstract', 'as', 'satisfies', ...keywordNames, $._contextual_type_identifier), $.type_identifier)
+    )
   );
+}
+
+function typeIdentifier($, reservation) {
+  return alias(choice(reserved(reservation, $.identifier), 'out', 'is', 'asserts'), $.type_identifier);
 }
 
 function typeArguments($, opening, allowConst = false) {
