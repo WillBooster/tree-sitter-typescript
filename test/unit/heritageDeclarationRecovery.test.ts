@@ -17,13 +17,15 @@ const Declarations = [
   ['interface 日本 {}', 'interface_declaration'],
   [String.raw`interface \u0049 {}`, 'interface_declaration'],
 ] as const;
-const Headers = [
-  ['class C extends Base<\n', true],
-  ['class C extends Base</* note */\n', true],
-  ['class C extends Base< /* note */\n', true],
-  ['class C extends Base<// note\n', true],
-  ['class C extends Base<T> {}\n', false],
-] as const;
+const SingleCommentTrivia = [' ', '\n', '\r', '\u2028', '\u2029', '/* note */\n', ' /* note */\n', '// note\n'];
+const DeclarationBoundaryTrivia = [
+  ' /* note */ /* more */\n',
+  '/* note */// more\n',
+  '// note\n/** documentation */\n',
+  '\n// note\n',
+  '\n/* note */\n',
+  '/* note\ncontinued */',
+];
 const Sentinel = 'export const sentinel = 2;';
 const ValidTypes = [
   'interface',
@@ -68,13 +70,23 @@ for (const dialect of ['typescript', 'tsx'] as const) {
         for (const gap of Trivia) {
           const withTrivia = declaration.replace(/\b(interface|enum|let|function)(\*?) /, `$1$2${gap}`);
           const following = withTrivia + '\n' + Sentinel;
-          for (const [header, hasError] of Headers) {
-            const source = header + following;
-            const tree = parser.parse(source)!;
-            try {
-              checkFollowing(tree, source, withTrivia, kind, hasError);
-            } finally {
-              tree.delete();
+          const trivia =
+            declaration.startsWith('let') || declaration.startsWith('async')
+              ? SingleCommentTrivia
+              : [...SingleCommentTrivia, ...DeclarationBoundaryTrivia];
+          for (const name of ['C', 'C<T>']) {
+            const headers = [
+              ...trivia.map((gap) => [`class ${name} extends Base<${gap}`, true] as const),
+              [`class ${name} extends Base<T> {}\n`, false] as const,
+            ];
+            for (const [header, hasError] of headers) {
+              const source = header + following;
+              const tree = parser.parse(source)!;
+              try {
+                checkFollowing(tree, source, withTrivia, kind, hasError);
+              } finally {
+                tree.delete();
+              }
             }
           }
         }
