@@ -37,3 +37,30 @@ const h = <readonly = T>() => value;
     parser.delete();
   }
 });
+
+test('requires a line break before a constraint on a readonly-named parameter', async () => {
+  const parser = new Parser().setLanguage(await loadCurrentWasmBuild('typescript'));
+  try {
+    for (const [trivia, hasError] of [
+      [' ', true],
+      [' /* note */ ', true],
+      ['\n', false],
+      [' /* note\ncontinued */ ', false],
+    ] as const) {
+      const source = `const fn = <readonly${trivia}extends T>() => value;`;
+      const tree = parser.parse(source)!;
+      try {
+        expect(tree.rootNode.hasError, source).toBe(hasError);
+        if (!hasError) {
+          const parameter = tree.rootNode.descendantsOfType('type_parameter')[0];
+          expect(parameter?.childForFieldName('name')?.text, source).toBe('readonly');
+          expect(parameter?.childForFieldName('constraint')?.text, source).toBe('extends T');
+        }
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});

@@ -188,6 +188,7 @@ module.exports = function defineGrammar(dialect) {
       $._as_query_root_start,
       $._as_compound_type_operand_start,
       $._as_intersection_type_operand_start,
+      $._readonly_constraint_start,
     ],
 
     supertypes: ($, previous) => [
@@ -2633,6 +2634,8 @@ module.exports = function defineGrammar(dialect) {
 
       constraint: ($) => seq(choice('extends', ':'), $.type),
 
+      _readonly_constraint: ($) => seq('extends', $.type),
+
       construct_signature: ($) =>
         prec.dynamic(
           1,
@@ -2798,11 +2801,8 @@ function guardedTypeArgumentOpening($) {
 
 function typeParameter($, dialect) {
   const keywordNames =
-    dialect === 'typescript'
-      ? [...PREDEFINED_TYPE_NAMES, $.undefined, 'unique', 'keyof', 'infer', 'readonly']
-      : ['bigint'];
-  return seq(
-    repeat(choice('const', 'in', 'out')),
+    dialect === 'typescript' ? [...PREDEFINED_TYPE_NAMES, $.undefined, 'unique', 'keyof', 'infer'] : ['bigint'];
+  const ordinary = seq(
     field(
       'name',
       choice(
@@ -2810,7 +2810,21 @@ function typeParameter($, dialect) {
         alias(choice('abstract', 'as', 'satisfies', ...keywordNames, $._contextual_type_identifier), $.type_identifier)
       )
     ),
-    field('constraint', optional($.constraint)),
+    field('constraint', optional($.constraint))
+  );
+  return seq(
+    repeat(choice('const', 'in', 'out')),
+    dialect === 'typescript'
+      ? choice(
+          ordinary,
+          seq(
+            field('name', alias('readonly', $.type_identifier)),
+            optional(
+              seq($._readonly_constraint_start, field('constraint', alias($._readonly_constraint, $.constraint)))
+            )
+          )
+        )
+      : ordinary,
     field('value', optional($.default_type))
   );
 }
