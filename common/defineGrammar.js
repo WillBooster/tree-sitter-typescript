@@ -4,8 +4,8 @@ const JavaScript = require('../javascript/grammar');
 const TUPLE_KEYWORDS = JavaScript.grammar.reserved.global.filter(
   ({ value }) => !['this', 'true', 'false', 'null', 'typeof', 'function', 'const', 'import', 'void'].includes(value)
 );
-const TUPLE_LABEL_KEYWORDS = TUPLE_KEYWORDS.filter(({ value }) => value !== 'new');
-const FLOW_TUPLE_TYPE_NAMES = TUPLE_KEYWORDS.filter(({ value }) => value !== 'extends');
+const TUPLE_LABEL_KEYWORDS = [...TUPLE_KEYWORDS.filter(({ value }) => value !== 'new'), 'enum'];
+const FLOW_TUPLE_TYPE_NAMES = [...TUPLE_KEYWORDS.filter(({ value }) => value !== 'extends'), 'enum'];
 
 const TYPE_MODULE_KEYWORDS = ['in', 'out', 'abstract', 'as', 'satisfies', 'is', 'asserts', 'bigint'];
 
@@ -192,6 +192,8 @@ module.exports = function defineGrammar(dialect) {
       $._as_query_root_start,
       $._as_compound_type_operand_start,
       $._as_intersection_type_operand_start,
+      $._escaped_tuple_label,
+      $._escaped_flow_tuple_name,
     ],
 
     supertypes: ($, previous) => [
@@ -2926,6 +2928,8 @@ function tupleRules(dialect) {
     _tuple_label: ($) =>
       choice(
         $.identifier,
+        alias($._escaped_tuple_label, $.identifier),
+        ...(dialect === 'tsx' ? [alias($._escaped_flow_tuple_name, $.identifier)] : []),
         ...(dialect === 'tsx' ? [alias(choice(...TUPLE_LABEL_KEYWORDS), $.identifier)] : []),
         alias(
           choice(
@@ -2981,7 +2985,7 @@ function tupleRules(dialect) {
         alias($._flow_tuple_rest_name, $.rest_type)
       ),
 
-    _flow_tuple_type_name: () => choice(...FLOW_TUPLE_TYPE_NAMES),
+    _flow_tuple_type_name: ($) => choice(...FLOW_TUPLE_TYPE_NAMES, $._escaped_flow_tuple_name),
     _flow_tuple_optional_name: ($) => seq(alias($._flow_tuple_type_name, $.type_identifier), '?'),
     _flow_tuple_rest_name: ($) => seq('...', alias($._flow_tuple_type_name, $.type_identifier)),
 

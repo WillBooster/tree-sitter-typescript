@@ -143,6 +143,8 @@ enum TokenType {
     AS_QUERY_ROOT_START,
     AS_COMPOUND_TYPE_OPERAND_START,
     AS_INTERSECTION_TYPE_OPERAND_START,
+    ESCAPED_TUPLE_LABEL,
+    ESCAPED_FLOW_TUPLE_NAME,
 };
 
 static bool scan_let(TSLexer *lexer);
@@ -1686,11 +1688,20 @@ static bool scan_type_reference_arguments_start(TSLexer *lexer, const bool *vali
     char word[16] = {0};
     bool ascii_word = true;
     AssertionIdentifier name_kind = ASSERTION_IDENTIFIER_INVALID;
-    if (valid_symbols[AS_TYPE_REFERENCE_START] || valid_symbols[AS_NON_ARRAY_TYPE_REFERENCE_START] || valid_symbols[AS_CONSTRUCTOR_TYPE_START] || valid_symbols[AS_TYPE_IDENTIFIER_BEFORE_ANGLE] || valid_symbols[AS_NON_ARRAY_TYPE_IDENTIFIER_BEFORE_ANGLE]) {
+    if (valid_symbols[ESCAPED_TUPLE_LABEL] || valid_symbols[AS_TYPE_REFERENCE_START] || valid_symbols[AS_NON_ARRAY_TYPE_REFERENCE_START] || valid_symbols[AS_CONSTRUCTOR_TYPE_START] || valid_symbols[AS_TYPE_IDENTIFIER_BEFORE_ANGLE] || valid_symbols[AS_NON_ARRAY_TYPE_IDENTIFIER_BEFORE_ANGLE]) {
         bool escaped = false;
         if (private_name) return false;
         name_kind = scan_assertion_identifier(lexer, word, &escaped);
         if (name_kind == ASSERTION_IDENTIFIER_INVALID) return false;
+        if (valid_symbols[ESCAPED_TUPLE_LABEL] && escaped && name_kind == ASSERTION_IDENTIFIER_WORD &&
+            assertion_binding_word_is_reserved(word) && !WORD_EQ(word, "function")) {
+            bool flow_name = valid_symbols[ESCAPED_FLOW_TUPLE_NAME] && !WORD_EQ(word, "const") && !WORD_EQ(word, "extends") &&
+                             !WORD_EQ(word, "true") && !WORD_EQ(word, "false") && !WORD_EQ(word, "null") &&
+                             !WORD_EQ(word, "typeof") && !WORD_EQ(word, "void");
+            lexer->mark_end(lexer);
+            lexer->result_symbol = flow_name ? ESCAPED_FLOW_TUPLE_NAME : ESCAPED_TUPLE_LABEL;
+            return true;
+        }
         ascii_word = name_kind == ASSERTION_IDENTIFIER_WORD && !escaped;
     } else if (assertion_return || valid_symbols[TYPE_IDENTIFIER_BEFORE_ANGLE] || valid_symbols[CONST_GENERIC_NAME] || valid_symbols[AS_CONST_TYPE] || valid_symbols[AS_CONST_ASSERTION] || valid_symbols[AS_CONST_QUALIFIED_NAME]) {
         if (private_name || !scan_type_identifier_name(lexer, word, sizeof(word), &ascii_word)) return false;
@@ -4424,7 +4435,7 @@ static inline bool external_scanner_scan(void *payload, TSLexer *lexer, const bo
         return ret;
     }
 
-    if ((valid_symbols[AS_TYPE_PREDICATE_START] || valid_symbols[AS_THIS_TYPE_PREDICATE_START] || valid_symbols[AS_ASSERTS_START] || valid_symbols[AS_ASSERTS_PREDICATE_START] || valid_symbols[AS_CONST_TYPE] || valid_symbols[AS_CONST_ASSERTION] || valid_symbols[AS_CONST_QUALIFIED_NAME] || valid_symbols[AS_TYPE_REFERENCE_START] || valid_symbols[AS_NON_ARRAY_TYPE_REFERENCE_START] || valid_symbols[AS_CONSTRUCTOR_TYPE_START] || valid_symbols[AS_TYPE_IDENTIFIER_BEFORE_ANGLE] || valid_symbols[AS_NON_ARRAY_TYPE_IDENTIFIER_BEFORE_ANGLE] || valid_symbols[CONST_GENERIC_NAME] || valid_symbols[TYPE_REFERENCE_ARGUMENTS_START] || valid_symbols[TYPE_IDENTIFIER_BEFORE_ANGLE] || valid_symbols[ABSTRACT_CONSTRUCTOR_PREFIX] || valid_symbols[CONDITIONAL_PREDEFINED_PARAMETER_NAME] ||
+    if ((valid_symbols[ESCAPED_TUPLE_LABEL] || valid_symbols[AS_TYPE_PREDICATE_START] || valid_symbols[AS_THIS_TYPE_PREDICATE_START] || valid_symbols[AS_ASSERTS_START] || valid_symbols[AS_ASSERTS_PREDICATE_START] || valid_symbols[AS_CONST_TYPE] || valid_symbols[AS_CONST_ASSERTION] || valid_symbols[AS_CONST_QUALIFIED_NAME] || valid_symbols[AS_TYPE_REFERENCE_START] || valid_symbols[AS_NON_ARRAY_TYPE_REFERENCE_START] || valid_symbols[AS_CONSTRUCTOR_TYPE_START] || valid_symbols[AS_TYPE_IDENTIFIER_BEFORE_ANGLE] || valid_symbols[AS_NON_ARRAY_TYPE_IDENTIFIER_BEFORE_ANGLE] || valid_symbols[CONST_GENERIC_NAME] || valid_symbols[TYPE_REFERENCE_ARGUMENTS_START] || valid_symbols[TYPE_IDENTIFIER_BEFORE_ANGLE] || valid_symbols[ABSTRACT_CONSTRUCTOR_PREFIX] || valid_symbols[CONDITIONAL_PREDEFINED_PARAMETER_NAME] ||
          ((valid_symbols[PREDEFINED_PARAMETER_NAME] || valid_symbols[PREDEFINED_ANNOTATED_NAME]) && (lexer->lookahead == 'b' || lexer->lookahead == 'u' || lexer->lookahead == 'n'))) && !valid_symbols[ERROR_RECOVERY]) {
         return scan_type_reference_name(scanner, lexer, valid_symbols);
     }

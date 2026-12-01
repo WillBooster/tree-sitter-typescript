@@ -28959,6 +28959,10 @@
                   {
                     "type": "STRING",
                     "value": "with"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "enum"
                   }
                 ]
               },
@@ -28975,6 +28979,15 @@
         {
           "type": "SYMBOL",
           "name": "identifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_escaped_tuple_label"
+          },
+          "named": true,
+          "value": "identifier"
         },
         {
           "type": "ALIAS",
@@ -29317,6 +29330,14 @@
         {
           "type": "STRING",
           "value": "with"
+        },
+        {
+          "type": "STRING",
+          "value": "enum"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_escaped_flow_tuple_name"
         }
       ]
     },
@@ -56904,6 +56925,14 @@
     {
       "type": "SYMBOL",
       "name": "_as_intersection_type_operand_start"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_escaped_tuple_label"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_escaped_flow_tuple_name"
     }
   ],
   "inline": [
