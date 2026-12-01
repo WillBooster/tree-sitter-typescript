@@ -825,13 +825,10 @@ module.exports = function defineGrammar(dialect) {
         if (guardIndex === -1) {
           throw new Error('JavaScript await_expression must have a bare _await_operand_end member');
         }
-        return {
-          ...previous,
-          content: {
-            ...previous.content,
-            content: seq(...members.map((member, index) => (index === guardIndex ? optional(member) : member))),
-          },
-        };
+        return prec.dynamic(4, {
+          ...previous.content,
+          content: seq(...members.map((member, index) => (index === guardIndex ? optional(member) : member))),
+        });
       },
 
       primary_expression: ($) =>

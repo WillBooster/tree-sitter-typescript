@@ -25,7 +25,11 @@ for (const dialect of ['typescript', 'tsx']) {
     try {
       const language = await loadCurrentWasmBuild(dialect);
       parser.setLanguage(language);
-      for (const source of [Source, Source.replace('as number', 'satisfies number')]) {
+      const sources = [Source, Source.replace('as number', 'satisfies number')];
+      if (dialect === 'typescript') {
+        sources.push('async function f() { await <object>((x: T) => x); await <undefined>(x => x); }');
+      }
+      for (const source of sources) {
         const tree = parser.parse(source)!;
         try {
           checkAwaitedOperands(tree, source, dialect);

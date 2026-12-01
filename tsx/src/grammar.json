@@ -7815,7 +7815,7 @@
     },
     "await_expression": {
       "type": "PREC_DYNAMIC",
-      "value": 3,
+      "value": 4,
       "content": {
         "type": "PREC_RIGHT",
         "value": "unary_void",
