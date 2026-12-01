@@ -146,6 +146,10 @@ enum TokenType {
     READONLY_TYPE_PARAMETER_NAME,
     ASYNC_AWAIT_CONTEXT,
     EXTERNAL_MODULE_SEEN,
+    PROGRAM_GOAL_HEADER,
+    PROGRAM_GOAL_BODY,
+    MODULE_GOAL_START,
+    MODULE_GOAL_END,
 };
 
 static bool scan_let(TSLexer *lexer);
@@ -164,6 +168,7 @@ typedef struct {
     bool heritage_type_pending;
     bool default_declaration_pending;
     bool external_module_seen;
+    bool module_goal;
     FunctionContext functions;
 } Scanner;
 
@@ -186,12 +191,12 @@ static inline unsigned external_scanner_serialize(void *payload, char *buffer) {
     Scanner *scanner = (Scanner *)payload;
     unsigned function_bytes = function_context_serialize(&scanner->functions, buffer + 3);
     if (!function_bytes && !scanner->automatic_semicolon_pending && !scanner->heritage_type_pending &&
-        !scanner->default_declaration_pending && !scanner->external_module_seen) {
+        !scanner->default_declaration_pending && !scanner->external_module_seen && !scanner->module_goal) {
         return 0;
     }
     buffer[0] = (char)scanner->automatic_semicolon_pending;
     buffer[1] = (char)scanner->heritage_type_pending;
-    buffer[2] = (char)(scanner->default_declaration_pending | (scanner->external_module_seen << 1));
+    buffer[2] = (char)(scanner->default_declaration_pending | (scanner->external_module_seen << 1) | (scanner->module_goal << 2));
     return 3 + function_bytes;
 }
 
@@ -201,6 +206,7 @@ static inline void external_scanner_deserialize(void *payload, const char *buffe
     scanner->heritage_type_pending = length > 1 && buffer[1];
     scanner->default_declaration_pending = length > 2 && (buffer[2] & 1);
     scanner->external_module_seen = length > 2 && (buffer[2] & 2);
+    scanner->module_goal = length > 2 && (buffer[2] & 4);
     function_context_deserialize(&scanner->functions, length >= 3 ? buffer + 3 : buffer, length >= 3 ? length - 3 : 0);
 }
 
@@ -4077,7 +4083,7 @@ static bool has_type_angle_opening(const bool *valid_symbols) {
 static bool scan_type_angle_opening(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
     lexer->mark_end(lexer);
     if (valid_symbols[ASYNC_AWAIT_CONTEXT] && !valid_symbols[ERROR_RECOVERY] &&
-        (scanner->functions.depth ? function_context_async(&scanner->functions) : scanner->external_module_seen)) {
+        (scanner->functions.depth ? function_context_async(&scanner->functions) : scanner->module_goal)) {
         lexer->result_symbol = ASYNC_AWAIT_CONTEXT;
         return true;
     }
@@ -4184,15 +4190,50 @@ static bool scan_class_extends_end(TSLexer *lexer, const bool *valid_symbols) {
     return true;
 }
 
+static bool may_have_module_indicator(TSLexer *lexer) {
+    while (!lexer_eof(lexer)) {
+        const char *remaining = lexer->lookahead == 'i' ? "import"
+            : lexer->lookahead == 'e' ? "export" : NULL;
+        if (!remaining) {
+            advance(lexer);
+            continue;
+        }
+        while (*remaining && lexer->lookahead == *remaining) {
+            advance(lexer);
+            remaining++;
+        }
+        if (!*remaining) return true;
+    }
+    return false;
+}
+
 static inline bool external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
     Scanner *scanner = (Scanner *)payload;
 
-    if (valid_symbols[EXTERNAL_MODULE_SEEN] && !valid_symbols[ERROR_RECOVERY] &&
-        !(valid_symbols[TEMPLATE_CHARS] && valid_symbols[AUTOMATIC_SEMICOLON])) {
-        scanner->external_module_seen = true;
-        lexer->mark_end(lexer);
-        lexer->result_symbol = EXTERNAL_MODULE_SEEN;
-        return true;
+    if (!valid_symbols[ERROR_RECOVERY] && !(valid_symbols[TEMPLATE_CHARS] && valid_symbols[AUTOMATIC_SEMICOLON])) {
+        if (valid_symbols[MODULE_GOAL_START]) {
+            lexer->mark_end(lexer);
+            if (!may_have_module_indicator(lexer)) return false;
+            scanner->module_goal = true;
+            lexer->result_symbol = MODULE_GOAL_START;
+            return true;
+        }
+        if (valid_symbols[PROGRAM_GOAL_HEADER] || valid_symbols[PROGRAM_GOAL_BODY]) {
+            lexer->result_symbol = valid_symbols[PROGRAM_GOAL_HEADER] ? PROGRAM_GOAL_HEADER : PROGRAM_GOAL_BODY;
+            lexer->mark_end(lexer);
+            return true;
+        }
+        if (valid_symbols[EXTERNAL_MODULE_SEEN]) {
+            scanner->external_module_seen = true;
+            lexer->mark_end(lexer);
+            lexer->result_symbol = EXTERNAL_MODULE_SEEN;
+            return true;
+        }
+        if (valid_symbols[MODULE_GOAL_END] && scanner->external_module_seen && lexer->eof(lexer)) {
+            lexer->mark_end(lexer);
+            lexer->result_symbol = MODULE_GOAL_END;
+            return true;
+        }
     }
 
     if (valid_symbols[CLASS_EXTENDS_END] && !valid_symbols[ERROR_RECOVERY] &&
@@ -4481,6 +4522,12 @@ static inline bool external_scanner_scan(void *payload, TSLexer *lexer, const bo
     while (is_whitespace(lexer->lookahead)) {
         suffix_line_break |= is_line_terminator(lexer->lookahead);
         skip(lexer);
+    }
+    if (valid_symbols[MODULE_GOAL_END] && scanner->external_module_seen &&
+        !valid_symbols[ERROR_RECOVERY] && lexer_eof(lexer)) {
+        lexer->mark_end(lexer);
+        lexer->result_symbol = MODULE_GOAL_END;
+        return true;
     }
     if (valid_symbols[GLOBAL_DECLARATION_START] && !valid_symbols[ERROR_RECOVERY] &&
         (lexer->lookahead == 'g' || lexer->lookahead == '\\')) {

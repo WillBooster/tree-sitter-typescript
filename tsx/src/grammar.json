@@ -22,17 +22,8 @@
         {
           "type": "REPEAT",
           "content": {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "_statement"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "_external_module_statement"
-              }
-            ]
+            "type": "SYMBOL",
+            "name": "_statement"
           }
         }
       ]
@@ -12529,6 +12520,75 @@
           "value": ";"
         }
       ]
+    },
+    "_script_program": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_script_head"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_program_goal_body"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_statement"
+          }
+        }
+      ]
+    },
+    "_module_program": {
+      "type": "PREC_DYNAMIC",
+      "value": 1,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "_module_head"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "_program_goal_body"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "_module_goal_start"
+          },
+          {
+            "type": "REPEAT",
+            "content": {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_statement"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_external_module_statement"
+                }
+              ]
+            }
+          },
+          {
+            "type": "SYMBOL",
+            "name": "_module_goal_end"
+          }
+        ]
+      }
+    },
+    "_script_head": {
+      "type": "SYMBOL",
+      "name": "_program_goal_header"
+    },
+    "_module_head": {
+      "type": "SYMBOL",
+      "name": "_program_goal_header"
     },
     "_external_module_statement": {
       "type": "PREC_DYNAMIC",
@@ -35234,6 +35294,10 @@
   ],
   "conflicts": [
     [
+      "_script_head",
+      "_module_head"
+    ],
+    [
       "_extends_primary",
       "_extends_call",
       "_extends_instantiation"
@@ -56408,6 +56472,22 @@
     {
       "type": "SYMBOL",
       "name": "_external_module_seen"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_program_goal_header"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_program_goal_body"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_module_goal_start"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_module_goal_end"
     }
   ],
   "inline": [

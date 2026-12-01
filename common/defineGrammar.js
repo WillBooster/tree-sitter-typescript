@@ -192,6 +192,10 @@ module.exports = function defineGrammar(dialect) {
       $._readonly_type_parameter_name,
       $._async_await_context,
       $._external_module_seen,
+      $._program_goal_header,
+      $._program_goal_body,
+      $._module_goal_start,
+      $._module_goal_end,
     ],
 
     supertypes: ($, previous) => [
@@ -328,6 +332,7 @@ module.exports = function defineGrammar(dialect) {
       ]),
 
     conflicts: ($, previous) => [
+      [$._script_head, $._module_head],
       [$._extends_primary, $._extends_call, $._extends_instantiation],
       [$._extends_primary, $._extends_call, $._extends_new, $._extends_argumentless_new, $._extends_instantiation],
       [$._type_arguments_target, $._const_assertion_non_array_type],
@@ -500,10 +505,37 @@ module.exports = function defineGrammar(dialect) {
     },
 
     rules: withSharedHeads({
-      program: ($) => seq(optional($.hash_bang_line), repeat(choice($._statement, $._external_module_statement))),
+      program: ($, previous) =>
+        dialect === 'typescript'
+          ? seq(optional($.hash_bang_line), choice($._script_program, $._module_program))
+          : previous,
+
+      _script_program: ($) => seq($._script_head, $._program_goal_body, repeat($._statement)),
+
+      _module_program: ($) =>
+        prec.dynamic(
+          1,
+          seq(
+            $._module_head,
+            $._program_goal_body,
+            $._module_goal_start,
+            repeat(choice($._statement, $._external_module_statement)),
+            $._module_goal_end
+          )
+        ),
+
+      // Reduce both goals before the common marker so the scanner can try the module goal on its own branch.
+      _script_head: ($) => $._program_goal_header,
+
+      _module_head: ($) => $._program_goal_header,
 
       _external_module_statement: ($) =>
         prec.dynamic(1, seq(choice($.import_statement, $.export_statement), $._external_module_seen)),
+
+      meta_property: ($, previous) =>
+        dialect === 'typescript'
+          ? choice(seq('new', '.', 'target'), seq('import', '.', 'meta', $._external_module_seen))
+          : previous,
 
       _identifier: ($) => choice(alias($.undefined, $.identifier), $.identifier),
 

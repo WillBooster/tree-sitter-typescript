@@ -46,6 +46,12 @@ for (const dialect of ['typescript', 'tsx']) {
 test.each([
   ['function await<T>(value: T): T { return value; } const value = await<number>(1);', 'call_expression'],
   ['export {}; const value = await<number>(1);', 'await_expression'],
+  ['const value = await<number>(1); export {};\n', 'await_expression'],
+  ['const value = await<number>(1); import "package";\r\n', 'await_expression'],
+  ['const value = await<number>(1); import.meta;', 'await_expression'],
+  ['export const value = await<number>(1);', 'await_expression'],
+  ['export default await<number>(1);', 'await_expression'],
+  ['/* export {} */ const value = await<number>(1);', 'call_expression'],
   ['namespace N { export const n = 0; } const value = await<number>(1);', 'call_expression'],
 ])('uses the declaration context for typed await: %s', async (source, operator) => {
   await Parser.init();
