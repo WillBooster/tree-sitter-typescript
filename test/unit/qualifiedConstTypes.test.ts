@@ -7,6 +7,7 @@ import { loadCurrentWasmBuild } from './wasmBuild.js';
 
 type Ranges = [string, number, number][];
 const Sources = [
+  'const result = value as [typeof: string, ...items: number[]];',
   'const result = value as ? | const.Member;',
   'const result = value as ?A | infer U[Key];',
   'const result = value as ?A | infer U[];',
