@@ -32124,6 +32124,10 @@
                       "value": "infer"
                     },
                     {
+                      "type": "STRING",
+                      "value": "readonly"
+                    },
+                    {
                       "type": "SYMBOL",
                       "name": "_contextual_type_identifier"
                     }

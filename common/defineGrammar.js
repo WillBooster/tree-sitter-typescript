@@ -2798,7 +2798,9 @@ function guardedTypeArgumentOpening($) {
 
 function typeParameter($, dialect) {
   const keywordNames =
-    dialect === 'typescript' ? [...PREDEFINED_TYPE_NAMES, $.undefined, 'unique', 'keyof', 'infer'] : ['bigint'];
+    dialect === 'typescript'
+      ? [...PREDEFINED_TYPE_NAMES, $.undefined, 'unique', 'keyof', 'infer', 'readonly']
+      : ['bigint'];
   return seq(
     repeat(choice('const', 'in', 'out')),
     field(
