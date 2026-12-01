@@ -1716,20 +1716,25 @@ static bool scan_type_reference_arguments_start(TSLexer *lexer, const bool *vali
         if (private_name) return false;
         name_kind = scan_assertion_identifier(lexer, word, &escaped);
         if (name_kind == ASSERTION_IDENTIFIER_INVALID) return false;
-        if (valid_symbols[ESCAPED_TUPLE_LABEL] && escaped && name_kind == ASSERTION_IDENTIFIER_WORD &&
+        if (valid_symbols[ESCAPED_TUPLE_LABEL] && name_kind == ASSERTION_IDENTIFIER_WORD &&
             assertion_binding_word_is_reserved(word) && !WORD_EQ(word, "function")) {
-            bool flow_name = valid_symbols[ESCAPED_FLOW_TUPLE_NAME] && !WORD_EQ(word, "const") && !WORD_EQ(word, "extends") &&
+            bool flow_keyword = !WORD_EQ(word, "const") && !WORD_EQ(word, "extends") &&
                              !WORD_EQ(word, "true") && !WORD_EQ(word, "false") && !WORD_EQ(word, "null") &&
                              !WORD_EQ(word, "typeof") && !WORD_EQ(word, "void");
-            lexer->mark_end(lexer);
-            if (flow_name && valid_symbols[FLOW_TUPLE_REFERENCE_START] && scan_default_trivia(lexer, true, false) &&
-                (lexer->lookahead == '[' || lexer->lookahead == '.' || lexer->lookahead == '<')) {
-                lexer->mark_end_at(lexer, &name_start);
-                lexer->result_symbol = FLOW_TUPLE_REFERENCE_START;
+            bool flow_name = flow_keyword && valid_symbols[ESCAPED_FLOW_TUPLE_NAME];
+            bool raw_flow_name = flow_keyword && !WORD_EQ(word, "this") && !WORD_EQ(word, "import") && !WORD_EQ(word, "new");
+            if (escaped || raw_flow_name) {
+                lexer->mark_end(lexer);
+                if (flow_name && valid_symbols[FLOW_TUPLE_REFERENCE_START] && scan_default_trivia(lexer, true, false) &&
+                    lexer->lookahead != ':' && lexer->lookahead != '?' && lexer->lookahead != ',' && lexer->lookahead != ']') {
+                    lexer->mark_end_at(lexer, &name_start);
+                    lexer->result_symbol = FLOW_TUPLE_REFERENCE_START;
+                    return true;
+                }
+                if (!escaped) return false;
+                lexer->result_symbol = flow_name ? ESCAPED_FLOW_TUPLE_NAME : ESCAPED_TUPLE_LABEL;
                 return true;
             }
-            lexer->result_symbol = flow_name ? ESCAPED_FLOW_TUPLE_NAME : ESCAPED_TUPLE_LABEL;
-            return true;
         }
         ascii_word = name_kind == ASSERTION_IDENTIFIER_WORD && !escaped;
     } else if (assertion_return || valid_symbols[TYPE_IDENTIFIER_BEFORE_ANGLE] || valid_symbols[CONST_GENERIC_NAME] || valid_symbols[AS_CONST_TYPE] || valid_symbols[AS_CONST_ASSERTION] || valid_symbols[AS_CONST_QUALIFIED_NAME]) {
