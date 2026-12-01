@@ -4494,9 +4494,11 @@ static void restart_after_jsx_whitespace(TSLexer *lexer) {
 
 static bool scan_recovery_comment(TSLexer *lexer) {
     while (is_whitespace(lexer->lookahead)) skip(lexer);
-    if (lexer->lookahead != '/' || !scan_default_slash_comment(lexer, true, NULL)) return false;
+    if (lexer->lookahead != '/') return false;
+    bool closed = scan_default_slash_comment(lexer, true, NULL);
+    if (!closed && !lexer_eof(lexer)) return false;
     lexer->mark_end(lexer);
-    lexer->result_symbol = RECOVERY_COMMENT;
+    lexer->result_symbol = closed ? RECOVERY_COMMENT : ERROR_RECOVERY;
     return true;
 }
 
