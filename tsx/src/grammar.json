@@ -3764,10 +3764,6 @@
         },
         {
           "type": "SYMBOL",
-          "name": "internal_module"
-        },
-        {
-          "type": "SYMBOL",
           "name": "primary_expression"
         },
         {

@@ -841,7 +841,7 @@ module.exports = function defineGrammar(dialect) {
       _extends_reserved_identifier: ($) => heritageRule($, expressionReservedIdentifier()),
 
       expression: ($, previous) => {
-        const choices = [$.as_expression, $.satisfies_expression, $.instantiation_expression, $.internal_module];
+        const choices = [$.as_expression, $.satisfies_expression, $.instantiation_expression];
         const members = previous.members;
 
         if (dialect === 'typescript') {
