@@ -188,7 +188,6 @@ module.exports = function defineGrammar(dialect) {
       $._as_query_root_start,
       $._as_compound_type_operand_start,
       $._as_intersection_type_operand_start,
-      $._readonly_type_parameter_constraint,
     ],
 
     supertypes: ($, previous) => [
@@ -2800,7 +2799,8 @@ function guardedTypeArgumentOpening($) {
 function typeParameter($, dialect) {
   const keywordNames =
     dialect === 'typescript' ? [...PREDEFINED_TYPE_NAMES, $.undefined, 'unique', 'keyof', 'infer'] : ['bigint'];
-  const ordinary = seq(
+  return seq(
+    repeat(choice('const', 'in', 'out')),
     field(
       'name',
       choice(
@@ -2808,15 +2808,7 @@ function typeParameter($, dialect) {
         alias(choice('abstract', 'as', 'satisfies', ...keywordNames, $._contextual_type_identifier), $.type_identifier)
       )
     ),
-    field('constraint', optional($.constraint))
-  );
-  const readonly = seq(
-    field('name', alias('readonly', $.type_identifier)),
-    optional(seq($._readonly_type_parameter_constraint, field('constraint', $.constraint)))
-  );
-  return seq(
-    repeat(choice('const', 'in', 'out')),
-    dialect === 'typescript' ? choice(ordinary, readonly) : ordinary,
+    field('constraint', optional($.constraint)),
     field('value', optional($.default_type))
   );
 }

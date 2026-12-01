@@ -10,12 +10,8 @@ test('recognizes keyword-named type parameters before a generic arrow body', asy
   const tree = parser.parse(`const a = <object> () => value;
 const b = <undefined> (value: T) => value;
 const c = <unique extends T, infer, keyof = T> (value: T) => value;
-const d = <readonly /* line
-break */ extends T> (value: T) => value;
-const e = <readonly /* line
-break */ = T> (value: T) => value;
-const f = <object>((value: T) => value);
-const g = <readonly T[]>value;
+const d = <object>((value: T) => value);
+const e = <readonly Box<T>[]>value;
 `)!;
   try {
     expect(tree.rootNode.hasError, tree.rootNode.toString()).toBe(false);
@@ -24,20 +20,12 @@ const g = <readonly T[]>value;
       'arrow_function',
       'arrow_function',
       'arrow_function',
-      'arrow_function',
-      'arrow_function',
       'type_assertion',
       'type_assertion',
     ]);
     expect(
       tree.rootNode.descendantsOfType('type_parameter').map((node) => node.childForFieldName('name')?.text)
-    ).toEqual(['object', 'undefined', 'unique', 'infer', 'keyof', 'readonly', 'readonly']);
-    const missingBreak = parser.parse('const f = <readonly extends T> (value: T) => value;')!;
-    try {
-      expect(missingBreak.rootNode.hasError, missingBreak.rootNode.toString()).toBe(true);
-    } finally {
-      missingBreak.delete();
-    }
+    ).toEqual(['object', 'undefined', 'unique', 'infer', 'keyof']);
   } finally {
     tree.delete();
     parser.delete();
