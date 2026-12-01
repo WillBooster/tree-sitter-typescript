@@ -731,9 +731,8 @@ static bool scan_after_line_break(TSLexer *lexer, const bool *valid_symbols, boo
             skip(lexer);
             return lexer->lookahead != '=';
 
-        // Don't insert a semicolon before `in` or `instanceof`, but do insert one
-        // before an identifier.
         case 'i':
+            if (valid_symbols[TYPE_MEMBER_SEMICOLON]) return true;
             skip(lexer);
 
             if (lexer->lookahead != 'n') {

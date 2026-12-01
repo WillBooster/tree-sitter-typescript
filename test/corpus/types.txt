@@ -3744,3 +3744,23 @@ interface C { export(): void }
         (formal_parameters)
         (type_annotation
           (predefined_type))))))
+
+=======================================
+Object members named like binary operators after a newline
+=======================================
+
+type Q = {
+  nin?: string[]
+  in?: string[]
+  instanceof(): void
+}
+
+---
+
+(program
+  (type_alias_declaration
+    (type_identifier)
+    (object_type
+      (property_signature (property_identifier) (type_annotation (array_type (predefined_type))))
+      (property_signature (property_identifier) (type_annotation (array_type (predefined_type))))
+      (method_signature (property_identifier) (formal_parameters) (type_annotation (predefined_type))))))
