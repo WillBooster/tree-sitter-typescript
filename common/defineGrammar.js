@@ -194,6 +194,7 @@ module.exports = function defineGrammar(dialect) {
       $._as_intersection_type_operand_start,
       $._escaped_tuple_label,
       $._escaped_flow_tuple_name,
+      $._flow_tuple_reference_start,
       $._assertion_language_begin,
       $._flow_tuple_member_end,
       $._typescript_type_operator,
@@ -2980,7 +2981,7 @@ function tupleRules(dialect) {
         $._tuple_type_member,
         seq(
           choice(
-            alias($._flow_tuple_type_name, $.type_identifier),
+            $._flow_tuple_value,
             alias($._flow_tuple_optional_name, $.optional_type),
             alias($._flow_tuple_rest_name, $.rest_type)
           ),
@@ -2989,8 +2990,10 @@ function tupleRules(dialect) {
       ),
 
     _flow_tuple_type_name: ($) => choice(...FLOW_TUPLE_TYPE_NAMES, $._escaped_flow_tuple_name),
-    _flow_tuple_optional_name: ($) => seq(alias($._flow_tuple_type_name, $.type_identifier), '?'),
-    _flow_tuple_rest_name: ($) => seq('...', alias($._flow_tuple_type_name, $.type_identifier)),
+    _flow_tuple_value: ($) =>
+      choice(alias($._flow_tuple_type_name, $.type_identifier), seq($._flow_tuple_reference_start, $.type)),
+    _flow_tuple_optional_name: ($) => seq($._flow_tuple_value, '?'),
+    _flow_tuple_rest_name: ($) => seq('...', $._flow_tuple_value),
 
     _tuple_element_type: ($) =>
       choice($._tuple_element_primary, $.function_type, $.readonly_type, $.constructor_type, $.infer_type),

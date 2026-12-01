@@ -4458,10 +4458,6 @@
           "named": true
         },
         {
-          "type": "constructor_type",
-          "named": true
-        },
-        {
           "type": "existential_type",
           "named": true
         },
@@ -4470,19 +4466,11 @@
           "named": true
         },
         {
-          "type": "function_type",
-          "named": true
-        },
-        {
           "type": "generic_type",
           "named": true
         },
         {
           "type": "index_type_query",
-          "named": true
-        },
-        {
-          "type": "infer_type",
           "named": true
         },
         {
@@ -4518,10 +4506,6 @@
           "named": true
         },
         {
-          "type": "readonly_type",
-          "named": true
-        },
-        {
           "type": "template_literal_type",
           "named": true
         },
@@ -4531,6 +4515,10 @@
         },
         {
           "type": "tuple_type",
+          "named": true
+        },
+        {
+          "type": "type",
           "named": true
         },
         {
@@ -4950,10 +4938,6 @@
           "named": true
         },
         {
-          "type": "constructor_type",
-          "named": true
-        },
-        {
           "type": "existential_type",
           "named": true
         },
@@ -4962,19 +4946,11 @@
           "named": true
         },
         {
-          "type": "function_type",
-          "named": true
-        },
-        {
           "type": "generic_type",
           "named": true
         },
         {
           "type": "index_type_query",
-          "named": true
-        },
-        {
-          "type": "infer_type",
           "named": true
         },
         {
@@ -5010,10 +4986,6 @@
           "named": true
         },
         {
-          "type": "readonly_type",
-          "named": true
-        },
-        {
           "type": "template_literal_type",
           "named": true
         },
@@ -5023,6 +4995,10 @@
         },
         {
           "type": "tuple_type",
+          "named": true
+        },
+        {
+          "type": "type",
           "named": true
         },
         {
@@ -5486,10 +5462,6 @@
           "named": true
         },
         {
-          "type": "constructor_type",
-          "named": true
-        },
-        {
           "type": "existential_type",
           "named": true
         },
@@ -5498,19 +5470,11 @@
           "named": true
         },
         {
-          "type": "function_type",
-          "named": true
-        },
-        {
           "type": "generic_type",
           "named": true
         },
         {
           "type": "index_type_query",
-          "named": true
-        },
-        {
-          "type": "infer_type",
           "named": true
         },
         {
@@ -5554,10 +5518,6 @@
           "named": true
         },
         {
-          "type": "readonly_type",
-          "named": true
-        },
-        {
           "type": "required_parameter",
           "named": true
         },
@@ -5575,6 +5535,10 @@
         },
         {
           "type": "tuple_type",
+          "named": true
+        },
+        {
+          "type": "type",
           "named": true
         },
         {

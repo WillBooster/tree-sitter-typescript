@@ -29250,13 +29250,8 @@
               "type": "CHOICE",
               "members": [
                 {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_flow_tuple_type_name"
-                  },
-                  "named": true,
-                  "value": "type_identifier"
+                  "type": "SYMBOL",
+                  "name": "_flow_tuple_value"
                 },
                 {
                   "type": "ALIAS",
@@ -29399,8 +29394,8 @@
         }
       ]
     },
-    "_flow_tuple_optional_name": {
-      "type": "SEQ",
+    "_flow_tuple_value": {
+      "type": "CHOICE",
       "members": [
         {
           "type": "ALIAS",
@@ -29410,6 +29405,28 @@
           },
           "named": true,
           "value": "type_identifier"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_flow_tuple_reference_start"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "type"
+            }
+          ]
+        }
+      ]
+    },
+    "_flow_tuple_optional_name": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_flow_tuple_value"
         },
         {
           "type": "STRING",
@@ -29425,13 +29442,8 @@
           "value": "..."
         },
         {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_flow_tuple_type_name"
-          },
-          "named": true,
-          "value": "type_identifier"
+          "type": "SYMBOL",
+          "name": "_flow_tuple_value"
         }
       ]
     },
@@ -56910,6 +56922,10 @@
     {
       "type": "SYMBOL",
       "name": "_escaped_flow_tuple_name"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_flow_tuple_reference_start"
     },
     {
       "type": "SYMBOL",

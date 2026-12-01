@@ -145,6 +145,7 @@ enum TokenType {
     AS_INTERSECTION_TYPE_OPERAND_START,
     ESCAPED_TUPLE_LABEL,
     ESCAPED_FLOW_TUPLE_NAME,
+    FLOW_TUPLE_REFERENCE_START,
     ASSERTION_LANGUAGE_BEGIN,
     FLOW_TUPLE_MEMBER_END,
     TYPESCRIPT_TYPE_OPERATOR,
@@ -1721,6 +1722,12 @@ static bool scan_type_reference_arguments_start(TSLexer *lexer, const bool *vali
                              !WORD_EQ(word, "true") && !WORD_EQ(word, "false") && !WORD_EQ(word, "null") &&
                              !WORD_EQ(word, "typeof") && !WORD_EQ(word, "void");
             lexer->mark_end(lexer);
+            if (flow_name && valid_symbols[FLOW_TUPLE_REFERENCE_START] && scan_default_trivia(lexer, true, false) &&
+                (lexer->lookahead == '[' || lexer->lookahead == '.' || lexer->lookahead == '<')) {
+                lexer->mark_end_at(lexer, &name_start);
+                lexer->result_symbol = FLOW_TUPLE_REFERENCE_START;
+                return true;
+            }
             lexer->result_symbol = flow_name ? ESCAPED_FLOW_TUPLE_NAME : ESCAPED_TUPLE_LABEL;
             return true;
         }
