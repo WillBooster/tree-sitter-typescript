@@ -2324,15 +2324,15 @@ module.exports = function defineGrammar(dialect) {
       rest_type: ($) => seq('...', $.type),
 
       _tuple_type_member: ($) =>
-        seq(
-          $._type_argument_continuation_start,
-          choice(
-            alias($.tuple_parameter, $.required_parameter),
-            alias($.optional_tuple_parameter, $.optional_parameter),
-            $.optional_type,
-            $.rest_type,
-            $.type
-          )
+        choice(
+          seq(
+            optional($._type_argument_continuation_start),
+            choice(
+              alias($.tuple_parameter, $.required_parameter),
+              alias($.optional_tuple_parameter, $.optional_parameter)
+            )
+          ),
+          seq($._type_argument_continuation_start, choice($.optional_type, $.rest_type, $.type))
         ),
 
       constructor_type: ($) => constructorType($),

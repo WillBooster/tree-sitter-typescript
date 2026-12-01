@@ -29110,44 +29110,71 @@
       ]
     },
     "_tuple_type_member": {
-      "type": "SEQ",
+      "type": "CHOICE",
       "members": [
         {
-          "type": "SYMBOL",
-          "name": "_type_argument_continuation_start"
-        },
-        {
-          "type": "CHOICE",
+          "type": "SEQ",
           "members": [
             {
-              "type": "ALIAS",
-              "content": {
-                "type": "SYMBOL",
-                "name": "tuple_parameter"
-              },
-              "named": true,
-              "value": "required_parameter"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_type_argument_continuation_start"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
             },
             {
-              "type": "ALIAS",
-              "content": {
-                "type": "SYMBOL",
-                "name": "optional_tuple_parameter"
-              },
-              "named": true,
-              "value": "optional_parameter"
-            },
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "tuple_parameter"
+                  },
+                  "named": true,
+                  "value": "required_parameter"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "optional_tuple_parameter"
+                  },
+                  "named": true,
+                  "value": "optional_parameter"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
             {
               "type": "SYMBOL",
-              "name": "optional_type"
+              "name": "_type_argument_continuation_start"
             },
             {
-              "type": "SYMBOL",
-              "name": "rest_type"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "type"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "optional_type"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "rest_type"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "type"
+                }
+              ]
             }
           ]
         }
