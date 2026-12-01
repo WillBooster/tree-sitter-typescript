@@ -29134,7 +29134,7 @@
                   "type": "ALIAS",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "tuple_parameter"
+                    "name": "_assertion_tuple_parameter"
                   },
                   "named": true,
                   "value": "required_parameter"
@@ -29143,7 +29143,7 @@
                   "type": "ALIAS",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "optional_tuple_parameter"
+                    "name": "_assertion_optional_tuple_parameter"
                   },
                   "named": true,
                   "value": "optional_parameter"
@@ -29163,18 +29163,231 @@
               "type": "CHOICE",
               "members": [
                 {
-                  "type": "SYMBOL",
-                  "name": "optional_type"
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_assertion_tuple_optional"
+                  },
+                  "named": true,
+                  "value": "optional_type"
                 },
                 {
-                  "type": "SYMBOL",
-                  "name": "rest_type"
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_assertion_tuple_rest"
+                  },
+                  "named": true,
+                  "value": "rest_type"
                 },
                 {
-                  "type": "SYMBOL",
-                  "name": "type"
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_as_type"
+                      },
+                      "named": true,
+                      "value": "type"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_as_function_type"
+                      },
+                      "named": true,
+                      "value": "type"
+                    }
+                  ]
                 }
               ]
+            }
+          ]
+        }
+      ]
+    },
+    "_assertion_tuple_parameter": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "name",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_assertion_tuple_label"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_tuple_rest_label"
+                },
+                "named": true,
+                "value": "rest_pattern"
+              }
+            ]
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "type",
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_assertion_tuple_annotation"
+            },
+            "named": true,
+            "value": "type_annotation"
+          }
+        }
+      ]
+    },
+    "_assertion_optional_tuple_parameter": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "name",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_assertion_tuple_label"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "?"
+        },
+        {
+          "type": "FIELD",
+          "name": "type",
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_assertion_tuple_annotation"
+            },
+            "named": true,
+            "value": "type_annotation"
+          }
+        }
+      ]
+    },
+    "_assertion_tuple_label": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_tuple_label"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_as_identifier"
+          },
+          "named": true,
+          "value": "identifier"
+        }
+      ]
+    },
+    "_assertion_tuple_annotation": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": ":"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_as_type"
+              },
+              "named": true,
+              "value": "type"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_as_function_type"
+              },
+              "named": true,
+              "value": "type"
+            }
+          ]
+        }
+      ]
+    },
+    "_assertion_tuple_optional": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_as_type"
+              },
+              "named": true,
+              "value": "type"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_as_function_type"
+              },
+              "named": true,
+              "value": "type"
+            }
+          ]
+        },
+        {
+          "type": "STRING",
+          "value": "?"
+        }
+      ]
+    },
+    "_assertion_tuple_rest": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "..."
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_as_type"
+              },
+              "named": true,
+              "value": "type"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_as_function_type"
+              },
+              "named": true,
+              "value": "type"
             }
           ]
         }
@@ -35652,6 +35865,22 @@
     [
       "call_expression",
       "_as_import_call"
+    ],
+    [
+      "_as_primary_type",
+      "_tuple_label"
+    ],
+    [
+      "_as_primary_type",
+      "_assertion_tuple_label"
+    ],
+    [
+      "_const_assertion_readonly_type",
+      "_tuple_label"
+    ],
+    [
+      "_const_assertion_index_type_query",
+      "_tuple_label"
     ],
     [
       "_tuple_label",

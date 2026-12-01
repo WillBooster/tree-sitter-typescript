@@ -437,6 +437,10 @@ module.exports = function defineGrammar(dialect) {
       [$._as_constraint_primary_type, $._const_assertion_constraint_primary_type],
       [$._type_arguments_target, $._as_primary_type],
       [$.call_expression, $._as_import_call],
+      [$._as_primary_type, $._tuple_label],
+      [$._as_primary_type, $._assertion_tuple_label],
+      [$._const_assertion_readonly_type, $._tuple_label],
+      [$._const_assertion_index_type_query, $._tuple_label],
       [$._tuple_label, $.primary_type],
       [$._tuple_label, $.literal_type],
       [$._tuple_label, $.index_type_query],
@@ -2332,12 +2336,38 @@ module.exports = function defineGrammar(dialect) {
           seq(
             optional($._type_argument_continuation_start),
             choice(
-              alias($.tuple_parameter, $.required_parameter),
-              alias($.optional_tuple_parameter, $.optional_parameter)
+              alias($._assertion_tuple_parameter, $.required_parameter),
+              alias($._assertion_optional_tuple_parameter, $.optional_parameter)
             )
           ),
-          seq($._type_argument_continuation_start, choice($.optional_type, $.rest_type, $.type))
+          seq(
+            $._type_argument_continuation_start,
+            choice(
+              alias($._assertion_tuple_optional, $.optional_type),
+              alias($._assertion_tuple_rest, $.rest_type),
+              ordinaryAssertionType($)
+            )
+          )
         ),
+
+      _assertion_tuple_parameter: ($) =>
+        seq(
+          field('name', choice($._assertion_tuple_label, alias($._tuple_rest_label, $.rest_pattern))),
+          field('type', alias($._assertion_tuple_annotation, $.type_annotation))
+        ),
+
+      _assertion_optional_tuple_parameter: ($) =>
+        seq(
+          field('name', $._assertion_tuple_label),
+          '?',
+          field('type', alias($._assertion_tuple_annotation, $.type_annotation))
+        ),
+
+      _assertion_tuple_label: ($) => choice($._tuple_label, alias($._as_identifier, $.identifier)),
+
+      _assertion_tuple_annotation: ($) => seq(':', ordinaryAssertionType($)),
+      _assertion_tuple_optional: ($) => seq(ordinaryAssertionType($), '?'),
+      _assertion_tuple_rest: ($) => seq('...', ordinaryAssertionType($)),
 
       _tuple_type_member: ($) =>
         choice(
