@@ -32416,6 +32416,18 @@
                 {
                   "type": "STRING",
                   "value": "readonly"
+                },
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "_mapped_readonly_continuation"
+                    },
+                    {
+                      "type": "BLANK"
+                    }
+                  ]
                 }
               ]
             },
@@ -56599,6 +56611,10 @@
     {
       "type": "SYMBOL",
       "name": "_as_intersection_type_operand_start"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_mapped_readonly_continuation"
     }
   ],
   "inline": [

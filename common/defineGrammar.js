@@ -186,6 +186,7 @@ module.exports = function defineGrammar(dialect) {
       $._as_query_root_start,
       $._as_compound_type_operand_start,
       $._as_intersection_type_operand_start,
+      $._mapped_readonly_continuation,
     ],
 
     supertypes: ($, previous) => [
@@ -4101,7 +4102,15 @@ function indexSignature($, kind = 'index') {
   );
   return seq(
     ...(classMember ? [optional('static')] : []),
-    optional(classMember ? 'readonly' : seq(field('sign', optional(choice('-', '+'))), 'readonly')),
+    optional(
+      classMember
+        ? 'readonly'
+        : seq(
+            field('sign', optional(choice('-', '+'))),
+            'readonly',
+            ...(kind === 'mapped' ? [optional($._mapped_readonly_continuation)] : [])
+          )
+    ),
     '[',
     kind === 'mapped' ? $.mapped_type_clause : parameter,
     ']',
