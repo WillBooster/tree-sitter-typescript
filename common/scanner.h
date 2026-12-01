@@ -143,6 +143,7 @@ enum TokenType {
     AS_QUERY_ROOT_START,
     AS_COMPOUND_TYPE_OPERAND_START,
     AS_INTERSECTION_TYPE_OPERAND_START,
+    READONLY_TYPE_PARAMETER_CONSTRAINT,
 };
 
 static bool scan_let(TSLexer *lexer);
@@ -4154,8 +4155,20 @@ static bool scan_class_extends_end(TSLexer *lexer, const bool *valid_symbols) {
     return true;
 }
 
+static bool scan_readonly_type_parameter_constraint(TSLexer *lexer) {
+    lexer->mark_end(lexer);
+    bool line_break = false;
+    if (!scan_expression_trivia(lexer, &line_break, NULL)) return false;
+    lexer->result_symbol = READONLY_TYPE_PARAMETER_CONSTRAINT;
+    return lexer->lookahead == ':' || (line_break && lexer->lookahead == 'e' && scan_word(lexer, "extends", false));
+}
+
 static inline bool external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
     Scanner *scanner = (Scanner *)payload;
+
+    if (valid_symbols[READONLY_TYPE_PARAMETER_CONSTRAINT] && !valid_symbols[ERROR_RECOVERY]) {
+        return scan_readonly_type_parameter_constraint(lexer);
+    }
 
     if (valid_symbols[CLASS_EXTENDS_END] && !valid_symbols[ERROR_RECOVERY] &&
         !(valid_symbols[TEMPLATE_CHARS] && valid_symbols[AUTOMATIC_SEMICOLON])) {
