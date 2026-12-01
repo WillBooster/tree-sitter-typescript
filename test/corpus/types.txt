@@ -3747,6 +3747,8 @@ interface C { export(): void }
 
 =======================================
 Object members named like binary operators after a newline
+:language(typescript)
+:language(tsx)
 =======================================
 
 type Q = {
