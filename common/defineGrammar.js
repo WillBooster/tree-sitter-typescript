@@ -2562,27 +2562,28 @@ module.exports = function defineGrammar(dialect) {
       _unprefixed_type_arguments: ($) => typeArguments($, guardedTypeArgumentOpening($)),
       _assertion_type_arguments: ($) => typeArguments($, typeAngleOpening($), true),
 
-      object_type: ($) =>
-        seq(
+      object_type: ($) => {
+        const semicolon = choice(';', $._type_member_semicolon);
+        const separator = choice(',', semicolon);
+        const member = choice(
+          $.property_signature,
+          $.call_signature,
+          $.construct_signature,
+          $.index_signature,
+          $.method_signature
+        );
+        const members = seq(sepBy1(separator, member), optional(separator));
+        return seq(
           choice('{', '{|'),
           optional(
-            seq(
-              optional(choice(',', ';')),
-              sepBy1(
-                choice(',', ';', $._type_member_semicolon),
-                choice(
-                  $.property_signature,
-                  $.call_signature,
-                  $.construct_signature,
-                  $.index_signature,
-                  $.method_signature
-                )
-              ),
-              optional(choice(',', ';', $._type_member_semicolon))
+            choice(
+              seq(optional(choice(',', ';')), members),
+              seq(alias($._mapped_index_signature, $.index_signature), optional(seq(semicolon, optional(members))))
             )
           ),
           choice('}', '|}')
-        ),
+        );
+      },
 
       call_signature: ($) => $._call_signature,
 
@@ -2688,8 +2689,9 @@ module.exports = function defineGrammar(dialect) {
         ),
 
       index_signature: ($) => indexSignature($),
+      _mapped_index_signature: ($) => indexSignature($, 'mapped'),
 
-      _class_index_signature: ($) => indexSignature($, true),
+      _class_index_signature: ($) => indexSignature($, 'class'),
 
       array_type: ($) => seq($.primary_type, '[', ']'),
       tuple_type: ($) => tupleType($),
@@ -4090,7 +4092,8 @@ function decoratedExportClass($, abstract, ambient = false) {
   );
 }
 
-function indexSignature($, classMember = false) {
+function indexSignature($, kind = 'index') {
+  const classMember = kind === 'class';
   const parameter = seq(
     field('name', choice($.identifier, alias($._reserved_identifier, $.identifier))),
     ':',
@@ -4100,7 +4103,7 @@ function indexSignature($, classMember = false) {
     ...(classMember ? [optional('static')] : []),
     optional(classMember ? 'readonly' : seq(field('sign', optional(choice('-', '+'))), 'readonly')),
     '[',
-    classMember ? parameter : choice(parameter, $.mapped_type_clause),
+    kind === 'mapped' ? $.mapped_type_clause : parameter,
     ']',
     field(
       'type',
