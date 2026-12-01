@@ -43,6 +43,27 @@ for (const dialect of ['typescript', 'tsx']) {
   });
 }
 
+test('preserves TypeScript hashbangs before choosing the program goal', async () => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await loadCurrentWasmBuild('typescript'));
+  const hashbang = '#!/usr/bin/env node';
+  try {
+    for (const body of ['', '\nconst value = 1;', '\nconst value = await<number>(1); export {};\n']) {
+      const tree = parser.parse(hashbang + body)!;
+      try {
+        expect(tree.rootNode.hasError).toBe(false);
+        expect(tree.rootNode.firstNamedChild?.type).toBe('hash_bang_line');
+        expect(tree.rootNode.firstNamedChild?.text).toBe(hashbang);
+        if (body.includes('export')) expect(tree.rootNode.descendantsOfType('await_expression')).toHaveLength(1);
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
+
 test.each([
   ['function await<T>(value: T): T { return value; } const value = await<number>(1);', 'call_expression'],
   ['export {}; const value = await<number>(1);', 'await_expression'],

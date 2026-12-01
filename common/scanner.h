@@ -4219,6 +4219,7 @@ static inline bool external_scanner_scan(void *payload, TSLexer *lexer, const bo
             return true;
         }
         if (valid_symbols[PROGRAM_GOAL_HEADER] || valid_symbols[PROGRAM_GOAL_BODY]) {
+            if (valid_symbols[PROGRAM_GOAL_HEADER] && lexer->lookahead == '#') return false;
             lexer->result_symbol = valid_symbols[PROGRAM_GOAL_HEADER] ? PROGRAM_GOAL_HEADER : PROGRAM_GOAL_BODY;
             lexer->mark_end(lexer);
             return true;
