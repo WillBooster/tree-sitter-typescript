@@ -393,6 +393,8 @@ module.exports = function defineGrammar(dialect) {
       [$._type_arguments_target, $._parameter_name, $.primary_type],
       [$._type_arguments_target, $.literal_type],
       [$._postfix_primary_expression, $.literal_type],
+      [$._type_arguments_target, $.literal_type, $.rest_pattern],
+      [$._type_arguments_target, $.predefined_type, $.rest_pattern],
       [$._type_arguments_target, $.primary_type],
       [$._postfix_primary_expression, $.primary_type],
       [$._type_arguments_target, $.predefined_type],
@@ -440,6 +442,7 @@ module.exports = function defineGrammar(dialect) {
       [$._tuple_label, $.index_type_query],
       [$._tuple_label, $.readonly_type],
       [$._tuple_label, $.predefined_type],
+      [$.rest_pattern, $.primary_type, $._type_arguments_target],
 
       [$.object, $.object_pattern, $._object_type_head],
       [$.object, $.object_pattern, $._property_name],
@@ -448,6 +451,7 @@ module.exports = function defineGrammar(dialect) {
       [$.array, $.array_pattern, $._tuple_type_head],
       [$.array_pattern, $._non_rest_pattern, $._type_arguments_target],
       [$.array_pattern, $._non_rest_pattern],
+      [$.array_pattern, $._type_arguments_target, $.predefined_type],
       [$.jsx_namespace_name, $.predefined_type],
       [$.predefined_type, $.type_parameter],
 
@@ -2323,7 +2327,7 @@ module.exports = function defineGrammar(dialect) {
       optional_type: ($) => seq($.type, '?'),
       rest_type: ($) => seq('...', $.type),
 
-      _tuple_type_member: ($) =>
+      _assertion_tuple_member: ($) =>
         choice(
           seq(
             optional($._type_argument_continuation_start),
@@ -2333,6 +2337,15 @@ module.exports = function defineGrammar(dialect) {
             )
           ),
           seq($._type_argument_continuation_start, choice($.optional_type, $.rest_type, $.type))
+        ),
+
+      _tuple_type_member: ($) =>
+        choice(
+          alias($.tuple_parameter, $.required_parameter),
+          alias($.optional_tuple_parameter, $.optional_parameter),
+          $.optional_type,
+          $.rest_type,
+          $.type
         ),
 
       constructor_type: ($) => constructorType($),
@@ -2945,7 +2958,13 @@ function constructorType($, { type = $.type, predicate, asserts, parameters = $.
 }
 
 function tupleType($, start) {
-  return seq(...(start ? [start] : []), '[', commaSep($._tuple_type_member), optional(','), ']');
+  return seq(
+    ...(start ? [start] : []),
+    '[',
+    commaSep(start ? $._assertion_tuple_member : $._tuple_type_member),
+    optional(','),
+    ']'
+  );
 }
 
 function requiredParameter($, name = $._parameter_name) {

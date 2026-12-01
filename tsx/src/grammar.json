@@ -16094,7 +16094,7 @@
               "members": [
                 {
                   "type": "SYMBOL",
-                  "name": "_tuple_type_member"
+                  "name": "_assertion_tuple_member"
                 },
                 {
                   "type": "REPEAT",
@@ -16107,7 +16107,7 @@
                       },
                       {
                         "type": "SYMBOL",
-                        "name": "_tuple_type_member"
+                        "name": "_assertion_tuple_member"
                       }
                     ]
                   }
@@ -29109,7 +29109,7 @@
         }
       ]
     },
-    "_tuple_type_member": {
+    "_assertion_tuple_member": {
       "type": "CHOICE",
       "members": [
         {
@@ -29177,6 +29177,41 @@
               ]
             }
           ]
+        }
+      ]
+    },
+    "_tuple_type_member": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "tuple_parameter"
+          },
+          "named": true,
+          "value": "required_parameter"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "optional_tuple_parameter"
+          },
+          "named": true,
+          "value": "optional_parameter"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "optional_type"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "rest_type"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "type"
         }
       ]
     },
@@ -35473,6 +35508,16 @@
     ],
     [
       "_type_arguments_target",
+      "literal_type",
+      "rest_pattern"
+    ],
+    [
+      "_type_arguments_target",
+      "predefined_type",
+      "rest_pattern"
+    ],
+    [
+      "_type_arguments_target",
       "primary_type"
     ],
     [
@@ -35629,6 +35674,11 @@
       "predefined_type"
     ],
     [
+      "rest_pattern",
+      "primary_type",
+      "_type_arguments_target"
+    ],
+    [
       "object",
       "object_pattern",
       "_object_type_head"
@@ -35655,6 +35705,11 @@
     [
       "array_pattern",
       "_non_rest_pattern"
+    ],
+    [
+      "array_pattern",
+      "_type_arguments_target",
+      "predefined_type"
     ],
     [
       "jsx_namespace_name",
