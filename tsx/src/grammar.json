@@ -29226,7 +29226,7 @@
                 "type": "ALIAS",
                 "content": {
                   "type": "SYMBOL",
-                  "name": "_tuple_rest_label"
+                  "name": "_assertion_tuple_rest_label"
                 },
                 "named": true,
                 "value": "rest_pattern"
@@ -29294,6 +29294,89 @@
           },
           "named": true,
           "value": "identifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_assertion_tuple_operator_label"
+          },
+          "named": true,
+          "value": "identifier"
+        },
+        {
+          "type": "RESERVED",
+          "content": {
+            "type": "SYMBOL",
+            "name": "identifier"
+          },
+          "context_name": "properties"
+        }
+      ]
+    },
+    "_assertion_tuple_operator_label": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_as_constructor_type_start"
+            },
+            {
+              "type": "STRING",
+              "value": "new"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "typeof"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_as_query_root_start"
+            }
+          ]
+        }
+      ]
+    },
+    "_assertion_tuple_rest_label": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "..."
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_assertion_tuple_label"
+            },
+            {
+              "type": "RESERVED",
+              "content": {
+                "type": "SYMBOL",
+                "name": "identifier"
+              },
+              "context_name": "properties"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "STRING",
+                "value": "in"
+              },
+              "named": true,
+              "value": "identifier"
+            }
+          ]
         }
       ]
     },
@@ -35865,6 +35948,19 @@
     [
       "call_expression",
       "_as_import_call"
+    ],
+    [
+      "_tuple_label",
+      "_assertion_tuple_label"
+    ],
+    [
+      "_tuple_label",
+      "_assertion_tuple_label",
+      "_assertion_tuple_rest_label"
+    ],
+    [
+      "_tuple_label",
+      "_assertion_tuple_rest_label"
     ],
     [
       "_as_primary_type",
