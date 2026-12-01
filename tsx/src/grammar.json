@@ -15613,6 +15613,10 @@
             "value": "as"
           },
           {
+            "type": "SYMBOL",
+            "name": "_assertion_language_begin"
+          },
+          {
             "type": "CHOICE",
             "members": [
               {
@@ -15666,24 +15670,6 @@
                 ]
               },
               {
-                "type": "SEQ",
-                "members": [
-                  {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "_as_flow_tuple_type"
-                    },
-                    "named": true,
-                    "value": "tuple_type"
-                  },
-                  {
-                    "type": "SYMBOL",
-                    "name": "_qualified_const_assertion_end"
-                  }
-                ]
-              },
-              {
                 "type": "PREC_DYNAMIC",
                 "value": 1,
                 "content": {
@@ -15706,6 +15692,10 @@
                 }
               }
             ]
+          },
+          {
+            "type": "SYMBOL",
+            "name": "_assertion_language_end"
           },
           {
             "type": "CHOICE",
@@ -20769,6 +20759,10 @@
           {
             "type": "STRING",
             "value": "!"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "_typescript_type_operator"
           }
         ]
       }
@@ -20847,6 +20841,10 @@
             "value": "!"
           },
           {
+            "type": "SYMBOL",
+            "name": "_typescript_type_operator"
+          },
+          {
             "type": "ALIAS",
             "content": {
               "type": "SYMBOL",
@@ -20867,6 +20865,10 @@
           {
             "type": "STRING",
             "value": "!"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "_typescript_type_operator"
           },
           {
             "type": "ALIAS",
@@ -21653,6 +21655,10 @@
           {
             "type": "SYMBOL",
             "name": "_as_unique_operand_start"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "_typescript_type_operator"
           },
           {
             "type": "FIELD",
@@ -22819,6 +22825,10 @@
             "name": "_as_unique_operand_start"
           },
           {
+            "type": "SYMBOL",
+            "name": "_typescript_type_operator"
+          },
+          {
             "type": "FIELD",
             "name": "type",
             "content": {
@@ -23753,6 +23763,10 @@
           {
             "type": "SYMBOL",
             "name": "_as_unique_operand_start"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "_typescript_type_operator"
           },
           {
             "type": "FIELD",
@@ -24887,6 +24901,10 @@
           {
             "type": "SYMBOL",
             "name": "_as_unique_operand_start"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "_typescript_type_operator"
           },
           {
             "type": "FIELD",
@@ -29226,31 +29244,45 @@
           "name": "_tuple_type_member"
         },
         {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_flow_tuple_type_name"
-          },
-          "named": true,
-          "value": "type_identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_flow_tuple_optional_name"
-          },
-          "named": true,
-          "value": "optional_type"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_flow_tuple_rest_name"
-          },
-          "named": true,
-          "value": "rest_type"
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_flow_tuple_type_name"
+                  },
+                  "named": true,
+                  "value": "type_identifier"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_flow_tuple_optional_name"
+                  },
+                  "named": true,
+                  "value": "optional_type"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_flow_tuple_rest_name"
+                  },
+                  "named": true,
+                  "value": "rest_type"
+                }
+              ]
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_flow_tuple_member_end"
+            }
+          ]
         }
       ]
     },
@@ -29616,7 +29648,7 @@
         }
       ]
     },
-    "_as_flow_tuple_type": {
+    "_as_guarded_tuple_type": {
       "type": "SEQ",
       "members": [
         {
@@ -29649,68 +29681,6 @@
                       {
                         "type": "SYMBOL",
                         "name": "_flow_tuple_member"
-                      }
-                    ]
-                  }
-                }
-              ]
-            },
-            {
-              "type": "BLANK"
-            }
-          ]
-        },
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "STRING",
-              "value": ","
-            },
-            {
-              "type": "BLANK"
-            }
-          ]
-        },
-        {
-          "type": "STRING",
-          "value": "]"
-        }
-      ]
-    },
-    "_as_guarded_tuple_type": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "_as_parameter_array_start"
-        },
-        {
-          "type": "STRING",
-          "value": "["
-        },
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "SYMBOL",
-                  "name": "_tuple_type_member"
-                },
-                {
-                  "type": "REPEAT",
-                  "content": {
-                    "type": "SEQ",
-                    "members": [
-                      {
-                        "type": "STRING",
-                        "value": ","
-                      },
-                      {
-                        "type": "SYMBOL",
-                        "name": "_tuple_type_member"
                       }
                     ]
                   }
@@ -35769,14 +35739,6 @@
       "_extends_instantiation"
     ],
     [
-      "_type_arguments_target",
-      "_const_assertion_non_array_type"
-    ],
-    [
-      "_type_arguments_target",
-      "_const_assertion_predefined_type"
-    ],
-    [
       "call_expression",
       "_postfix_expression_target"
     ],
@@ -36167,33 +36129,17 @@
     ],
     [
       "rest_pattern",
-      "_flow_tuple_type_name"
-    ],
-    [
-      "rest_pattern",
       "_type_arguments_target",
       "_tuple_type_name"
     ],
     [
       "_type_arguments_target",
       "_tuple_type_name"
-    ],
-    [
-      "super",
-      "_flow_tuple_type_name"
-    ],
-    [
-      "_non_rest_pattern",
-      "_flow_tuple_type_name"
     ],
     [
       "_non_rest_pattern",
       "_type_arguments_target",
       "_tuple_type_name"
-    ],
-    [
-      "_as_guarded_tuple_type",
-      "_flow_tuple_member"
     ],
     [
       "_tuple_label",
@@ -36202,10 +36148,6 @@
     [
       "_tuple_label",
       "_flow_tuple_type_name"
-    ],
-    [
-      "_as_flow_tuple_type",
-      "_as_guarded_tuple_type"
     ],
     [
       "_type_arguments_target",
@@ -56968,6 +56910,22 @@
     {
       "type": "SYMBOL",
       "name": "_escaped_flow_tuple_name"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_assertion_language_begin"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_flow_tuple_member_end"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_typescript_type_operator"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_assertion_language_end"
     }
   ],
   "inline": [

@@ -145,6 +145,10 @@ enum TokenType {
     AS_INTERSECTION_TYPE_OPERAND_START,
     ESCAPED_TUPLE_LABEL,
     ESCAPED_FLOW_TUPLE_NAME,
+    ASSERTION_LANGUAGE_BEGIN,
+    FLOW_TUPLE_MEMBER_END,
+    TYPESCRIPT_TYPE_OPERATOR,
+    ASSERTION_LANGUAGE_END,
 };
 
 static bool scan_let(TSLexer *lexer);
@@ -156,12 +160,21 @@ static bool is_reserved_word(const char *name);
 static bool assertion_binding_word_is_reserved(const char *word);
 
 typedef struct {
+    uint32_t depth;
+    uint32_t flow_member_depth;
+    uint32_t typescript_operator_depth;
+} AssertionLanguage;
+
+_Static_assert(FUNCTION_CONTEXT_PREFIX_SIZE == 5 + sizeof(AssertionLanguage), "Reserve the assertion state in the scanner buffer");
+
+typedef struct {
     // Serialized because the parser restores the scanner from the state saved with each stack version's last
     // external token.
     // Nested await end tokens must not clear it before the enclosing statement consumes it.
     bool automatic_semicolon_pending;
     bool heritage_type_pending;
     bool default_declaration_pending;
+    AssertionLanguage assertion_language;
     FunctionContext functions;
 } Scanner;
 
@@ -182,23 +195,32 @@ static inline void external_scanner_destroy(void *payload) { ts_free(payload); }
 
 static inline unsigned external_scanner_serialize(void *payload, char *buffer) {
     Scanner *scanner = (Scanner *)payload;
-    unsigned function_bytes = function_context_serialize(&scanner->functions, buffer + 3);
+    bool assertion = scanner->assertion_language.depth != 0;
+    unsigned prefix = assertion ? 3 + sizeof(AssertionLanguage) : 3;
+    unsigned function_bytes = function_context_serialize(&scanner->functions, buffer + prefix);
     if (!function_bytes && !scanner->automatic_semicolon_pending && !scanner->heritage_type_pending &&
-        !scanner->default_declaration_pending) {
-        return 0;
-    }
+        !scanner->default_declaration_pending && !assertion) return 0;
     buffer[0] = (char)scanner->automatic_semicolon_pending;
     buffer[1] = (char)scanner->heritage_type_pending;
-    buffer[2] = (char)scanner->default_declaration_pending;
-    return 3 + function_bytes;
+    buffer[2] = (char)(scanner->default_declaration_pending | (assertion << 1));
+    if (assertion) memcpy(buffer + 3, &scanner->assertion_language, sizeof(AssertionLanguage));
+    return prefix + function_bytes;
 }
 
 static inline void external_scanner_deserialize(void *payload, const char *buffer, unsigned length) {
     Scanner *scanner = (Scanner *)payload;
-    scanner->automatic_semicolon_pending = length > 0 && buffer[0];
-    scanner->heritage_type_pending = length > 1 && buffer[1];
-    scanner->default_declaration_pending = length > 2 && buffer[2];
-    function_context_deserialize(&scanner->functions, length >= 3 ? buffer + 3 : buffer, length >= 3 ? length - 3 : 0);
+    scanner->automatic_semicolon_pending = length >= 1 && buffer[0];
+    scanner->heritage_type_pending = length >= 2 && buffer[1];
+    scanner->default_declaration_pending = length >= 3 && (buffer[2] & 1);
+    unsigned prefix = 3;
+    if (length >= 3 + sizeof(AssertionLanguage) && (buffer[2] & 2)) {
+        memcpy(&scanner->assertion_language, buffer + 3, sizeof(AssertionLanguage));
+        prefix += sizeof(AssertionLanguage);
+    } else {
+        scanner->assertion_language = (AssertionLanguage){0};
+    }
+    function_context_deserialize(&scanner->functions, length >= prefix ? buffer + prefix : buffer,
+                                 length >= prefix ? length - prefix : 0);
 }
 
 static inline void advance(TSLexer *lexer) { lexer->advance(lexer, false); }
@@ -4165,8 +4187,41 @@ static bool scan_class_extends_end(TSLexer *lexer, const bool *valid_symbols) {
     return true;
 }
 
+// Generic arguments and annotations inside an assertion share the ordinary type grammar. An inner Flow-only tuple
+// name must survive those rules until the enclosing assertion can rule out a TypeScript-only operator.
+static bool scan_assertion_language(AssertionLanguage *language, TSLexer *lexer, const bool *valid_symbols) {
+    if (valid_symbols[ASSERTION_LANGUAGE_BEGIN]) {
+        language->depth++;
+        lexer->result_symbol = ASSERTION_LANGUAGE_BEGIN;
+        return true;
+    }
+    if (valid_symbols[FLOW_TUPLE_MEMBER_END]) {
+        lexer->mark_end(lexer);
+        if (!scan_default_trivia(lexer, true, false) || (lexer->lookahead != ',' && lexer->lookahead != ']')) return false;
+        language->flow_member_depth = language->depth;
+        lexer->result_symbol = FLOW_TUPLE_MEMBER_END;
+        return true;
+    }
+    if (valid_symbols[TYPESCRIPT_TYPE_OPERATOR]) {
+        language->typescript_operator_depth = language->depth;
+        lexer->result_symbol = TYPESCRIPT_TYPE_OPERATOR;
+        return true;
+    }
+    if (!language->depth) return false;
+    bool flow = language->flow_member_depth == language->depth;
+    bool typescript = language->typescript_operator_depth == language->depth;
+    if (flow && typescript) return false;
+    language->depth--;
+    if (flow) language->flow_member_depth = language->depth;
+    if (typescript) language->typescript_operator_depth = language->depth;
+    lexer->result_symbol = ASSERTION_LANGUAGE_END;
+    return true;
+}
+
 static inline bool external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
     Scanner *scanner = (Scanner *)payload;
+    if (!valid_symbols[ERROR_RECOVERY] && (valid_symbols[ASSERTION_LANGUAGE_BEGIN] || valid_symbols[FLOW_TUPLE_MEMBER_END] ||
+        valid_symbols[TYPESCRIPT_TYPE_OPERATOR] || valid_symbols[ASSERTION_LANGUAGE_END])) return scan_assertion_language(&scanner->assertion_language, lexer, valid_symbols);
 
     if (valid_symbols[CLASS_EXTENDS_END] && !valid_symbols[ERROR_RECOVERY] &&
         !(valid_symbols[TEMPLATE_CHARS] && valid_symbols[AUTOMATIC_SEMICOLON])) {
