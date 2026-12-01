@@ -17,8 +17,12 @@ const Declarations = [
   ['interface 日本 {}', 'interface_declaration'],
   [String.raw`interface \u0049 {}`, 'interface_declaration'],
 ] as const;
-const BrokenHeader = 'class C extends Base<\n';
-const RepairedHeader = 'class C extends Base<T> {}\n';
+const Headers = [
+  ['class C extends Base<\n', true],
+  ['class C extends Base</* note */\n', true],
+  ['class C extends Base<// note\n', true],
+  ['class C extends Base<T> {}\n', false],
+] as const;
 const Sentinel = 'export const sentinel = 2;';
 const ValidTypes = [
   'interface',
@@ -63,11 +67,11 @@ for (const dialect of ['typescript', 'tsx'] as const) {
         for (const gap of Trivia) {
           const withTrivia = declaration.replace(/\b(interface|enum|let|function)(\*?) /, `$1$2${gap}`);
           const following = withTrivia + '\n' + Sentinel;
-          for (const header of [BrokenHeader, RepairedHeader]) {
+          for (const [header, hasError] of Headers) {
             const source = header + following;
             const tree = parser.parse(source)!;
             try {
-              checkFollowing(tree, source, withTrivia, kind, header === BrokenHeader);
+              checkFollowing(tree, source, withTrivia, kind, hasError);
             } finally {
               tree.delete();
             }

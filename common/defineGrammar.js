@@ -485,6 +485,8 @@ module.exports = function defineGrammar(dialect) {
     },
 
     rules: withSharedHeads({
+      comment: ($, previous) => token(prec(1, previous.content)),
+
       _identifier: ($) => choice(alias($.undefined, $.identifier), $.identifier),
 
       // TypeScript's scanner reads U+0085 as whitespace, so a name cannot contain it.
