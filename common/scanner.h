@@ -143,11 +143,9 @@ enum TokenType {
     AS_QUERY_ROOT_START,
     AS_COMPOUND_TYPE_OPERAND_START,
     AS_INTERSECTION_TYPE_OPERAND_START,
-    RECOVERY_COMMENT,
+    UNFINISHED_CLASS_EXTENDS_OPENING,
 };
 
-static bool scan_recovery_comment(TSLexer *lexer);
-static bool scan_recovery_line_comment(TSLexer *lexer);
 static bool scan_let(TSLexer *lexer);
 static bool scan_declaration_keyword(TSLexer *lexer, const bool *valid_symbols);
 static bool scan_block_comment(TSLexer *lexer, bool *saw_newline, bool skip_contents, bool allow_line_breaks);
@@ -4103,7 +4101,7 @@ static ExtendsTypeStart classify_extends_type_start(TSLexer *lexer) {
         return scan_default_trivia(lexer, true, false) && lexer->lookahead == '(' ?
             EXTENDS_TYPE_START : EXTENDS_INVALID_TYPE_START;
     }
-    static const TSKeyword declaration_keywords[] = {"async", "enum", "function", "interface", "let"};
+    static const TSKeyword declaration_keywords[] = {"async", "class", "enum", "function", "interface", "let"};
     if (WORD_IN_SORTED_LIST(word, declaration_keywords)) {
         return classify_extends_declaration_keyword(lexer, word);
     }
@@ -4118,12 +4116,12 @@ static ExtendsTypeStart classify_extends_declaration_keyword(TSLexer *lexer, con
         if (lexer->lookahead == '.' || lexer->lookahead == '<') return EXTENDS_INVALID_TYPE_START;
         if (lexer->lookahead == '*') return EXTENDS_DECLARATION_START;
     }
-    if (WORD_EQ(word, "let") && lexer->lookahead == '{') return EXTENDS_INVALID_TYPE_START;
-    if (!is_identifier_part(lexer->lookahead) || is_ascii_digit(lexer->lookahead)) return EXTENDS_TYPE_START;
+    if (WORD_EQ(word, "let") && lexer->lookahead == '{') return EXTENDS_DECLARATION_START;
+    ExtendsTypeStart without_name = WORD_EQ(word, "class") ? EXTENDS_INVALID_TYPE_START : EXTENDS_TYPE_START;
+    if (!is_identifier_part(lexer->lookahead) || is_ascii_digit(lexer->lookahead)) return without_name;
     char next[16] = {0};
-    if (scan_identifier(lexer, next, sizeof(next), false) && WORD_EQ(next, "extends")) return EXTENDS_TYPE_START;
-    // Contextual async and let can also resume the unfinished class or appear as field names.
-    return WORD_EQ(word, "async") || WORD_EQ(word, "let") ? EXTENDS_INVALID_TYPE_START : EXTENDS_DECLARATION_START;
+    if (scan_identifier(lexer, next, sizeof(next), false) && WORD_EQ(next, "extends")) return without_name;
+    return EXTENDS_DECLARATION_START;
 }
 
 // code-gauge-allow functionCognitiveComplexity -- Tracks HTML comments, block comments, and newline boundaries before heritage clauses.
@@ -4138,6 +4136,7 @@ static bool scan_class_extends_end(TSLexer *lexer, const bool *valid_symbols) {
         saw_newline |= is_line_terminator(lexer->lookahead);
         skip(lexer);
     }
+    TSSymbol symbol = CLASS_EXTENDS_END;
     switch (lexer->lookahead) {
         case '<': {
             advance(lexer);
@@ -4147,7 +4146,10 @@ static bool scan_class_extends_end(TSLexer *lexer, const bool *valid_symbols) {
             lexer->get_checkpoint(lexer, &angle_end);
             ExtendsTypeStart start = classify_extends_type_start(lexer);
             if (start == EXTENDS_TYPE_START) return false;
-            if (start == EXTENDS_DECLARATION_START) end = angle_end;
+            if (start == EXTENDS_DECLARATION_START) {
+                end = angle_end;
+                symbol = UNFINISHED_CLASS_EXTENDS_OPENING;
+            }
             break;
         }
         case '-':
@@ -4170,7 +4172,7 @@ static bool scan_class_extends_end(TSLexer *lexer, const bool *valid_symbols) {
             break;
     }
     lexer->mark_end_at(lexer, &end);
-    lexer->result_symbol = CLASS_EXTENDS_END;
+    lexer->result_symbol = symbol;
     return true;
 }
 
@@ -4274,8 +4276,6 @@ static inline bool external_scanner_scan(void *payload, TSLexer *lexer, const bo
     if (valid_symbols[GLOBAL_DECLARATION_END] && !valid_symbols[ERROR_RECOVERY]) {
         return scan_global_declaration_end(lexer);
     }
-
-    if (valid_symbols[ERROR_RECOVERY]) return scan_recovery_comment(lexer);
 
     if (valid_symbols[TEMPLATE_CHARS]) {
         if (valid_symbols[AUTOMATIC_SEMICOLON]) {
@@ -4507,32 +4507,6 @@ static void restart_after_jsx_whitespace(TSLexer *lexer) {
     TSLexerCheckpoint start;
     lexer->get_checkpoint(lexer, &start);
     lexer->mark_start(lexer, &start);
-}
-
-static bool scan_recovery_comment(TSLexer *lexer) {
-    while (is_whitespace(lexer->lookahead)) skip(lexer);
-    if (lexer->lookahead != '/') return false;
-    advance(lexer);
-    if (lexer->lookahead == '/') return scan_recovery_line_comment(lexer);
-    if (lexer->lookahead != '*') return false;
-    advance(lexer);
-    bool closed = scan_block_comment(lexer, NULL, false, true);
-    lexer->mark_end(lexer);
-    lexer->result_symbol = closed ? RECOVERY_COMMENT : ERROR_RECOVERY;
-    return true;
-}
-
-static bool scan_recovery_line_comment(TSLexer *lexer) {
-    while (!lexer_eof(lexer) && !is_line_terminator(lexer->lookahead)) advance(lexer);
-    lexer->mark_end(lexer);
-
-    while (is_whitespace(lexer->lookahead)) advance(lexer);
-    if (lexer->lookahead == '/') {
-        advance(lexer);
-        if (lexer->lookahead == '/' || lexer->lookahead == '*') return false;
-    }
-    lexer->result_symbol = RECOVERY_COMMENT;
-    return true;
 }
 
 static bool scan_import_type_arguments_start(TSLexer *lexer) {
