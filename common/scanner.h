@@ -4146,7 +4146,7 @@ static bool scan_class_extends_end(TSLexer *lexer, const bool *valid_symbols) {
             lexer->get_checkpoint(lexer, &angle_end);
             ExtendsTypeStart start = classify_extends_type_start(lexer);
             if (start == EXTENDS_TYPE_START) return false;
-            if (start == EXTENDS_DECLARATION_START) {
+            if (start == EXTENDS_DECLARATION_START && valid_symbols[UNFINISHED_CLASS_EXTENDS_OPENING]) {
                 end = angle_end;
                 symbol = UNFINISHED_CLASS_EXTENDS_OPENING;
             }

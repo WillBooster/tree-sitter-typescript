@@ -2056,7 +2056,8 @@ module.exports = function defineGrammar(dialect) {
             'class',
             field('name', optional($._type_identifier)),
             field('type_parameters', optional($.type_parameters)),
-            $._class_heritage_and_body
+            optional($.class_heritage),
+            field('body', $.class_body)
           )
         ),
 

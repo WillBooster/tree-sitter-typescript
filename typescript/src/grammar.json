@@ -5238,8 +5238,12 @@
             "name": "_class_head"
           },
           {
-            "type": "SYMBOL",
-            "name": "_class_heritage_and_body"
+            "type": "FIELD",
+            "name": "body",
+            "content": {
+              "type": "SYMBOL",
+              "name": "class_body"
+            }
           }
         ]
       }
@@ -34107,6 +34111,18 @@
                 }
               ]
             }
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "class_heritage"
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
           }
         ]
       }

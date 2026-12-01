@@ -142,6 +142,34 @@ for (const dialect of ['typescript', 'tsx'] as const) {
       parser.delete();
     }
   });
+
+  test(`preserves ${dialect} siblings after an unfinished class expression`, async () => {
+    const parser = new Parser().setLanguage(await loadCurrentWasmBuild(dialect));
+    try {
+      for (const [declaration, kind] of [
+        ['let { value } = item;', 'lexical_declaration'],
+        ['async function following() {}', 'function_declaration'],
+        ['enum E { A }', 'enum_declaration'],
+        ['function following() {}', 'function_declaration'],
+        ['function* following() {}', 'generator_function_declaration'],
+      ]) {
+        const source = `{\nconst C = class Local<T> extends Base<// note\n/** documentation */\n${declaration}\nconst sentinel = 1;\n}`;
+        const tree = parser.parse(source)!;
+        try {
+          expect(tree.rootNode.hasError, source).toBe(true);
+          const body = tree.rootNode.firstNamedChild;
+          expect(
+            body?.namedChildren.some((node) => node.type === kind && node.text === declaration && !node.hasError),
+            source
+          ).toBe(true);
+        } finally {
+          tree.delete();
+        }
+      }
+    } finally {
+      parser.delete();
+    }
+  });
 }
 
 function checkFollowing(tree: Tree, source: string, declaration: string, kind: string, hasError: boolean): void {
