@@ -186,6 +186,7 @@ module.exports = function defineGrammar(dialect) {
       $._as_query_root_start,
       $._as_compound_type_operand_start,
       $._as_intersection_type_operand_start,
+      $.comment,
     ],
 
     supertypes: ($, previous) => [
@@ -485,8 +486,6 @@ module.exports = function defineGrammar(dialect) {
     },
 
     rules: withSharedHeads({
-      comment: ($, previous) => token(prec(1, previous.content)),
-
       _identifier: ($) => choice(alias($.undefined, $.identifier), $.identifier),
 
       // TypeScript's scanner reads U+0085 as whitespace, so a name cannot contain it.

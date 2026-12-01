@@ -143,8 +143,11 @@ enum TokenType {
     AS_QUERY_ROOT_START,
     AS_COMPOUND_TYPE_OPERAND_START,
     AS_INTERSECTION_TYPE_OPERAND_START,
+    RECOVERY_COMMENT,
 };
 
+static bool scan_recovery_comment(TSLexer *lexer);
+static bool scan_default_slash_comment(TSLexer *lexer, bool allow_line_breaks, bool *line_break);
 static bool scan_let(TSLexer *lexer);
 static bool scan_declaration_keyword(TSLexer *lexer, const bool *valid_symbols);
 static bool scan_block_comment(TSLexer *lexer, bool *saw_newline, bool skip_contents, bool allow_line_breaks);
@@ -4255,6 +4258,8 @@ static inline bool external_scanner_scan(void *payload, TSLexer *lexer, const bo
         return scan_global_declaration_end(lexer);
     }
 
+    if (valid_symbols[ERROR_RECOVERY]) return scan_recovery_comment(lexer);
+
     if (valid_symbols[TEMPLATE_CHARS]) {
         if (valid_symbols[AUTOMATIC_SEMICOLON]) {
             return false;
@@ -4487,6 +4492,14 @@ static void restart_after_jsx_whitespace(TSLexer *lexer) {
     lexer->mark_start(lexer, &start);
 }
 
+static bool scan_recovery_comment(TSLexer *lexer) {
+    while (is_whitespace(lexer->lookahead)) skip(lexer);
+    if (lexer->lookahead != '/' || !scan_default_slash_comment(lexer, true, NULL)) return false;
+    lexer->mark_end(lexer);
+    lexer->result_symbol = RECOVERY_COMMENT;
+    return true;
+}
+
 static bool scan_import_type_arguments_start(TSLexer *lexer) {
     lexer->mark_end(lexer);
     advance(lexer);
@@ -4498,7 +4511,6 @@ static bool scan_import_type_arguments_start(TSLexer *lexer) {
 }
 
 static bool scan_let_trivia(TSLexer *lexer);
-static bool scan_default_slash_comment(TSLexer *lexer, bool allow_line_breaks, bool *line_break);
 static bool scan_inline_html_comment(TSLexer *lexer);
 
 static bool scan_let(TSLexer *lexer) {

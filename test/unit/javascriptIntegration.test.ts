@@ -163,6 +163,20 @@ for (const dialect of ['typescript', 'tsx']) {
     }
   });
 
+  test(`${dialect} closes regex literals before adjacent comments and division`, () => {
+    const parser = new Parser().setLanguage(language);
+    const tree = parser.parse('const value = /a//2;\n/a//* comment */.test(value);\n/a/// note\n')!;
+    try {
+      expect(tree.rootNode.hasError, tree.rootNode.toString()).toBe(false);
+      expect(tree.rootNode.descendantsOfType('regex').map((node) => node.text)).toEqual(['/a/', '/a/', '/a/']);
+      expect(tree.rootNode.descendantsOfType('binary_expression')[0]?.childForFieldName('operator')?.text).toBe('/');
+      expect(tree.rootNode.descendantsOfType('comment').map((node) => node.text)).toEqual(['/* comment */', '// note']);
+    } finally {
+      tree.delete();
+      parser.delete();
+    }
+  });
+
   test(`${dialect} ends an await identifier statement before a namespace declaration`, () => {
     const parser = new Parser();
     parser.setLanguage(language);

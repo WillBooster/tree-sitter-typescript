@@ -20,6 +20,7 @@ const Declarations = [
 const Headers = [
   ['class C extends Base<\n', true],
   ['class C extends Base</* note */\n', true],
+  ['class C extends Base< /* note */\n', true],
   ['class C extends Base<// note\n', true],
   ['class C extends Base<T> {}\n', false],
 ] as const;
