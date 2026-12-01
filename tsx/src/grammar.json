@@ -27515,18 +27515,6 @@
         {
           "type": "SYMBOL",
           "name": "_module"
-        },
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "_namespace_expression_end"
-            },
-            {
-              "type": "BLANK"
-            }
-          ]
         }
       ]
     },
@@ -56064,10 +56052,6 @@
     {
       "type": "SYMBOL",
       "name": "__error_recovery"
-    },
-    {
-      "type": "SYMBOL",
-      "name": "_namespace_expression_end"
     },
     {
       "type": "SYMBOL",
