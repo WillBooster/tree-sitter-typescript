@@ -190,6 +190,8 @@ module.exports = function defineGrammar(dialect) {
       $._as_compound_type_operand_start,
       $._as_intersection_type_operand_start,
       $._readonly_type_parameter_name,
+      $._async_await_context,
+      $._external_module_seen,
     ],
 
     supertypes: ($, previous) => [
@@ -498,6 +500,11 @@ module.exports = function defineGrammar(dialect) {
     },
 
     rules: withSharedHeads({
+      program: ($) => seq(optional($.hash_bang_line), repeat(choice($._statement, $._external_module_statement))),
+
+      _external_module_statement: ($) =>
+        prec.dynamic(1, seq(choice($.import_statement, $.export_statement), $._external_module_seen)),
+
       _identifier: ($) => choice(alias($.undefined, $.identifier), $.identifier),
 
       // TypeScript's scanner reads U+0085 as whitespace, so a name cannot contain it.
@@ -825,11 +832,19 @@ module.exports = function defineGrammar(dialect) {
         if (guardIndex === -1) {
           throw new Error('JavaScript await_expression must have a bare _await_operand_end member');
         }
-        return prec.dynamic(4, {
-          ...previous.content,
-          content: seq(...members.map((member, index) => (index === guardIndex ? optional(member) : member))),
-        });
+        const [operator, ...operands] = members.map((member, index) =>
+          index === guardIndex ? optional(member) : member
+        );
+        return {
+          ...previous,
+          content: {
+            ...previous.content,
+            content: seq(operator, optional($._async_await_preference), ...operands),
+          },
+        };
       },
+
+      _async_await_preference: ($) => prec.dynamic(1, $._async_await_context),
 
       primary_expression: ($) =>
         choice(

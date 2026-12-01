@@ -144,6 +144,8 @@ enum TokenType {
     AS_COMPOUND_TYPE_OPERAND_START,
     AS_INTERSECTION_TYPE_OPERAND_START,
     READONLY_TYPE_PARAMETER_NAME,
+    ASYNC_AWAIT_CONTEXT,
+    EXTERNAL_MODULE_SEEN,
 };
 
 static bool scan_let(TSLexer *lexer);
@@ -161,6 +163,7 @@ typedef struct {
     bool automatic_semicolon_pending;
     bool heritage_type_pending;
     bool default_declaration_pending;
+    bool external_module_seen;
     FunctionContext functions;
 } Scanner;
 
@@ -183,12 +186,12 @@ static inline unsigned external_scanner_serialize(void *payload, char *buffer) {
     Scanner *scanner = (Scanner *)payload;
     unsigned function_bytes = function_context_serialize(&scanner->functions, buffer + 3);
     if (!function_bytes && !scanner->automatic_semicolon_pending && !scanner->heritage_type_pending &&
-        !scanner->default_declaration_pending) {
+        !scanner->default_declaration_pending && !scanner->external_module_seen) {
         return 0;
     }
     buffer[0] = (char)scanner->automatic_semicolon_pending;
     buffer[1] = (char)scanner->heritage_type_pending;
-    buffer[2] = (char)scanner->default_declaration_pending;
+    buffer[2] = (char)(scanner->default_declaration_pending | (scanner->external_module_seen << 1));
     return 3 + function_bytes;
 }
 
@@ -196,7 +199,8 @@ static inline void external_scanner_deserialize(void *payload, const char *buffe
     Scanner *scanner = (Scanner *)payload;
     scanner->automatic_semicolon_pending = length > 0 && buffer[0];
     scanner->heritage_type_pending = length > 1 && buffer[1];
-    scanner->default_declaration_pending = length > 2 && buffer[2];
+    scanner->default_declaration_pending = length > 2 && (buffer[2] & 1);
+    scanner->external_module_seen = length > 2 && (buffer[2] & 2);
     function_context_deserialize(&scanner->functions, length >= 3 ? buffer + 3 : buffer, length >= 3 ? length - 3 : 0);
 }
 
@@ -4066,12 +4070,17 @@ static bool scan_argumentless_new_end(TSLexer *lexer) {
 }
 
 static bool has_type_angle_opening(const bool *valid_symbols) {
-    return valid_symbols[TYPE_ARGUMENT_OPENING] ||
+    return valid_symbols[TYPE_ARGUMENT_OPENING] || valid_symbols[ASYNC_AWAIT_CONTEXT] ||
            (valid_symbols[ADJACENT_TYPE_ANGLES] && !valid_symbols[ERROR_RECOVERY]);
 }
 
-static bool scan_type_angle_opening(TSLexer *lexer, const bool *valid_symbols) {
+static bool scan_type_angle_opening(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
     lexer->mark_end(lexer);
+    if (valid_symbols[ASYNC_AWAIT_CONTEXT] && !valid_symbols[ERROR_RECOVERY] &&
+        (scanner->functions.depth ? function_context_async(&scanner->functions) : scanner->external_module_seen)) {
+        lexer->result_symbol = ASYNC_AWAIT_CONTEXT;
+        return true;
+    }
     advance(lexer);
     if (lexer->lookahead == '<' || lexer->lookahead == '!') return scan_adjacent_type_angles_suffix(lexer, valid_symbols);
     if (!valid_symbols[TYPE_ARGUMENT_OPENING] || lexer->lookahead == '=') return false;
@@ -4178,6 +4187,14 @@ static bool scan_class_extends_end(TSLexer *lexer, const bool *valid_symbols) {
 static inline bool external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
     Scanner *scanner = (Scanner *)payload;
 
+    if (valid_symbols[EXTERNAL_MODULE_SEEN] && !valid_symbols[ERROR_RECOVERY] &&
+        !(valid_symbols[TEMPLATE_CHARS] && valid_symbols[AUTOMATIC_SEMICOLON])) {
+        scanner->external_module_seen = true;
+        lexer->mark_end(lexer);
+        lexer->result_symbol = EXTERNAL_MODULE_SEEN;
+        return true;
+    }
+
     if (valid_symbols[CLASS_EXTENDS_END] && !valid_symbols[ERROR_RECOVERY] &&
         !(valid_symbols[TEMPLATE_CHARS] && valid_symbols[AUTOMATIC_SEMICOLON])) {
         return scan_class_extends_end(lexer, valid_symbols);
@@ -4217,7 +4234,7 @@ static inline bool external_scanner_scan(void *payload, TSLexer *lexer, const bo
             bool scanned_content = false;
             if (!scanner->automatic_semicolon_pending && !scan_arrow_context_end(lexer, &can_scan_ternary, valid_symbols[TYPE_ASSERTION_CONTEXT], &statement_end, &scanned_content)) {
                 if (!scanned_content && has_type_angle_opening(valid_symbols) && lexer->lookahead == '<') {
-                    return scan_type_angle_opening(lexer, valid_symbols);
+                    return scan_type_angle_opening(scanner, lexer, valid_symbols);
                 }
                 return valid_symbols[TERNARY_QMARK] && can_scan_ternary && scan_question_mark(lexer, valid_symbols);
             }
@@ -4229,7 +4246,7 @@ static inline bool external_scanner_scan(void *payload, TSLexer *lexer, const bo
     }
 
 
-    if (valid_symbols[TYPE_ARGUMENT_OPENING] && lexer->lookahead == '<') return scan_type_angle_opening(lexer, valid_symbols);
+    if (has_type_angle_opening(valid_symbols) && lexer->lookahead == '<') return scan_type_angle_opening(scanner, lexer, valid_symbols);
 
 
     if (valid_symbols[ARROW_PREDEFINED_RETURN_START] && !valid_symbols[ERROR_RECOVERY]) {
@@ -4359,7 +4376,7 @@ static inline bool external_scanner_scan(void *payload, TSLexer *lexer, const bo
             return scan_question_mark(lexer, valid_symbols);
         }
         if (!ret && !scanned_content && has_type_angle_opening(valid_symbols) && lexer->lookahead == '<') {
-            return scan_type_angle_opening(lexer, valid_symbols);
+            return scan_type_angle_opening(scanner, lexer, valid_symbols);
         }
         return ret;
     }
@@ -4370,7 +4387,7 @@ static inline bool external_scanner_scan(void *payload, TSLexer *lexer, const bo
         if (valid_symbols[COMPLETED_ARROW_FUNCTION]) {
             while (is_whitespace(lexer->lookahead)) skip(lexer);
             if (has_type_angle_opening(valid_symbols) && lexer->lookahead == '<') {
-                return scan_type_angle_opening(lexer, valid_symbols);
+                return scan_type_angle_opening(scanner, lexer, valid_symbols);
             }
             return (valid_symbols[TERNARY_QMARK] || valid_symbols[COMMENT_OPTIONAL_PARAMETER_MARKER]) && scan_question_mark(lexer, valid_symbols);
         }
@@ -4379,7 +4396,7 @@ static inline bool external_scanner_scan(void *payload, TSLexer *lexer, const bo
         bool ret = scan_expression_end(lexer, false, &statement_end, valid_symbols, &scanned_content);
         scanner->automatic_semicolon_pending |= statement_end;
         if (!ret && !scanned_content && has_type_angle_opening(valid_symbols) && lexer->lookahead == '<') {
-            return scan_type_angle_opening(lexer, valid_symbols);
+            return scan_type_angle_opening(scanner, lexer, valid_symbols);
         }
         return ret;
     }
@@ -4424,7 +4441,7 @@ static inline bool external_scanner_scan(void *payload, TSLexer *lexer, const bo
         }
         if (!ret && !scanned_content && (lexer->lookahead == '(' || lexer->lookahead == '<' || lexer->lookahead == '{') && scan_function_context(scanner, lexer, valid_symbols)) return true;
         if (!ret && !scanned_content && has_type_angle_opening(valid_symbols) && lexer->lookahead == '<') {
-            return scan_type_angle_opening(lexer, valid_symbols);
+            return scan_type_angle_opening(scanner, lexer, valid_symbols);
         }
         if (!ret && !scanned_content && valid_symbols[HTML_COMMENT] && !valid_symbols[LOGICAL_OR] &&
             !valid_symbols[ESCAPE_SEQUENCE] && !valid_symbols[REGEX_PATTERN] &&
@@ -4474,7 +4491,7 @@ static inline bool external_scanner_scan(void *payload, TSLexer *lexer, const bo
     }
     if ((lexer->lookahead == '(' || lexer->lookahead == '<' || lexer->lookahead == '{') && scan_function_context(scanner, lexer, valid_symbols)) return true;
     if (has_type_angle_opening(valid_symbols) && lexer->lookahead == '<') {
-        return scan_type_angle_opening(lexer, valid_symbols);
+        return scan_type_angle_opening(scanner, lexer, valid_symbols);
     }
     if ((valid_symbols[TERNARY_QMARK] || valid_symbols[COMMENT_OPTIONAL_PARAMETER_MARKER]) && lexer->lookahead == '?') {
         return scan_question_mark(lexer, valid_symbols);

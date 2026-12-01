@@ -22,8 +22,17 @@
         {
           "type": "REPEAT",
           "content": {
-            "type": "SYMBOL",
-            "name": "_statement"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_statement"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "_external_module_statement"
+              }
+            ]
           }
         }
       ]
@@ -7815,7 +7824,7 @@
     },
     "await_expression": {
       "type": "PREC_DYNAMIC",
-      "value": 4,
+      "value": 3,
       "content": {
         "type": "PREC_RIGHT",
         "value": "unary_void",
@@ -7830,6 +7839,18 @@
               },
               "named": false,
               "value": "await"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_async_await_preference"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
             },
             {
               "type": "CHOICE",
@@ -12509,6 +12530,32 @@
         }
       ]
     },
+    "_external_module_statement": {
+      "type": "PREC_DYNAMIC",
+      "value": 1,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "import_statement"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "export_statement"
+              }
+            ]
+          },
+          {
+            "type": "SYMBOL",
+            "name": "_external_module_seen"
+          }
+        ]
+      }
+    },
     "_field_tail": {
       "type": "SEQ",
       "members": [
@@ -13156,6 +13203,14 @@
           }
         }
       ]
+    },
+    "_async_await_preference": {
+      "type": "PREC_DYNAMIC",
+      "value": 1,
+      "content": {
+        "type": "SYMBOL",
+        "name": "_async_await_context"
+      }
     },
     "_type_arguments_target": {
       "type": "CHOICE",
@@ -56345,6 +56400,14 @@
     {
       "type": "SYMBOL",
       "name": "_readonly_type_parameter_name"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_async_await_context"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_external_module_seen"
     }
   ],
   "inline": [

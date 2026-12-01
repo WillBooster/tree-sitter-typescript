@@ -43,6 +43,25 @@ for (const dialect of ['typescript', 'tsx']) {
   });
 }
 
+test.each([
+  ['function await<T>(value: T): T { return value; } const value = await<number>(1);', 'call_expression'],
+  ['export {}; const value = await<number>(1);', 'await_expression'],
+  ['namespace N { export const n = 0; } const value = await<number>(1);', 'call_expression'],
+])('uses the declaration context for typed await: %s', async (source, operator) => {
+  await Parser.init();
+  const parser = new Parser().setLanguage(await loadCurrentWasmBuild('typescript'));
+  const tree = parser.parse(source)!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    expect(tree.rootNode.descendantsOfType(['await_expression', 'call_expression']).map((node) => node.type)).toEqual([
+      operator,
+    ]);
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
 function checkAwaitedOperands(current: Tree, text: string, dialect: string): void {
   const reference = ts.createSourceFile(
     `await.${dialect === 'tsx' ? 'tsx' : 'ts'}`,
