@@ -362,6 +362,9 @@ const Sources = [
   'const result = value as const.Member as Other;',
 ];
 const InvalidContexts = [
+  'const invalid = value as ![const];',
+  'const invalid = value as [class, A]!;',
+  'const invalid = value as unique [in];',
   'const invalid = value as A extends B ? A | new.Member : C;',
   'const invalid = value as A extends B ? C : A | new.Member;',
   'const invalid = value as A extends B | new.Member ? C : D;',
