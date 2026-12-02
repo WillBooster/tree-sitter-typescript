@@ -543,8 +543,10 @@ static bool scan_after_line_break(TSLexer *lexer, const bool *valid_symbols, boo
 
     // REJECT means a `/` that starts no comment.
     before_slash = before_slash || scan_whitespace_and_comments(lexer, scanned_content, true, true) == REJECT;
-    if (!before_slash && valid_symbols[MAPPED_READONLY_CONTINUATION] && lexer->lookahead == '[')
+    if (!before_slash && valid_symbols[MAPPED_READONLY_CONTINUATION] && lexer->lookahead == '[') {
+        *scanned_content = true;
         return !follows_mapped_readonly(lexer);
+    }
     // A `;` at the start of the next line ends the statement itself.
     if (!before_slash && lexer->lookahead == ';') {
         return false;
