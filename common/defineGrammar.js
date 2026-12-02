@@ -1,6 +1,12 @@
 // oxlint-disable unicorn/prefer-module -- This package is CommonJS, so tree-sitter loads the grammar as CommonJS.
 const JavaScript = require('../javascript/grammar');
 
+const TUPLE_KEYWORDS = JavaScript.grammar.reserved.global.filter(
+  ({ value }) => !['this', 'true', 'false', 'null', 'typeof', 'function', 'const', 'import', 'void'].includes(value)
+);
+const TUPLE_LABEL_KEYWORDS = [...TUPLE_KEYWORDS.filter(({ value }) => value !== 'new'), 'enum'];
+const FLOW_TUPLE_TYPE_NAMES = [...TUPLE_KEYWORDS.filter(({ value }) => value !== 'extends'), 'enum'];
+
 const TYPE_MODULE_KEYWORDS = ['in', 'out', 'abstract', 'as', 'satisfies', 'is', 'asserts', 'bigint'];
 
 const TYPESCRIPT_CONTEXTUAL_TYPE_NAMES = [
@@ -185,6 +191,13 @@ module.exports = function defineGrammar(dialect) {
       $._as_query_root_start,
       $._as_compound_type_operand_start,
       $._as_intersection_type_operand_start,
+      $._escaped_tuple_label,
+      $._escaped_flow_tuple_name,
+      $._flow_tuple_reference_start,
+      $._assertion_language_begin,
+      $._flow_tuple_member_end,
+      $._typescript_type_operator,
+      $._assertion_language_end,
       $._unfinished_class_extends_opening,
     ],
 
@@ -324,8 +337,6 @@ module.exports = function defineGrammar(dialect) {
     conflicts: ($, previous) => [
       [$._extends_primary, $._extends_call, $._extends_instantiation],
       [$._extends_primary, $._extends_call, $._extends_new, $._extends_argumentless_new, $._extends_instantiation],
-      [$._type_arguments_target, $._const_assertion_non_array_type],
-      [$._type_arguments_target, $._const_assertion_predefined_type],
       [$.call_expression, $._postfix_expression_target],
       [$.expression, $._simple_target_primary],
       [$._postfix_primary_expression, $._type_arguments_target],
@@ -437,12 +448,17 @@ module.exports = function defineGrammar(dialect) {
       [$._as_constraint_primary_type, $._const_assertion_constraint_primary_type],
       [$._type_arguments_target, $._as_primary_type],
       [$.call_expression, $._as_import_call],
-      [$._tuple_label, $.primary_type],
+      [$.rest_pattern, $._type_arguments_target, $._tuple_type_name],
+      [$._type_arguments_target, $._tuple_type_name],
+      [$._non_rest_pattern, $._type_arguments_target, $._tuple_type_name],
+      [$._tuple_label, $._tuple_type_name],
+      [$._tuple_label, $._flow_tuple_type_name],
+      [$._type_arguments_target, $._tuple_element_primary],
+      [$._tuple_label, $._tuple_element_primary],
       [$._tuple_label, $.literal_type],
       [$._tuple_label, $.index_type_query],
       [$._tuple_label, $.readonly_type],
       [$._tuple_label, $.predefined_type],
-      [$.rest_pattern, $.primary_type, $._type_arguments_target],
 
       [$.object, $.object_pattern, $._object_type_head],
       [$.object, $.object_pattern, $._property_name],
@@ -1261,6 +1277,7 @@ module.exports = function defineGrammar(dialect) {
           seq(
             $.expression,
             'as',
+            $._assertion_language_begin,
             choice(
               seq(alias($._as_const_assertion_type, $.type), $._qualified_const_assertion_end),
               seq(ordinaryAssertionType($), $._qualified_const_assertion_end),
@@ -1269,6 +1286,7 @@ module.exports = function defineGrammar(dialect) {
                 seq(alias($._qualified_const_assertion_type, $.type), $._qualified_const_assertion_end)
               )
             ),
+            $._assertion_language_end,
             optional($._type_assertion_context)
           )
         ),
@@ -1293,7 +1311,6 @@ module.exports = function defineGrammar(dialect) {
           choice($._const_assertion_type_suffix, $._as_parameter_array_start),
           field('pattern', alias($._non_rest_pattern, $.pattern))
         ),
-      _as_guarded_tuple_type: ($) => tupleType($, $._as_parameter_array_start),
       _as_arrow_function_type: ($) =>
         functionType($, {
           type: assertionType($),
@@ -1539,7 +1556,8 @@ module.exports = function defineGrammar(dialect) {
           seq(
             alias($._const_assertion_constraint_postfix_type, $.primary_type),
             $._const_assertion_non_nullable_suffix,
-            '!'
+            '!',
+            $._typescript_type_operator
           )
         ),
 
@@ -1559,11 +1577,12 @@ module.exports = function defineGrammar(dialect) {
         ),
 
       _const_assertion_postfix_prefix_non_nullable_type: ($) =>
-        prec.right(seq('!', alias($._const_assertion_non_array_type, $.primary_type))),
+        prec.right(seq('!', $._typescript_type_operator, alias($._const_assertion_non_array_type, $.primary_type))),
       _const_assertion_non_postfix_prefix_non_nullable_type: ($) =>
         prec.right(
           seq(
             '!',
+            $._typescript_type_operator,
             alias($._const_assertion_non_postfix_non_array_type, $.primary_type),
             $._qualified_const_assertion_end
           )
@@ -2284,64 +2303,7 @@ module.exports = function defineGrammar(dialect) {
 
       type: ($) => choice($.primary_type, $.function_type, $.readonly_type, $.constructor_type, $.infer_type),
 
-      tuple_parameter: ($) =>
-        seq(
-          field('name', choice($._tuple_label, alias($._tuple_rest_label, $.rest_pattern))),
-          field('type', $.type_annotation)
-        ),
-
-      optional_tuple_parameter: ($) => seq(field('name', $._tuple_label), '?', field('type', $.type_annotation)),
-
-      _tuple_rest_label: ($) => seq('...', choice($._tuple_label, alias('in', $.identifier))),
-
-      _tuple_label: ($) =>
-        choice(
-          $.identifier,
-          alias(
-            choice(
-              'as',
-              'satisfies',
-              'asserts',
-              'any',
-              'number',
-              'boolean',
-              'string',
-              'symbol',
-              'bigint',
-              'void',
-              'unknown',
-              'never',
-              'object',
-              'readonly',
-              'out',
-              'is',
-              'keyof',
-              'infer',
-              'typeof',
-              'new',
-              'const',
-              'unique',
-              'abstract',
-              'import',
-              'function',
-              $._contextual_type_identifier
-            ),
-            $.identifier
-          ),
-          alias(choice($.undefined, $.null, $.true, $.false, $.this), $.identifier)
-        ),
-
-      optional_type: ($) => seq($.type, '?'),
-      rest_type: ($) => seq('...', $.type),
-
-      _tuple_type_member: ($) =>
-        choice(
-          alias($.tuple_parameter, $.required_parameter),
-          alias($.optional_tuple_parameter, $.optional_parameter),
-          $.optional_type,
-          $.rest_type,
-          $.type
-        ),
+      ...tupleRules(dialect),
 
       constructor_type: ($) => constructorType($),
 
@@ -2699,7 +2661,6 @@ module.exports = function defineGrammar(dialect) {
       _class_index_signature: ($) => indexSignature($, true),
 
       array_type: ($) => seq($.primary_type, '[', ']'),
-      tuple_type: ($) => tupleType($),
       readonly_type: ($) => prec.right(seq('readonly', $.type)),
 
       union_type: ($) => binaryType($, '|'),
@@ -2952,8 +2913,124 @@ function constructorType($, { type = $.type, predicate, asserts, parameters = $.
   );
 }
 
-function tupleType($, start) {
-  return seq(...(start ? [start] : []), '[', commaSep($._tuple_type_member), optional(','), ']');
+function tupleRules(dialect) {
+  return {
+    tuple_parameter: ($) =>
+      seq(
+        field('name', choice($._tuple_label, alias($._tuple_rest_label, $.rest_pattern))),
+        field('type', $.type_annotation)
+      ),
+
+    optional_tuple_parameter: ($) => seq(field('name', $._tuple_label), '?', field('type', $.type_annotation)),
+
+    _tuple_rest_label: ($) =>
+      seq(
+        '...',
+        dialect === 'tsx'
+          ? $._tuple_label
+          : choice($._tuple_label, alias(choice('const', ...TUPLE_LABEL_KEYWORDS), $.identifier))
+      ),
+
+    _tuple_label: ($) =>
+      choice(
+        $.identifier,
+        alias($._escaped_tuple_label, $.identifier),
+        ...(dialect === 'tsx' ? [alias($._escaped_flow_tuple_name, $.identifier)] : []),
+        ...(dialect === 'tsx' ? [alias(choice(...TUPLE_LABEL_KEYWORDS), $.identifier)] : []),
+        alias(
+          choice(
+            'as',
+            'satisfies',
+            'asserts',
+            'any',
+            'number',
+            'boolean',
+            'string',
+            'symbol',
+            'bigint',
+            'void',
+            'unknown',
+            'never',
+            'object',
+            'readonly',
+            'out',
+            'is',
+            'keyof',
+            'infer',
+            'typeof',
+            'new',
+            ...(dialect === 'tsx' ? ['const'] : []),
+            'unique',
+            'abstract',
+            'import',
+            'function',
+            $._contextual_type_identifier
+          ),
+          $.identifier
+        ),
+        alias(choice($.undefined, $.null, $.true, $.false, $.this), $.identifier)
+      ),
+
+    optional_type: ($) => seq($._tuple_element_type, '?'),
+    rest_type: ($) => seq('...', $._tuple_element_type),
+
+    _tuple_type_member: ($) =>
+      choice(
+        alias($.tuple_parameter, $.required_parameter),
+        alias($.optional_tuple_parameter, $.optional_parameter),
+        $.optional_type,
+        $.rest_type,
+        $._tuple_element_type
+      ),
+
+    _flow_tuple_member: ($) =>
+      choice(
+        $._tuple_type_member,
+        seq(
+          choice(
+            $._flow_tuple_value,
+            alias($._flow_tuple_optional_name, $.optional_type),
+            alias($._flow_tuple_rest_name, $.rest_type)
+          ),
+          $._flow_tuple_member_end
+        )
+      ),
+
+    _flow_tuple_type_name: ($) => choice(...FLOW_TUPLE_TYPE_NAMES, $._escaped_flow_tuple_name),
+    _flow_tuple_value: ($) =>
+      choice(alias($._flow_tuple_type_name, $.type_identifier), seq($._flow_tuple_reference_start, $.type)),
+    _flow_tuple_optional_name: ($) => seq($._flow_tuple_value, '?'),
+    _flow_tuple_rest_name: ($) => seq('...', $._flow_tuple_value),
+
+    _tuple_element_type: ($) =>
+      choice($._tuple_element_primary, $.function_type, $.readonly_type, $.constructor_type, $.infer_type),
+
+    _tuple_element_primary: ($) => choice(...primaryTypes($, $._tuple_type_name, false)),
+
+    _tuple_type_name: ($) =>
+      alias(
+        choice(
+          reserved('assertion_bindings', $.identifier),
+          $._contextual_type_identifier,
+          'function',
+          'out',
+          'is',
+          'asserts',
+          'abstract',
+          'as',
+          'satisfies'
+        ),
+        $.type_identifier
+      ),
+
+    tuple_type: ($) => tupleType($, undefined, dialect === 'tsx' ? $._flow_tuple_member : $._tuple_type_member),
+    _as_guarded_tuple_type: ($) =>
+      tupleType($, $._as_parameter_array_start, dialect === 'tsx' ? $._flow_tuple_member : $._tuple_type_member),
+  };
+}
+
+function tupleType($, start, member) {
+  return seq(...(start ? [start] : []), '[', commaSep(member), optional(','), ']');
 }
 
 function requiredParameter($, name = $._parameter_name) {
@@ -3139,11 +3216,11 @@ function assertionPrimaryTypes($, nonArray = false) {
   );
 }
 
-function primaryTypes($) {
+function primaryTypes($, identifier = $._type_reference_identifier, allowConst = true) {
   return [
     $.parenthesized_type,
     $.predefined_type,
-    $._type_reference_identifier,
+    identifier,
     $.nested_type_identifier,
     $.generic_type,
     $.object_type,
@@ -3163,7 +3240,7 @@ function primaryTypes($) {
     $.template_literal_type,
     $.intersection_type,
     $.union_type,
-    'const',
+    ...(allowConst ? ['const'] : []),
   ];
 }
 
@@ -3547,7 +3624,10 @@ function genericTypeName($, unqualified, queryMember = $._generic_type_query_mem
 }
 
 function assertionUniqueType($, operand) {
-  return prec(-1, seq('unique', $._as_unique_operand_start, field('type', alias(operand, $.type))));
+  return prec(
+    -1,
+    seq('unique', $._as_unique_operand_start, $._typescript_type_operator, field('type', alias(operand, $.type)))
+  );
 }
 
 function primitiveQualifiedTypes($) {
