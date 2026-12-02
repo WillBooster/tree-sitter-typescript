@@ -1769,3 +1769,25 @@ const following = 1;
       arguments: (arguments (identifier))))
   (lexical_declaration
     (variable_declarator name: (identifier) value: (number))))
+
+=======================================
+Instantiation before a labeled block
+:language(typescript)
+:language(tsx)
+=======================================
+
+f<T>
+{ go: f() }
+
+---
+
+(program
+  (expression_statement
+    (instantiation_expression
+      (identifier)
+      (type_arguments (type_identifier))))
+  (statement_block
+    (labeled_statement
+      (statement_identifier)
+      (expression_statement
+        (call_expression (identifier) (arguments))))))
