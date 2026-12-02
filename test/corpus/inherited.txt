@@ -270,12 +270,11 @@ namespace N.default {}
             (type_identifier))
           (type_arguments
             (type_identifier))))))
-  (expression_statement
-    (internal_module
-      (nested_identifier
-        (identifier)
-        (property_identifier))
-      (statement_block))))
+  (internal_module
+    (nested_identifier
+      (identifier)
+      (property_identifier))
+    (statement_block)))
 
 ============================================================
 Reserved words as type, interface, and namespace names

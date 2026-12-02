@@ -3756,10 +3756,6 @@
         },
         {
           "type": "SYMBOL",
-          "name": "internal_module"
-        },
-        {
-          "type": "SYMBOL",
           "name": "type_assertion"
         },
         {
@@ -27582,29 +27578,21 @@
       ]
     },
     "internal_module": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "STRING",
-          "value": "namespace"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_module"
-        },
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "_namespace_expression_end"
-            },
-            {
-              "type": "BLANK"
-            }
-          ]
-        }
-      ]
+      "type": "PREC_DYNAMIC",
+      "value": 1,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "STRING",
+            "value": "namespace"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "_module"
+          }
+        ]
+      }
     },
     "global_declaration": {
       "type": "SEQ",
@@ -56059,10 +56047,6 @@
     {
       "type": "SYMBOL",
       "name": "__error_recovery"
-    },
-    {
-      "type": "SYMBOL",
-      "name": "_namespace_expression_end"
     },
     {
       "type": "SYMBOL",

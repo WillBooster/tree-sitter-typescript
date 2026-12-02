@@ -10,6 +10,7 @@ class satisfies extends as {}
 const value = new as;
 const result = new satisfies().read();
 const named = value as as;
+const flags = value ^ namespace as <T>() => as;
 const checked = value satisfies as;
 function add(as: number, satisfies: number) { as += satisfies; return as; }
 const constructors = { as, satisfies };
