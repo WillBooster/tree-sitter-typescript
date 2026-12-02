@@ -5,7 +5,7 @@
 
 #include <string.h>
 
-enum { FUNCTION_CONTEXT_PREFIX_SIZE = 5 };
+enum { FUNCTION_CONTEXT_PREFIX_SIZE = 5 + 3 * sizeof(uint32_t) };
 
 typedef struct {
     unsigned depth;
