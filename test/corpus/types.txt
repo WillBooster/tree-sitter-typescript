@@ -1411,9 +1411,13 @@ type K1 = Foo['bar' | 'baz']
 
 =======================================
 Mapped types
+:language(typescript)
+:language(tsx)
 =======================================
 
-export type NoInfer<T> = T & { [K in keyof T]: T[K] };
+export type NoInfer<T> = T & { readonly
+  [K in keyof T]: T[K]
+};
 
 ---
 

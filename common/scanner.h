@@ -149,6 +149,7 @@ enum TokenType {
     FLOW_TUPLE_MEMBER_END,
     TYPESCRIPT_TYPE_OPERATOR,
     ASSERTION_LANGUAGE_END,
+    MAPPED_READONLY_CONTINUATION,
     UNFINISHED_CLASS_EXTENDS_OPENING,
 };
 
@@ -183,6 +184,7 @@ static bool await_is_identifier(const Scanner *scanner);
 
 static bool scan_export_default(Scanner *scanner, TSLexer *lexer);
 static bool scan_default_trivia(TSLexer *lexer, bool allow_line_breaks, bool html_comments);
+static bool scan_type_identifier_name(TSLexer *lexer, char *word, unsigned capacity, bool *ascii_word);
 static bool scan_default_trivia_with_line_break(TSLexer *lexer, bool allow_line_breaks, bool html_comments, bool *line_break);
 static void restart_after_jsx_whitespace(TSLexer *lexer);
 static bool scan_jsx_closing_recovery_identifier(TSLexer *lexer);
@@ -548,6 +550,15 @@ static bool scan_automatic_semicolon(TSLexer *lexer, const bool *valid_symbols, 
     return scan_after_line_break(lexer, valid_symbols, after_block_arrow, rule, scanned_content, false);
 }
 
+static bool follows_mapped_readonly(TSLexer *lexer) {
+    advance(lexer);
+    if (!scan_default_trivia(lexer, true, false)) return false;
+    char name[16];
+    bool ascii = false;
+    if (!scan_type_identifier_name(lexer, name, sizeof(name), &ascii) || !scan_default_trivia(lexer, true, false)) return false;
+    return scan_identifier(lexer, name, sizeof(name), false) && WORD_EQ(name, "in");
+}
+
 // code-gauge-allow duplicateLines -- Punctuation switch mirrors operator delimiters with ASI-specific return values.
 static bool scan_after_line_break(TSLexer *lexer, const bool *valid_symbols, bool after_block_arrow, LineBreakRule rule,
                                   bool *scanned_content, bool before_slash) {
@@ -557,6 +568,10 @@ static bool scan_after_line_break(TSLexer *lexer, const bool *valid_symbols, boo
 
     // REJECT means a `/` that starts no comment.
     before_slash = before_slash || scan_whitespace_and_comments(lexer, scanned_content, true, true) == REJECT;
+    if (!before_slash && valid_symbols[MAPPED_READONLY_CONTINUATION] && lexer->lookahead == '[') {
+        *scanned_content = true;
+        return !follows_mapped_readonly(lexer);
+    }
     // A `;` at the start of the next line ends the statement itself.
     if (!before_slash && lexer->lookahead == ';') {
         return false;
@@ -1475,7 +1490,6 @@ static bool is_type_predicate_name_word(int32_t first, const char *word, bool as
 static bool is_type_operator_word(const char *word);
 static bool is_query_argument_expression(const TypeGroupFrame *stack, unsigned size);
 static TypeGroupPrefix update_type_group_prefix(TypeGroupPrefix prefix, const char *word, bool first, bool *unsafe_conditional);
-static bool scan_type_identifier_name(TSLexer *lexer, char *word, unsigned capacity, bool *ascii_word);
 static bool scan_type_identifier_escape(TSLexer *lexer);
 
 static bool const_assertion_type_can_end(TSLexer *lexer, bool line_break);
