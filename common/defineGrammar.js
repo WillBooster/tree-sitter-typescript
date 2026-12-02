@@ -119,7 +119,6 @@ module.exports = function defineGrammar(dialect) {
       $._global_declaration_start,
       $._global_declaration_end,
       $.__error_recovery,
-      $._namespace_expression_end,
       $._abstract_constructor_prefix,
       $._jsx_closing_recovery_identifier,
       $._predefined_parameter_name,
@@ -495,19 +494,16 @@ module.exports = function defineGrammar(dialect) {
       private_property_identifier: ($, previous) => excludeFromNamePatterns(previous, String.raw`\u0085`),
 
       labeled_statement: ($) =>
-        prec.dynamic(
-          -1,
-          seq(
-            field(
-              'label',
-              alias(
-                choice($.identifier, $._reserved_identifier, $._predefined_annotated_name, $._async_keyword),
-                $.statement_identifier
-              )
-            ),
-            ':',
-            field('body', $._single_statement)
-          )
+        seq(
+          field(
+            'label',
+            alias(
+              choice($.identifier, $._reserved_identifier, $._predefined_annotated_name, $._async_keyword),
+              $.statement_identifier
+            )
+          ),
+          ':',
+          field('body', $._single_statement)
         ),
       field_definition: ($) =>
         seq(
@@ -843,7 +839,7 @@ module.exports = function defineGrammar(dialect) {
       _extends_reserved_identifier: ($) => heritageRule($, expressionReservedIdentifier()),
 
       expression: ($, previous) => {
-        const choices = [$.as_expression, $.satisfies_expression, $.instantiation_expression, $.internal_module];
+        const choices = [$.as_expression, $.satisfies_expression, $.instantiation_expression];
         const members = previous.members;
 
         if (dialect === 'typescript') {
@@ -2106,7 +2102,7 @@ module.exports = function defineGrammar(dialect) {
 
       module: ($) => seq('module', $._module),
 
-      internal_module: ($) => seq('namespace', $._module, optional($._namespace_expression_end)),
+      internal_module: ($) => prec.dynamic(1, seq('namespace', $._module)),
 
       global_declaration: ($) =>
         seq(
