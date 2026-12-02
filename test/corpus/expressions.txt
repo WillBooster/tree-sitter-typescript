@@ -1791,3 +1791,30 @@ f<T>
       (statement_identifier)
       (expression_statement
         (call_expression (identifier) (arguments))))))
+
+=======================================
+Mapped member comma leaves a comparison expression
+:language(typescript)
+:language(tsx)
+=======================================
+
+f<B, { [K in B]: B, }>(x)
+
+---
+
+(program
+  (expression_statement
+    (sequence_expression
+      (binary_expression
+        (identifier)
+        (identifier))
+      (binary_expression
+        (object
+          (pair
+            (computed_property_name
+              (binary_expression
+                (identifier)
+                (identifier)))
+            (identifier)))
+        (parenthesized_expression
+          (identifier))))))
