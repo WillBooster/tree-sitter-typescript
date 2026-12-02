@@ -142,6 +142,7 @@ enum TokenType {
     AS_QUERY_ROOT_START,
     AS_COMPOUND_TYPE_OPERAND_START,
     AS_INTERSECTION_TYPE_OPERAND_START,
+    UNFINISHED_CLASS_EXTENDS_OPENING,
 };
 
 static bool scan_let(TSLexer *lexer);
@@ -4082,32 +4083,44 @@ static bool scan_type_reference_name(Scanner *scanner, TSLexer *lexer, const boo
     return result;
 }
 
-static bool declaration_keyword_allows_extends_type_argument(TSLexer *lexer, const char *word);
+typedef enum {
+    EXTENDS_TYPE_START,
+    EXTENDS_INVALID_TYPE_START,
+    EXTENDS_DECLARATION_START,
+} ExtendsTypeStart;
 
-static bool scan_extends_type_argument_start(TSLexer *lexer) {
-    if (!scan_default_trivia(lexer, true, false)) return false;
-    if (!is_identifier_part(lexer->lookahead) || is_ascii_digit(lexer->lookahead)) return true;
+static ExtendsTypeStart classify_extends_declaration_keyword(TSLexer *lexer, const char *word);
+
+static ExtendsTypeStart classify_extends_type_start(TSLexer *lexer) {
+    if (!scan_default_trivia(lexer, true, false)) return EXTENDS_INVALID_TYPE_START;
+    if (!is_identifier_part(lexer->lookahead) || is_ascii_digit(lexer->lookahead)) return EXTENDS_TYPE_START;
     char word[16] = {0};
-    if (!scan_identifier(lexer, word, sizeof(word), false)) return true;
+    if (!scan_identifier(lexer, word, sizeof(word), false)) return EXTENDS_TYPE_START;
     if (WORD_EQ(word, "import")) {
-        return scan_default_trivia(lexer, true, false) && lexer->lookahead == '(';
+        return scan_default_trivia(lexer, true, false) && lexer->lookahead == '(' ?
+            EXTENDS_TYPE_START : EXTENDS_INVALID_TYPE_START;
     }
-    static const TSKeyword declaration_keywords[] = {"async", "enum", "function", "interface", "let"};
+    static const TSKeyword declaration_keywords[] = {"async", "class", "enum", "function", "interface", "let"};
     if (WORD_IN_SORTED_LIST(word, declaration_keywords)) {
-        return declaration_keyword_allows_extends_type_argument(lexer, word);
+        return classify_extends_declaration_keyword(lexer, word);
     }
     static const TSKeyword type_keywords[] = {"false", "new", "null", "true", "typeof"};
-    return !WORD_IN_SORTED_LIST(word, TS_NON_ASSERTION_IDENTIFIER_KEYWORDS) ||
-           WORD_IN_SORTED_LIST(word, type_keywords);
+    bool allowed = !WORD_IN_SORTED_LIST(word, TS_NON_ASSERTION_IDENTIFIER_KEYWORDS) || WORD_IN_SORTED_LIST(word, type_keywords);
+    return allowed ? EXTENDS_TYPE_START : EXTENDS_INVALID_TYPE_START;
 }
 
-static bool declaration_keyword_allows_extends_type_argument(TSLexer *lexer, const char *word) {
-    if (!scan_default_trivia(lexer, true, false)) return false;
-    if (WORD_EQ(word, "function") && (lexer->lookahead == '.' || lexer->lookahead == '<' || lexer->lookahead == '*')) return false;
-    if (WORD_EQ(word, "let") && lexer->lookahead == '{') return false;
-    if (!is_identifier_part(lexer->lookahead) || is_ascii_digit(lexer->lookahead)) return true;
+static ExtendsTypeStart classify_extends_declaration_keyword(TSLexer *lexer, const char *word) {
+    if (!scan_default_trivia(lexer, true, false)) return EXTENDS_INVALID_TYPE_START;
+    if (WORD_EQ(word, "function")) {
+        if (lexer->lookahead == '.' || lexer->lookahead == '<') return EXTENDS_INVALID_TYPE_START;
+        if (lexer->lookahead == '*') return EXTENDS_DECLARATION_START;
+    }
+    if (WORD_EQ(word, "let") && lexer->lookahead == '{') return EXTENDS_DECLARATION_START;
+    ExtendsTypeStart without_name = WORD_EQ(word, "class") ? EXTENDS_INVALID_TYPE_START : EXTENDS_TYPE_START;
+    if (!is_identifier_part(lexer->lookahead) || is_ascii_digit(lexer->lookahead)) return without_name;
     char next[16] = {0};
-    return scan_identifier(lexer, next, sizeof(next), false) && WORD_EQ(next, "extends");
+    if (scan_identifier(lexer, next, sizeof(next), false) && WORD_EQ(next, "extends")) return without_name;
+    return EXTENDS_DECLARATION_START;
 }
 
 // code-gauge-allow functionCognitiveComplexity -- Tracks HTML comments, block comments, and newline boundaries before heritage clauses.
@@ -4122,13 +4135,22 @@ static bool scan_class_extends_end(TSLexer *lexer, const bool *valid_symbols) {
         saw_newline |= is_line_terminator(lexer->lookahead);
         skip(lexer);
     }
+    TSSymbol symbol = CLASS_EXTENDS_END;
     switch (lexer->lookahead) {
-        case '<':
+        case '<': {
             advance(lexer);
             if (allow_html_comment && lexer->lookahead == '!') return scan_html_comment(lexer, true);
             if (lexer->lookahead == '<') return scan_adjacent_type_angles_after_opening(lexer, valid_symbols);
-            if (scan_extends_type_argument_start(lexer)) return false;
+            TSLexerCheckpoint angle_end;
+            lexer->get_checkpoint(lexer, &angle_end);
+            ExtendsTypeStart start = classify_extends_type_start(lexer);
+            if (start == EXTENDS_TYPE_START) return false;
+            if (start == EXTENDS_DECLARATION_START && valid_symbols[UNFINISHED_CLASS_EXTENDS_OPENING]) {
+                end = angle_end;
+                symbol = UNFINISHED_CLASS_EXTENDS_OPENING;
+            }
             break;
+        }
         case '-':
             if (allow_html_comment && scan_html_comment(lexer, false)) return true;
             break;
@@ -4149,7 +4171,7 @@ static bool scan_class_extends_end(TSLexer *lexer, const bool *valid_symbols) {
             break;
     }
     lexer->mark_end_at(lexer, &end);
-    lexer->result_symbol = CLASS_EXTENDS_END;
+    lexer->result_symbol = symbol;
     return true;
 }
 
