@@ -187,6 +187,7 @@ module.exports = function defineGrammar(dialect) {
       $._as_compound_type_operand_start,
       $._as_intersection_type_operand_start,
       $._mapped_readonly_continuation,
+      $._unfinished_class_extends_opening,
     ],
 
     supertypes: ($, previous) => [
@@ -1866,6 +1867,18 @@ module.exports = function defineGrammar(dialect) {
 
       extends_clause: ($) => seq('extends', commaSep1($._extends_clause_single), $._class_extends_end),
 
+      _unfinished_extends_clause: ($) =>
+        seq('extends', commaSep1($._extends_clause_single), $._unfinished_class_extends_opening),
+
+      _unfinished_class_heritage: ($) => alias($._unfinished_extends_clause, $.extends_clause),
+
+      _class_heritage_and_body: ($) =>
+        choice(
+          seq(optional($.class_heritage), field('body', $.class_body)),
+          // The unfinished opener commits before a declaration, so recovery inserts a missing body at the boundary.
+          seq(alias($._unfinished_class_heritage, $.class_heritage), field('body', alias('>', $.class_body)))
+        ),
+
       _extends_clause_single: ($) =>
         prec(
           'extends',
@@ -2064,8 +2077,7 @@ module.exports = function defineGrammar(dialect) {
               seq(repeat(field('decorator', $.decorator)), 'abstract', 'class', field('name', $._type_identifier))
             ),
             field('type_parameters', optional($.type_parameters)),
-            optional($.class_heritage),
-            field('body', $.class_body)
+            $._class_heritage_and_body
           )
         ),
 
@@ -2087,8 +2099,7 @@ module.exports = function defineGrammar(dialect) {
               )
             ),
             field('type_parameters', optional($.type_parameters)),
-            optional($.class_heritage),
-            field('body', $.class_body),
+            $._class_heritage_and_body,
             optional($._automatic_semicolon)
           )
         ),
@@ -4086,8 +4097,7 @@ function decoratedExportClass($, abstract, ambient = false) {
             seq('default', keyword, field('name', optional($._type_identifier)))
           ),
       field('type_parameters', optional($.type_parameters)),
-      optional($.class_heritage),
-      field('body', $.class_body),
+      $._class_heritage_and_body,
       optional($._automatic_semicolon)
     )
   );
