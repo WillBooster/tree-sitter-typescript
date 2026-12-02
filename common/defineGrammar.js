@@ -427,6 +427,7 @@ module.exports = function defineGrammar(dialect) {
       [$._const_assertion_constraint_scoped_type, $._const_assertion_constraint_type],
       [$._const_assertion_non_postfix_constraint_infer_type, $._const_assertion_constraint_infer_type],
       [$._as_infer_type],
+      [$._type_arguments_target, $.type_alias_declaration],
       [$.array, $.array_pattern, $._as_guarded_tuple_type],
       [$.formal_parameters, $._as_formal_parameters],
       [$._as_type, $._qualified_const_assertion_type],
@@ -2217,7 +2218,7 @@ module.exports = function defineGrammar(dialect) {
       type_alias_declaration: ($) =>
         seq(
           'type',
-          field('name', $._type_identifier),
+          field('name', choice($._type_identifier, alias(choice('as', 'satisfies'), $.type_identifier))),
           field('type_parameters', optional($.type_parameters)),
           '=',
           field('value', $.type),
