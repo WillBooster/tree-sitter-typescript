@@ -758,7 +758,7 @@ static bool scan_after_line_break(TSLexer *lexer, const bool *valid_symbols, boo
 
         // A type member may be named in or instanceof. In an expression, either whole word continues the previous line.
         case 'i':
-            if (valid_symbols[TYPE_MEMBER_SEMICOLON]) return true;
+            if (valid_symbols[TYPE_MEMBER_SEMICOLON] || !valid_symbols[LOGICAL_OR]) return true;
             skip(lexer);
 
             if (lexer->lookahead != 'n') {
