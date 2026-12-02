@@ -15581,6 +15581,10 @@
             "value": "as"
           },
           {
+            "type": "SYMBOL",
+            "name": "_assertion_language_begin"
+          },
+          {
             "type": "CHOICE",
             "members": [
               {
@@ -15656,6 +15660,10 @@
                 }
               }
             ]
+          },
+          {
+            "type": "SYMBOL",
+            "name": "_assertion_language_end"
           },
           {
             "type": "CHOICE",
@@ -16040,68 +16048,6 @@
             "named": true,
             "value": "pattern"
           }
-        }
-      ]
-    },
-    "_as_guarded_tuple_type": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "_as_parameter_array_start"
-        },
-        {
-          "type": "STRING",
-          "value": "["
-        },
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "SYMBOL",
-                  "name": "_tuple_type_member"
-                },
-                {
-                  "type": "REPEAT",
-                  "content": {
-                    "type": "SEQ",
-                    "members": [
-                      {
-                        "type": "STRING",
-                        "value": ","
-                      },
-                      {
-                        "type": "SYMBOL",
-                        "name": "_tuple_type_member"
-                      }
-                    ]
-                  }
-                }
-              ]
-            },
-            {
-              "type": "BLANK"
-            }
-          ]
-        },
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "STRING",
-              "value": ","
-            },
-            {
-              "type": "BLANK"
-            }
-          ]
-        },
-        {
-          "type": "STRING",
-          "value": "]"
         }
       ]
     },
@@ -20781,6 +20727,10 @@
           {
             "type": "STRING",
             "value": "!"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "_typescript_type_operator"
           }
         ]
       }
@@ -20859,6 +20809,10 @@
             "value": "!"
           },
           {
+            "type": "SYMBOL",
+            "name": "_typescript_type_operator"
+          },
+          {
             "type": "ALIAS",
             "content": {
               "type": "SYMBOL",
@@ -20879,6 +20833,10 @@
           {
             "type": "STRING",
             "value": "!"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "_typescript_type_operator"
           },
           {
             "type": "ALIAS",
@@ -21665,6 +21623,10 @@
           {
             "type": "SYMBOL",
             "name": "_as_unique_operand_start"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "_typescript_type_operator"
           },
           {
             "type": "FIELD",
@@ -22831,6 +22793,10 @@
             "name": "_as_unique_operand_start"
           },
           {
+            "type": "SYMBOL",
+            "name": "_typescript_type_operator"
+          },
+          {
             "type": "FIELD",
             "name": "type",
             "content": {
@@ -23765,6 +23731,10 @@
           {
             "type": "SYMBOL",
             "name": "_as_unique_operand_start"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "_typescript_type_operator"
           },
           {
             "type": "FIELD",
@@ -24899,6 +24869,10 @@
           {
             "type": "SYMBOL",
             "name": "_as_unique_operand_start"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "_typescript_type_operator"
           },
           {
             "type": "FIELD",
@@ -28980,8 +28954,117 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "STRING",
-                "value": "in"
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "STRING",
+                    "value": "const"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "break"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "case"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "catch"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "class"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "continue"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "debugger"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "default"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "delete"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "do"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "else"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "export"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "extends"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "finally"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "for"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "if"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "in"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "instanceof"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "return"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "super"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "switch"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "throw"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "try"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "var"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "while"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "with"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "enum"
+                  }
+                ]
               },
               "named": true,
               "value": "identifier"
@@ -28996,6 +29079,15 @@
         {
           "type": "SYMBOL",
           "name": "identifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_escaped_tuple_label"
+          },
+          "named": true,
+          "value": "identifier"
         },
         {
           "type": "ALIAS",
@@ -29084,10 +29176,6 @@
               },
               {
                 "type": "STRING",
-                "value": "const"
-              },
-              {
-                "type": "STRING",
                 "value": "unique"
               },
               {
@@ -29148,7 +29236,7 @@
       "members": [
         {
           "type": "SYMBOL",
-          "name": "type"
+          "name": "_tuple_element_type"
         },
         {
           "type": "STRING",
@@ -29165,7 +29253,7 @@
         },
         {
           "type": "SYMBOL",
-          "name": "type"
+          "name": "_tuple_element_type"
         }
       ]
     },
@@ -29200,7 +29288,493 @@
         },
         {
           "type": "SYMBOL",
-          "name": "type"
+          "name": "_tuple_element_type"
+        }
+      ]
+    },
+    "_flow_tuple_member": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_tuple_type_member"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_flow_tuple_value"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_flow_tuple_optional_name"
+                  },
+                  "named": true,
+                  "value": "optional_type"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_flow_tuple_rest_name"
+                  },
+                  "named": true,
+                  "value": "rest_type"
+                }
+              ]
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_flow_tuple_member_end"
+            }
+          ]
+        }
+      ]
+    },
+    "_flow_tuple_type_name": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "break"
+        },
+        {
+          "type": "STRING",
+          "value": "case"
+        },
+        {
+          "type": "STRING",
+          "value": "catch"
+        },
+        {
+          "type": "STRING",
+          "value": "class"
+        },
+        {
+          "type": "STRING",
+          "value": "continue"
+        },
+        {
+          "type": "STRING",
+          "value": "debugger"
+        },
+        {
+          "type": "STRING",
+          "value": "default"
+        },
+        {
+          "type": "STRING",
+          "value": "delete"
+        },
+        {
+          "type": "STRING",
+          "value": "do"
+        },
+        {
+          "type": "STRING",
+          "value": "else"
+        },
+        {
+          "type": "STRING",
+          "value": "export"
+        },
+        {
+          "type": "STRING",
+          "value": "finally"
+        },
+        {
+          "type": "STRING",
+          "value": "for"
+        },
+        {
+          "type": "STRING",
+          "value": "if"
+        },
+        {
+          "type": "STRING",
+          "value": "in"
+        },
+        {
+          "type": "STRING",
+          "value": "instanceof"
+        },
+        {
+          "type": "STRING",
+          "value": "new"
+        },
+        {
+          "type": "STRING",
+          "value": "return"
+        },
+        {
+          "type": "STRING",
+          "value": "super"
+        },
+        {
+          "type": "STRING",
+          "value": "switch"
+        },
+        {
+          "type": "STRING",
+          "value": "throw"
+        },
+        {
+          "type": "STRING",
+          "value": "try"
+        },
+        {
+          "type": "STRING",
+          "value": "var"
+        },
+        {
+          "type": "STRING",
+          "value": "while"
+        },
+        {
+          "type": "STRING",
+          "value": "with"
+        },
+        {
+          "type": "STRING",
+          "value": "enum"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_escaped_flow_tuple_name"
+        }
+      ]
+    },
+    "_flow_tuple_value": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_flow_tuple_type_name"
+          },
+          "named": true,
+          "value": "type_identifier"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_flow_tuple_reference_start"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "type"
+            }
+          ]
+        }
+      ]
+    },
+    "_flow_tuple_optional_name": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_flow_tuple_value"
+        },
+        {
+          "type": "STRING",
+          "value": "?"
+        }
+      ]
+    },
+    "_flow_tuple_rest_name": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "..."
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_flow_tuple_value"
+        }
+      ]
+    },
+    "_tuple_element_type": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_tuple_element_primary"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "function_type"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "readonly_type"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "constructor_type"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "infer_type"
+        }
+      ]
+    },
+    "_tuple_element_primary": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "parenthesized_type"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "predefined_type"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_tuple_type_name"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "nested_type_identifier"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "generic_type"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "object_type"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "array_type"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "tuple_type"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "flow_maybe_type"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "type_query"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "index_type_query"
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_type_query_member_expression_in_type_annotation"
+            },
+            "named": true,
+            "value": "member_expression"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_type_query_call_expression_in_type_annotation"
+            },
+            "named": true,
+            "value": "call_expression"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_typed_import_type"
+            },
+            "named": true,
+            "value": "call_expression"
+          }
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "this"
+          },
+          "named": true,
+          "value": "this_type"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "existential_type"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "literal_type"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "lookup_type"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "conditional_type"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "template_literal_type"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "intersection_type"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "union_type"
+        }
+      ]
+    },
+    "_tuple_type_name": {
+      "type": "ALIAS",
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "RESERVED",
+            "content": {
+              "type": "SYMBOL",
+              "name": "identifier"
+            },
+            "context_name": "assertion_bindings"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "_contextual_type_identifier"
+          },
+          {
+            "type": "STRING",
+            "value": "function"
+          },
+          {
+            "type": "STRING",
+            "value": "out"
+          },
+          {
+            "type": "STRING",
+            "value": "is"
+          },
+          {
+            "type": "STRING",
+            "value": "asserts"
+          },
+          {
+            "type": "STRING",
+            "value": "abstract"
+          },
+          {
+            "type": "STRING",
+            "value": "as"
+          },
+          {
+            "type": "STRING",
+            "value": "satisfies"
+          }
+        ]
+      },
+      "named": true,
+      "value": "type_identifier"
+    },
+    "tuple_type": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_tuple_type_head"
+        },
+        {
+          "type": "STRING",
+          "value": "]"
+        }
+      ]
+    },
+    "_as_guarded_tuple_type": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_as_parameter_array_start"
+        },
+        {
+          "type": "STRING",
+          "value": "["
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_tuple_type_member"
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "STRING",
+                        "value": ","
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "_tuple_type_member"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "STRING",
+              "value": ","
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "STRING",
+          "value": "]"
         }
       ]
     },
@@ -32636,19 +33210,6 @@
         }
       ]
     },
-    "tuple_type": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "_tuple_type_head"
-        },
-        {
-          "type": "STRING",
-          "value": "]"
-        }
-      ]
-    },
     "readonly_type": {
       "type": "PREC_RIGHT",
       "value": 0,
@@ -35449,14 +36010,6 @@
       "_extends_instantiation"
     ],
     [
-      "_type_arguments_target",
-      "_const_assertion_non_array_type"
-    ],
-    [
-      "_type_arguments_target",
-      "_const_assertion_predefined_type"
-    ],
-    [
       "call_expression",
       "_postfix_expression_target"
     ],
@@ -35846,8 +36399,34 @@
       "_as_import_call"
     ],
     [
+      "rest_pattern",
+      "_type_arguments_target",
+      "_tuple_type_name"
+    ],
+    [
+      "_type_arguments_target",
+      "_tuple_type_name"
+    ],
+    [
+      "_non_rest_pattern",
+      "_type_arguments_target",
+      "_tuple_type_name"
+    ],
+    [
       "_tuple_label",
-      "primary_type"
+      "_tuple_type_name"
+    ],
+    [
+      "_tuple_label",
+      "_flow_tuple_type_name"
+    ],
+    [
+      "_type_arguments_target",
+      "_tuple_element_primary"
+    ],
+    [
+      "_tuple_label",
+      "_tuple_element_primary"
     ],
     [
       "_tuple_label",
@@ -35864,11 +36443,6 @@
     [
       "_tuple_label",
       "predefined_type"
-    ],
-    [
-      "rest_pattern",
-      "primary_type",
-      "_type_arguments_target"
     ],
     [
       "object",
@@ -56586,6 +57160,34 @@
     {
       "type": "SYMBOL",
       "name": "_as_intersection_type_operand_start"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_escaped_tuple_label"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_escaped_flow_tuple_name"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_flow_tuple_reference_start"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_assertion_language_begin"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_flow_tuple_member_end"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_typescript_type_operator"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_assertion_language_end"
     },
     {
       "type": "SYMBOL",

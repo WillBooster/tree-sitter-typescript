@@ -142,6 +142,13 @@ enum TokenType {
     AS_QUERY_ROOT_START,
     AS_COMPOUND_TYPE_OPERAND_START,
     AS_INTERSECTION_TYPE_OPERAND_START,
+    ESCAPED_TUPLE_LABEL,
+    ESCAPED_FLOW_TUPLE_NAME,
+    FLOW_TUPLE_REFERENCE_START,
+    ASSERTION_LANGUAGE_BEGIN,
+    FLOW_TUPLE_MEMBER_END,
+    TYPESCRIPT_TYPE_OPERATOR,
+    ASSERTION_LANGUAGE_END,
     MAPPED_READONLY_CONTINUATION,
     UNFINISHED_CLASS_EXTENDS_OPENING,
 };
@@ -155,12 +162,21 @@ static bool is_reserved_word(const char *name);
 static bool assertion_binding_word_is_reserved(const char *word);
 
 typedef struct {
+    uint32_t depth;
+    uint32_t flow_member_depth;
+    uint32_t typescript_operator_depth;
+} AssertionLanguage;
+
+_Static_assert(FUNCTION_CONTEXT_PREFIX_SIZE == 5 + sizeof(AssertionLanguage), "Reserve the assertion state in the scanner buffer");
+
+typedef struct {
     // Serialized because the parser restores the scanner from the state saved with each stack version's last
     // external token.
     // Nested await end tokens must not clear it before the enclosing statement consumes it.
     bool automatic_semicolon_pending;
     bool heritage_type_pending;
     bool default_declaration_pending;
+    AssertionLanguage assertion_language;
     FunctionContext functions;
 } Scanner;
 
@@ -182,23 +198,32 @@ static inline void external_scanner_destroy(void *payload) { ts_free(payload); }
 
 static inline unsigned external_scanner_serialize(void *payload, char *buffer) {
     Scanner *scanner = (Scanner *)payload;
-    unsigned function_bytes = function_context_serialize(&scanner->functions, buffer + 3);
+    bool assertion = scanner->assertion_language.depth != 0;
+    unsigned prefix = assertion ? 3 + sizeof(AssertionLanguage) : 3;
+    unsigned function_bytes = function_context_serialize(&scanner->functions, buffer + prefix);
     if (!function_bytes && !scanner->automatic_semicolon_pending && !scanner->heritage_type_pending &&
-        !scanner->default_declaration_pending) {
-        return 0;
-    }
+        !scanner->default_declaration_pending && !assertion) return 0;
     buffer[0] = (char)scanner->automatic_semicolon_pending;
     buffer[1] = (char)scanner->heritage_type_pending;
-    buffer[2] = (char)scanner->default_declaration_pending;
-    return 3 + function_bytes;
+    buffer[2] = (char)(scanner->default_declaration_pending | (assertion << 1));
+    if (assertion) memcpy(buffer + 3, &scanner->assertion_language, sizeof(AssertionLanguage));
+    return prefix + function_bytes;
 }
 
 static inline void external_scanner_deserialize(void *payload, const char *buffer, unsigned length) {
     Scanner *scanner = (Scanner *)payload;
-    scanner->automatic_semicolon_pending = length > 0 && buffer[0];
-    scanner->heritage_type_pending = length > 1 && buffer[1];
-    scanner->default_declaration_pending = length > 2 && buffer[2];
-    function_context_deserialize(&scanner->functions, length >= 3 ? buffer + 3 : buffer, length >= 3 ? length - 3 : 0);
+    scanner->automatic_semicolon_pending = length >= 1 && buffer[0];
+    scanner->heritage_type_pending = length >= 2 && buffer[1];
+    scanner->default_declaration_pending = length >= 3 && (buffer[2] & 1);
+    unsigned prefix = 3;
+    if (length >= 3 + sizeof(AssertionLanguage) && (buffer[2] & 2)) {
+        memcpy(&scanner->assertion_language, buffer + 3, sizeof(AssertionLanguage));
+        prefix += sizeof(AssertionLanguage);
+    } else {
+        scanner->assertion_language = (AssertionLanguage){0};
+    }
+    function_context_deserialize(&scanner->functions, length >= prefix ? buffer + prefix : buffer,
+                                 length >= prefix ? length - prefix : 0);
 }
 
 static inline void advance(TSLexer *lexer) { lexer->advance(lexer, false); }
@@ -1700,11 +1725,31 @@ static bool scan_type_reference_arguments_start(TSLexer *lexer, const bool *vali
     char word[16] = {0};
     bool ascii_word = true;
     AssertionIdentifier name_kind = ASSERTION_IDENTIFIER_INVALID;
-    if (valid_symbols[AS_TYPE_REFERENCE_START] || valid_symbols[AS_NON_ARRAY_TYPE_REFERENCE_START] || valid_symbols[AS_CONSTRUCTOR_TYPE_START] || valid_symbols[AS_TYPE_IDENTIFIER_BEFORE_ANGLE] || valid_symbols[AS_NON_ARRAY_TYPE_IDENTIFIER_BEFORE_ANGLE]) {
+    if (valid_symbols[ESCAPED_TUPLE_LABEL] || valid_symbols[AS_TYPE_REFERENCE_START] || valid_symbols[AS_NON_ARRAY_TYPE_REFERENCE_START] || valid_symbols[AS_CONSTRUCTOR_TYPE_START] || valid_symbols[AS_TYPE_IDENTIFIER_BEFORE_ANGLE] || valid_symbols[AS_NON_ARRAY_TYPE_IDENTIFIER_BEFORE_ANGLE]) {
         bool escaped = false;
         if (private_name) return false;
         name_kind = scan_assertion_identifier(lexer, word, &escaped);
         if (name_kind == ASSERTION_IDENTIFIER_INVALID) return false;
+        if (valid_symbols[ESCAPED_TUPLE_LABEL] && name_kind == ASSERTION_IDENTIFIER_WORD &&
+            assertion_binding_word_is_reserved(word) && !WORD_EQ(word, "function")) {
+            bool flow_keyword = !WORD_EQ(word, "const") && !WORD_EQ(word, "extends") &&
+                             !WORD_EQ(word, "true") && !WORD_EQ(word, "false") && !WORD_EQ(word, "null") &&
+                             !WORD_EQ(word, "typeof") && !WORD_EQ(word, "void");
+            bool flow_name = flow_keyword && valid_symbols[ESCAPED_FLOW_TUPLE_NAME];
+            bool raw_flow_name = flow_keyword && !WORD_EQ(word, "this") && !WORD_EQ(word, "import") && !WORD_EQ(word, "new");
+            if (escaped || raw_flow_name) {
+                lexer->mark_end(lexer);
+                if (flow_name && valid_symbols[FLOW_TUPLE_REFERENCE_START] && scan_default_trivia(lexer, true, false) &&
+                    lexer->lookahead != ':' && lexer->lookahead != '?' && lexer->lookahead != ',' && lexer->lookahead != ']') {
+                    lexer->mark_end_at(lexer, &name_start);
+                    lexer->result_symbol = FLOW_TUPLE_REFERENCE_START;
+                    return true;
+                }
+                if (!escaped) return false;
+                lexer->result_symbol = flow_name ? ESCAPED_FLOW_TUPLE_NAME : ESCAPED_TUPLE_LABEL;
+                return true;
+            }
+        }
         ascii_word = name_kind == ASSERTION_IDENTIFIER_WORD && !escaped;
     } else if (assertion_return || valid_symbols[TYPE_IDENTIFIER_BEFORE_ANGLE] || valid_symbols[CONST_GENERIC_NAME] || valid_symbols[AS_CONST_TYPE] || valid_symbols[AS_CONST_ASSERTION] || valid_symbols[AS_CONST_QUALIFIED_NAME]) {
         if (private_name || !scan_type_identifier_name(lexer, word, sizeof(word), &ascii_word)) return false;
@@ -4189,8 +4234,41 @@ static bool scan_class_extends_end(TSLexer *lexer, const bool *valid_symbols) {
     return true;
 }
 
+// Generic arguments and annotations inside an assertion share the ordinary type grammar. An inner Flow-only tuple
+// name must survive those rules until the enclosing assertion can rule out a TypeScript-only operator.
+static bool scan_assertion_language(AssertionLanguage *language, TSLexer *lexer, const bool *valid_symbols) {
+    if (valid_symbols[ASSERTION_LANGUAGE_BEGIN]) {
+        language->depth++;
+        lexer->result_symbol = ASSERTION_LANGUAGE_BEGIN;
+        return true;
+    }
+    if (valid_symbols[FLOW_TUPLE_MEMBER_END]) {
+        lexer->mark_end(lexer);
+        if (!scan_default_trivia(lexer, true, false) || (lexer->lookahead != ',' && lexer->lookahead != ']')) return false;
+        language->flow_member_depth = language->depth;
+        lexer->result_symbol = FLOW_TUPLE_MEMBER_END;
+        return true;
+    }
+    if (valid_symbols[TYPESCRIPT_TYPE_OPERATOR]) {
+        language->typescript_operator_depth = language->depth;
+        lexer->result_symbol = TYPESCRIPT_TYPE_OPERATOR;
+        return true;
+    }
+    if (!language->depth) return false;
+    bool flow = language->flow_member_depth == language->depth;
+    bool typescript = language->typescript_operator_depth == language->depth;
+    if (flow && typescript) return false;
+    language->depth--;
+    if (flow) language->flow_member_depth = language->depth;
+    if (typescript) language->typescript_operator_depth = language->depth;
+    lexer->result_symbol = ASSERTION_LANGUAGE_END;
+    return true;
+}
+
 static inline bool external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
     Scanner *scanner = (Scanner *)payload;
+    if (!valid_symbols[ERROR_RECOVERY] && (valid_symbols[ASSERTION_LANGUAGE_BEGIN] || valid_symbols[FLOW_TUPLE_MEMBER_END] ||
+        valid_symbols[TYPESCRIPT_TYPE_OPERATOR] || valid_symbols[ASSERTION_LANGUAGE_END])) return scan_assertion_language(&scanner->assertion_language, lexer, valid_symbols);
 
     if (valid_symbols[CLASS_EXTENDS_END] && !valid_symbols[ERROR_RECOVERY] &&
         !(valid_symbols[TEMPLATE_CHARS] && valid_symbols[AUTOMATIC_SEMICOLON])) {
@@ -4459,7 +4537,7 @@ static inline bool external_scanner_scan(void *payload, TSLexer *lexer, const bo
         return ret;
     }
 
-    if ((valid_symbols[AS_TYPE_PREDICATE_START] || valid_symbols[AS_THIS_TYPE_PREDICATE_START] || valid_symbols[AS_ASSERTS_START] || valid_symbols[AS_ASSERTS_PREDICATE_START] || valid_symbols[AS_CONST_TYPE] || valid_symbols[AS_CONST_ASSERTION] || valid_symbols[AS_CONST_QUALIFIED_NAME] || valid_symbols[AS_TYPE_REFERENCE_START] || valid_symbols[AS_NON_ARRAY_TYPE_REFERENCE_START] || valid_symbols[AS_CONSTRUCTOR_TYPE_START] || valid_symbols[AS_TYPE_IDENTIFIER_BEFORE_ANGLE] || valid_symbols[AS_NON_ARRAY_TYPE_IDENTIFIER_BEFORE_ANGLE] || valid_symbols[CONST_GENERIC_NAME] || valid_symbols[TYPE_REFERENCE_ARGUMENTS_START] || valid_symbols[TYPE_IDENTIFIER_BEFORE_ANGLE] || valid_symbols[ABSTRACT_CONSTRUCTOR_PREFIX] || valid_symbols[CONDITIONAL_PREDEFINED_PARAMETER_NAME] ||
+    if ((valid_symbols[ESCAPED_TUPLE_LABEL] || valid_symbols[AS_TYPE_PREDICATE_START] || valid_symbols[AS_THIS_TYPE_PREDICATE_START] || valid_symbols[AS_ASSERTS_START] || valid_symbols[AS_ASSERTS_PREDICATE_START] || valid_symbols[AS_CONST_TYPE] || valid_symbols[AS_CONST_ASSERTION] || valid_symbols[AS_CONST_QUALIFIED_NAME] || valid_symbols[AS_TYPE_REFERENCE_START] || valid_symbols[AS_NON_ARRAY_TYPE_REFERENCE_START] || valid_symbols[AS_CONSTRUCTOR_TYPE_START] || valid_symbols[AS_TYPE_IDENTIFIER_BEFORE_ANGLE] || valid_symbols[AS_NON_ARRAY_TYPE_IDENTIFIER_BEFORE_ANGLE] || valid_symbols[CONST_GENERIC_NAME] || valid_symbols[TYPE_REFERENCE_ARGUMENTS_START] || valid_symbols[TYPE_IDENTIFIER_BEFORE_ANGLE] || valid_symbols[ABSTRACT_CONSTRUCTOR_PREFIX] || valid_symbols[CONDITIONAL_PREDEFINED_PARAMETER_NAME] ||
          ((valid_symbols[PREDEFINED_PARAMETER_NAME] || valid_symbols[PREDEFINED_ANNOTATED_NAME]) && (lexer->lookahead == 'b' || lexer->lookahead == 'u' || lexer->lookahead == 'n'))) && !valid_symbols[ERROR_RECOVERY]) {
         return scan_type_reference_name(scanner, lexer, valid_symbols);
     }
