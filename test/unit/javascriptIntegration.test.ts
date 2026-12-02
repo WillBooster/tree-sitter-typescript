@@ -182,7 +182,7 @@ for (const dialect of ['typescript', 'tsx']) {
             expect(expressionHeads.filter((node) => node.type === 'identifier').map((node) => node.text)).toEqual([
               'await',
             ]);
-            expect(expressionHeads.filter((node) => node.type === 'internal_module').map((node) => node.text)).toEqual([
+            expect(tree.rootNode.descendantsOfType('internal_module').map((node) => node.text)).toEqual([
               'namespace N {}',
             ]);
           } finally {

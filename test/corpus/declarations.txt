@@ -699,17 +699,15 @@ namespace Bar {
 ---
 
 (program
-  (expression_statement
-    (internal_module
-      (identifier)
-      (statement_block)))
-  (expression_statement
-    (internal_module
-      (identifier)
-      (statement_block
-        (variable_declaration
-          (variable_declarator
-            (identifier)))))))
+  (internal_module
+    (identifier)
+    (statement_block))
+  (internal_module
+    (identifier)
+    (statement_block
+      (variable_declaration
+        (variable_declarator
+          (identifier))))))
 
 ===========================================
 Method declarations with keywords as names
@@ -1726,10 +1724,9 @@ namespace out.Deep {}
 --------------------------------------------------------------------------------
 
 (program
-  (expression_statement
-    (internal_module
-      (identifier)
-      (statement_block)))
+  (internal_module
+    (identifier)
+    (statement_block))
   (module
     (identifier)
     (statement_block))
@@ -1745,12 +1742,11 @@ namespace out.Deep {}
     (nested_identifier
       (identifier)
       (property_identifier)))
-  (expression_statement
-    (internal_module
-      (nested_identifier
-        (identifier)
-        (property_identifier))
-      (statement_block))))
+  (internal_module
+    (nested_identifier
+      (identifier)
+      (property_identifier))
+    (statement_block)))
 
 ================================================================================
 Auto-accessor modifiers and contextual member names
