@@ -119,7 +119,6 @@ module.exports = function defineGrammar(dialect) {
       $._global_declaration_start,
       $._global_declaration_end,
       $.__error_recovery,
-      $._namespace_expression_end,
       $._abstract_constructor_prefix,
       $._jsx_closing_recovery_identifier,
       $._predefined_parameter_name,
@@ -842,7 +841,7 @@ module.exports = function defineGrammar(dialect) {
       _extends_reserved_identifier: ($) => heritageRule($, expressionReservedIdentifier()),
 
       expression: ($, previous) => {
-        const choices = [$.as_expression, $.satisfies_expression, $.instantiation_expression, $.internal_module];
+        const choices = [$.as_expression, $.satisfies_expression, $.instantiation_expression];
         const members = previous.members;
 
         if (dialect === 'typescript') {
@@ -2105,7 +2104,7 @@ module.exports = function defineGrammar(dialect) {
 
       module: ($) => seq('module', $._module),
 
-      internal_module: ($) => seq('namespace', $._module, optional($._namespace_expression_end)),
+      internal_module: ($) => prec.dynamic(1, seq('namespace', $._module)),
 
       global_declaration: ($) =>
         seq(

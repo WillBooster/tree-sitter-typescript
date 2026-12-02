@@ -94,10 +94,6 @@
         "named": true
       },
       {
-        "type": "internal_module",
-        "named": true
-      },
-      {
         "type": "primary_expression",
         "named": true
       },
