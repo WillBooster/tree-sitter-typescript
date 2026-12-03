@@ -15,6 +15,8 @@ const e = <readonly Box<T>[]>value;
 const f = <readonly, T>(value: T) => value;
 const g = <keyof extends>((value: T) => value);
 const h = async <T>() => <object>((value: T) => value);
+const i = <number>(.5);
+const j = <string>(...values) => values;
 `)!;
   try {
     expect(tree.rootNode.hasError, tree.rootNode.toString()).toBe(false);
@@ -28,10 +30,12 @@ const h = async <T>() => <object>((value: T) => value);
       'arrow_function',
       'type_assertion',
       'arrow_function',
+      'type_assertion',
+      'arrow_function',
     ]);
     expect(
       tree.rootNode.descendantsOfType('type_parameter').map((node) => node.childForFieldName('name')?.text)
-    ).toEqual(['object', 'undefined', 'unique', 'infer', 'keyof', 'readonly', 'T', 'T']);
+    ).toEqual(['object', 'undefined', 'unique', 'infer', 'keyof', 'readonly', 'T', 'T', 'string']);
   } finally {
     tree.delete();
     parser.delete();
