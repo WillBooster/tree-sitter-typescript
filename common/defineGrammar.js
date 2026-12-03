@@ -228,7 +228,6 @@ module.exports = function defineGrammar(dialect) {
       [$.primary_expression, $.import_type],
       [$.primary_type, $._tuple_label],
       [$._tuple_label, $.predefined_type],
-      [$._tuple_label, $.index_type_query],
       [$._tuple_label, $.literal_type],
 
       [$.expression, $.call_expression],
@@ -240,6 +239,7 @@ module.exports = function defineGrammar(dialect) {
             [$.jsx_opening_element, $.type_parameter],
             [$.jsx_namespace_name, $.primary_type],
             [$._tuple_label, $.readonly_type],
+            [$._tuple_label, $.index_type_query],
           ]
         : [[$.primary_type, $.type_parameter]]),
     ],

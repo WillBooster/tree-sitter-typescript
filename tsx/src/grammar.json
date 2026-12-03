@@ -14600,10 +14600,6 @@
     ],
     [
       "_tuple_label",
-      "index_type_query"
-    ],
-    [
-      "_tuple_label",
       "literal_type"
     ],
     [
@@ -14630,6 +14626,10 @@
     [
       "_tuple_label",
       "readonly_type"
+    ],
+    [
+      "_tuple_label",
+      "index_type_query"
     ]
   ],
   "precedences": [
