@@ -313,7 +313,10 @@ module.exports = function defineGrammar(dialect) {
         choice(
           $.namespace_import,
           $.named_imports,
-          seq($.identifier, optional(seq(',', choice($.namespace_import, $.named_imports))))
+          seq(
+            choice($.identifier, alias('type', $.identifier)),
+            optional(seq(',', choice($.namespace_import, $.named_imports)))
+          )
         ),
 
       import_specifier: ($) =>
