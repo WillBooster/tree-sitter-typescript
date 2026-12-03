@@ -847,7 +847,11 @@ module.exports = function defineGrammar(dialect) {
               seq(
                 field('function', choice($.primary_expression, $.new_expression, $.import)),
                 field('type_arguments', $._call_type_arguments),
-                field('arguments', choice($.arguments, $.template_string))
+                choice(
+                  field('arguments', choice($.arguments, $.template_string)),
+                  // `f<T>?.(x)` calls an instantiation through an optional chain.
+                  seq(field('optional_chain', $.optional_chain), field('arguments', $.arguments))
+                )
               )
             )
           ),

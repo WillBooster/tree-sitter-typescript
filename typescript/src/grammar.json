@@ -5328,21 +5328,47 @@
                   }
                 },
                 {
-                  "type": "FIELD",
-                  "name": "arguments",
-                  "content": {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "SYMBOL",
-                        "name": "arguments"
-                      },
-                      {
-                        "type": "SYMBOL",
-                        "name": "template_string"
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "arguments",
+                      "content": {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "SYMBOL",
+                            "name": "arguments"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "template_string"
+                          }
+                        ]
                       }
-                    ]
-                  }
+                    },
+                    {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "FIELD",
+                          "name": "optional_chain",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "optional_chain"
+                          }
+                        },
+                        {
+                          "type": "FIELD",
+                          "name": "arguments",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "arguments"
+                          }
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             }
