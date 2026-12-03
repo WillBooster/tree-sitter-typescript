@@ -1022,7 +1022,8 @@ module.exports = function defineGrammar(dialect) {
       instantiation_expression: ($) =>
         prec.dynamic(-1, seq($.primary_expression, field('type_arguments', $.type_arguments))),
 
-      type_assertion: ($) => prec.left('unary_void', seq($.type_arguments, $.expression)),
+      type_assertion: ($) =>
+        prec.left('unary_void', seq(choice($.type_arguments, seq('<', 'const', '>')), $.expression)),
 
       template_string: ($) =>
         seq(
