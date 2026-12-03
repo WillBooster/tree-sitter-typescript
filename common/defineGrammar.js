@@ -1028,7 +1028,7 @@ module.exports = function defineGrammar(dialect) {
 
       // Comparisons that read the same tokens, as in `f < T > +x` written `f<T> + x`, win over an instantiation expression.
       instantiation_expression: ($) =>
-        prec.dynamic(-1, seq($.primary_expression, field('type_arguments', $.type_arguments))),
+        prec.dynamic(-1, seq($.primary_expression, field('type_arguments', $._call_type_arguments))),
 
       type_assertion: ($) =>
         prec.left('unary_void', seq(choice($.type_arguments, seq('<', 'const', '>')), $.expression)),

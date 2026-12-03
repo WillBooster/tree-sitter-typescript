@@ -11448,7 +11448,7 @@
             "name": "type_arguments",
             "content": {
               "type": "SYMBOL",
-              "name": "type_arguments"
+              "name": "_call_type_arguments"
             }
           }
         ]

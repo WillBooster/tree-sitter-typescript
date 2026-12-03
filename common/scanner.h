@@ -62,6 +62,7 @@ static bool skip_whitespace_to_range_start(TSLexer *lexer, bool *saw_newline);
 static bool ends_statement_after_line_break(TSLexer *lexer, const bool *valid_symbols);
 static bool ends_arrow_function(int32_t c);
 static bool starts_infix_word(TSLexer *lexer);
+static bool starts_extends(TSLexer *lexer);
 
 // Skips whitespace and comments, recording whether they contain a line break or a comment.
 static TriviaResult skip_trivia(TSLexer *lexer, bool *saw_newline, bool *scanned_comment) {
@@ -193,9 +194,24 @@ static bool ends_statement_after_line_break(TSLexer *lexer, const bool *valid_sy
         case 'i':
             return !valid_symbols[LOGICAL_OR] || !starts_infix_word(lexer);
 
+        // A conditional type continues with `extends` on the next line.
+        case 'e':
+            return valid_symbols[LOGICAL_OR] || !starts_extends(lexer);
+
         default:
             return true;
     }
+}
+
+// Reads `extends` that is not a member named `extends`.
+static bool starts_extends(TSLexer *lexer) {
+    for (const char *rest = "extends"; *rest; rest++) {
+        if (lexer->lookahead != *rest) return false;
+        skip(lexer);
+    }
+    if (is_identifier_part(lexer->lookahead)) return false;
+    while (is_whitespace(lexer->lookahead)) skip(lexer);
+    return lexer->lookahead != ':' && lexer->lookahead != '?' && lexer->lookahead != '(';
 }
 
 static bool starts_infix_word(TSLexer *lexer) {
