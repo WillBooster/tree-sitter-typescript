@@ -846,7 +846,7 @@ module.exports = function defineGrammar(dialect) {
               'generic_call',
               seq(
                 field('function', choice($.primary_expression, $.new_expression, $.import)),
-                field('type_arguments', $._call_type_arguments),
+                field('type_arguments', $._type_arguments_or_adjacent),
                 choice(
                   field('arguments', choice($.arguments, $.template_string)),
                   // `f<T>?.(x)` calls an instantiation through an optional chain.
@@ -879,7 +879,7 @@ module.exports = function defineGrammar(dialect) {
           seq(
             'new',
             field('constructor', choice($.primary_expression, $.new_expression)),
-            field('type_arguments', optional($._call_type_arguments)),
+            field('type_arguments', optional($._type_arguments_or_adjacent)),
             field('arguments', optional(prec.dynamic(1, $.arguments)))
           )
         ),
@@ -1028,7 +1028,7 @@ module.exports = function defineGrammar(dialect) {
 
       // Comparisons that read the same tokens, as in `f < T > +x` written `f<T> + x`, win over an instantiation expression.
       instantiation_expression: ($) =>
-        prec.dynamic(-1, seq($.primary_expression, field('type_arguments', $._call_type_arguments))),
+        prec.dynamic(-1, seq($.primary_expression, field('type_arguments', $._type_arguments_or_adjacent))),
 
       type_assertion: ($) =>
         prec.left('unary_void', seq(choice($.type_arguments, seq('<', 'const', '>')), $.expression)),
@@ -1326,7 +1326,7 @@ module.exports = function defineGrammar(dialect) {
           'call',
           seq(
             field('name', choice($._type_identifier, $.nested_type_identifier)),
-            field('type_arguments', $.type_arguments)
+            field('type_arguments', $._type_arguments_or_adjacent)
           )
         ),
 
@@ -1423,7 +1423,7 @@ module.exports = function defineGrammar(dialect) {
 
       _type_argument_list: ($) => seq(commaSep1($.type), optional(','), '>'),
 
-      _call_type_arguments: ($) => choice($.type_arguments, alias($._adjacent_type_arguments, $.type_arguments)),
+      _type_arguments_or_adjacent: ($) => choice($.type_arguments, alias($._adjacent_type_arguments, $.type_arguments)),
 
       _adjacent_type_arguments: ($) => seq(alias($._adjacent_type_angle, '<'), $._type_argument_list),
 

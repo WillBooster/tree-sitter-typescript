@@ -1171,6 +1171,7 @@ Generic function types adjacent to the opening angle of type arguments
 ================================================================================
 
 const token = new InjectionToken<<T>(load: () => T) => T>("scheduler");
+const model = "" as Resource<<T>(doc: T) => T>;
 const shifted = a << b;
 
 --------------------------------------------------------------------------------
@@ -1197,6 +1198,24 @@ const shifted = a << b;
         (arguments
           (string
             (string_fragment))))))
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (as_expression
+        (string)
+        (generic_type
+          (type_identifier)
+          (type_arguments
+            (function_type
+              (type_parameters
+                (type_parameter
+                  (type_identifier)))
+              (formal_parameters
+                (required_parameter
+                  (identifier)
+                  (type_annotation
+                    (type_identifier))))
+              (type_identifier)))))))
   (lexical_declaration
     (variable_declarator
       (identifier)

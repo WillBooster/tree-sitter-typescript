@@ -5363,7 +5363,7 @@
                   "name": "type_arguments",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_call_type_arguments"
+                    "name": "_type_arguments_or_adjacent"
                   }
                 },
                 {
@@ -5873,7 +5873,7 @@
               "members": [
                 {
                   "type": "SYMBOL",
-                  "name": "_call_type_arguments"
+                  "name": "_type_arguments_or_adjacent"
                 },
                 {
                   "type": "BLANK"
@@ -11521,7 +11521,7 @@
             "name": "type_arguments",
             "content": {
               "type": "SYMBOL",
-              "name": "_call_type_arguments"
+              "name": "_type_arguments_or_adjacent"
             }
           }
         ]
@@ -12784,7 +12784,7 @@
             "name": "type_arguments",
             "content": {
               "type": "SYMBOL",
-              "name": "type_arguments"
+              "name": "_type_arguments_or_adjacent"
             }
           }
         ]
@@ -13375,7 +13375,7 @@
         }
       ]
     },
-    "_call_type_arguments": {
+    "_type_arguments_or_adjacent": {
       "type": "CHOICE",
       "members": [
         {
