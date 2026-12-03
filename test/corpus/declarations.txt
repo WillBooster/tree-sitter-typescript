@@ -426,7 +426,7 @@ module M {
           (identifier))))))
 
 ==================================
-Property signatures with accessibility modifiers
+Class fields with accessibility modifiers
 ==================================
 
 export class CloningRepository {

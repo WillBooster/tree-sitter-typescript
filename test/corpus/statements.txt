@@ -267,7 +267,7 @@ export { i, type J }
         (identifier)))))
 
 ============================================================
-Line breaks after return, yield, and declarations without initializers
+Line breaks after return and yield
 ============================================================
 
 function* g() {

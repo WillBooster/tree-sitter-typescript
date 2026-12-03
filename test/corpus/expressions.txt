@@ -621,7 +621,7 @@ f<| A | B>(x);
         (identifier)))))
 
 ==================================
-Generic calls and instantiations of new expressions
+Generic calls of new expressions
 ==================================
 
 new Foo()<T>();
