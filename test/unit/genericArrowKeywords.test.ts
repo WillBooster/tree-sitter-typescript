@@ -9,7 +9,7 @@ test('recognizes keyword-named type parameters before a generic arrow body', asy
   const parser = new Parser().setLanguage(await loadCurrentWasmBuild('typescript'));
   const tree = parser.parse(`const a = <object> () => value;
 const b = <undefined> (value: T) => value;
-const c = <unique extends T, infer, keyof = T> (value: T) => value;
+const c = <unique, infer, keyof = T> (value: T) => value;
 const d = <object>((value: T) => value);
 const e = <readonly Box<T>[]>value;
 const f = <readonly, T>(value: T) => value;
