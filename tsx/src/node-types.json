@@ -550,7 +550,7 @@
     "named": true,
     "fields": {},
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": true,
       "types": [
         {
@@ -558,7 +558,15 @@
           "named": true
         },
         {
+          "type": "property_identifier",
+          "named": true
+        },
+        {
           "type": "statement_block",
+          "named": true
+        },
+        {
+          "type": "type",
           "named": true
         }
       ]

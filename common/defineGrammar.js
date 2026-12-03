@@ -452,7 +452,16 @@ module.exports = function defineGrammar(dialect) {
           )
         ),
 
-      ambient_declaration: ($) => seq('declare', choice($.declaration, $._global_augmentation)),
+      ambient_declaration: ($) =>
+        seq(
+          'declare',
+          choice(
+            $.declaration,
+            $._global_augmentation,
+            // A Flow library definition types a CommonJS module's exports.
+            ...(tsx ? [seq('module', '.', alias($.identifier, $.property_identifier), ':', $.type, $._semicolon)] : [])
+          )
+        ),
 
       _global_augmentation: ($) => seq('global', $.statement_block),
 
