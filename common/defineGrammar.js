@@ -839,7 +839,7 @@ module.exports = function defineGrammar(dialect) {
               'generic_call',
               seq(
                 field('function', choice($.primary_expression, $.new_expression, $.import)),
-                field('type_arguments', $.type_arguments),
+                field('type_arguments', $._call_type_arguments),
                 field('arguments', choice($.arguments, $.template_string))
               )
             )
@@ -868,7 +868,7 @@ module.exports = function defineGrammar(dialect) {
           seq(
             'new',
             field('constructor', choice($.primary_expression, $.new_expression)),
-            field('type_arguments', optional($.type_arguments)),
+            field('type_arguments', optional($._call_type_arguments)),
             field('arguments', optional(prec.dynamic(1, $.arguments)))
           )
         ),
@@ -1397,6 +1397,30 @@ module.exports = function defineGrammar(dialect) {
         ),
 
       type_arguments: ($) => seq('<', commaSep1($.type), optional(','), '>'),
+
+      // In an expression, `f<<T>() => T>()` starts with the shift operator's token.
+      _call_type_arguments: ($) => choice($.type_arguments, alias($._adjacent_type_arguments, $.type_arguments)),
+
+      _adjacent_type_arguments: ($) =>
+        seq(
+          '<<',
+          alias($._adjacent_function_type, $.function_type),
+          optional(seq(',', commaSep1($.type))),
+          optional(','),
+          '>'
+        ),
+
+      _adjacent_function_type: ($) =>
+        prec.left(
+          seq(
+            alias($._adjacent_type_parameters, $.type_parameters),
+            field('parameters', $.formal_parameters),
+            '=>',
+            field('return_type', $.type)
+          )
+        ),
+
+      _adjacent_type_parameters: ($) => seq(commaSep1($.type_parameter), optional(','), '>'),
 
       object_type: ($) =>
         seq(

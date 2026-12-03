@@ -1404,3 +1404,41 @@ f<B, { [K in B]: B, }>(x)
               (type_identifier)))))
       (arguments
         (identifier)))))
+
+================================================================================
+Generic function types adjacent to the opening angle of type arguments
+================================================================================
+
+const token = new InjectionToken<<T>(load: () => T) => T>("scheduler");
+const shifted = a << b;
+
+--------------------------------------------------------------------------------
+
+(program
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (new_expression
+        (identifier)
+        (type_arguments
+          (function_type
+            (type_parameters
+              (type_parameter
+                (type_identifier)))
+            (formal_parameters
+              (required_parameter
+                (identifier)
+                (type_annotation
+                  (function_type
+                    (formal_parameters)
+                    (type_identifier)))))
+            (type_identifier)))
+        (arguments
+          (string
+            (string_fragment))))))
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (binary_expression
+        (identifier)
+        (identifier)))))
