@@ -225,49 +225,15 @@ static bool scan_ternary_qmark(TSLexer *lexer) {
     }
 }
 
-static bool skip_word(TSLexer *lexer, bool *is_extends);
-static void skip_whitespace(TSLexer *lexer);
-
-// Reads `<<` as two angles when a generic function type's parameters follow: `<<T>(`, `<<T, U>(`, or `<<T extends`.
+// Reads `<<` directly followed by a name, as in `f<<T>(value: T) => T>()`, as two angles that open type arguments with
+// a generic function type. Formatted code spaces a shift operator: `a << b`.
 static bool scan_adjacent_type_angle(TSLexer *lexer) {
     advance(lexer);
     lexer->mark_end(lexer);
     if (lexer->lookahead != '<') return false;
     advance(lexer);
     lexer->result_symbol = ADJACENT_TYPE_ANGLE;
-    for (;;) {
-        bool is_extends = false;
-        skip_whitespace(lexer);
-        if (!skip_word(lexer, &is_extends)) return false;
-        if (is_extends) return true;
-        skip_whitespace(lexer);
-        if (lexer->lookahead != ',') break;
-        advance(lexer);
-    }
-    bool is_extends = false;
-    if (lexer->lookahead == 'e') return skip_word(lexer, &is_extends) && is_extends;
-    if (lexer->lookahead != '>') return false;
-    advance(lexer);
-    skip_whitespace(lexer);
-    return lexer->lookahead == '(';
-}
-
-static void skip_whitespace(TSLexer *lexer) {
-    while (is_whitespace(lexer->lookahead)) advance(lexer);
-}
-
-// Skips an identifier, telling whether it is `extends`.
-static bool skip_word(TSLexer *lexer, bool *is_extends) {
-    if (!is_identifier_part(lexer->lookahead) || is_ascii_digit(lexer->lookahead)) return false;
-    const char *keyword = "extends";
-    bool matches = true;
-    while (is_identifier_part(lexer->lookahead)) {
-        matches = matches && *keyword == lexer->lookahead;
-        if (*keyword) keyword++;
-        advance(lexer);
-    }
-    *is_extends = matches && !*keyword;
-    return true;
+    return is_identifier_part(lexer->lookahead) && !is_ascii_digit(lexer->lookahead);
 }
 
 static inline bool external_scanner_scan(TSLexer *lexer, const bool *valid_symbols) {
