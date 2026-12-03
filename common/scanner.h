@@ -203,15 +203,31 @@ static bool ends_statement_after_line_break(TSLexer *lexer, const bool *valid_sy
     }
 }
 
-// Reads `extends` that is not a member named `extends`.
+// Reads `extends` followed on its line by a type, which continues a conditional type, rather than a member named
+// `extends`.
 static bool starts_extends(TSLexer *lexer) {
     for (const char *rest = "extends"; *rest; rest++) {
         if (lexer->lookahead != *rest) return false;
         skip(lexer);
     }
     if (is_identifier_part(lexer->lookahead)) return false;
-    while (is_whitespace(lexer->lookahead)) skip(lexer);
-    return lexer->lookahead != ':' && lexer->lookahead != '?' && lexer->lookahead != '(';
+    while (is_whitespace(lexer->lookahead)) {
+        if (is_line_terminator(lexer->lookahead)) return false;
+        skip(lexer);
+    }
+    switch (lexer->lookahead) {
+        case ':':
+        case '?':
+        case '=':
+        case '!':
+        case ';':
+        case ',':
+        case '}':
+        case '<':
+            return false;
+        default:
+            return !lexer_eof(lexer);
+    }
 }
 
 static bool starts_infix_word(TSLexer *lexer) {
