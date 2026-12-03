@@ -1442,3 +1442,28 @@ const shifted = a << b;
       (binary_expression
         (identifier)
         (identifier)))))
+
+================================================================================
+Unspaced left shifts
+================================================================================
+
+const mask = 1<<n;
+f(1<<n, 2);
+
+--------------------------------------------------------------------------------
+
+(program
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (binary_expression
+        (number)
+        (identifier))))
+  (expression_statement
+    (call_expression
+      (identifier)
+      (arguments
+        (binary_expression
+          (number)
+          (identifier))
+        (number)))))

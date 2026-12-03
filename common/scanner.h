@@ -1,6 +1,9 @@
 #include "../javascript/literal.h"
 #include "tree_sitter/parser.h"
 
+// The template escapes of javascript/literal.h are lexed by the grammar here.
+__attribute__((unused)) static bool scan_template_escape(TSLexer *lexer, TSSymbol symbol);
+
 enum TokenType {
     AUTOMATIC_SEMICOLON,
     TEMPLATE_CHARS,
@@ -225,15 +228,47 @@ static bool scan_ternary_qmark(TSLexer *lexer) {
     }
 }
 
-// Reads `<<` directly followed by a name, as in `f<<T>(value: T) => T>()`, as two angles that open type arguments with
-// a generic function type. Formatted code spaces a shift operator: `a << b`.
+static bool skip_balanced(TSLexer *lexer, int32_t open, int32_t close);
+
+// Reads `<<` as two angles when a generic function type follows, as in `f<<T>(value: T) => T>()`: `<<`, type
+// parameters, a parenthesized parameter list, and `=>`. Anything else, such as `1<<n`, stays a shift.
 static bool scan_adjacent_type_angle(TSLexer *lexer) {
     advance(lexer);
     lexer->mark_end(lexer);
     if (lexer->lookahead != '<') return false;
     advance(lexer);
+    if (!is_identifier_part(lexer->lookahead) || is_ascii_digit(lexer->lookahead)) return false;
+    if (!skip_balanced(lexer, '<', '>')) return false;
+    while (is_whitespace(lexer->lookahead)) advance(lexer);
+    if (lexer->lookahead != '(') return false;
+    advance(lexer);
+    if (!skip_balanced(lexer, '(', ')')) return false;
+    while (is_whitespace(lexer->lookahead)) advance(lexer);
+    if (lexer->lookahead != '=') return false;
+    advance(lexer);
     lexer->result_symbol = ADJACENT_TYPE_ANGLE;
-    return is_identifier_part(lexer->lookahead) && !is_ascii_digit(lexer->lookahead);
+    return lexer->lookahead == '>';
+}
+
+// Skips to the bracket that closes an already opened one, giving up at a `;` or the end of input. The `>` of `=>` and
+// brackets inside strings do not count.
+static bool skip_balanced(TSLexer *lexer, int32_t open, int32_t close) {
+    for (unsigned depth = 1; depth;) {
+        int32_t c = lexer->lookahead;
+        if (lexer_eof(lexer) || c == ';') return false;
+        advance(lexer);
+        if (c == '=' && lexer->lookahead == '>') {
+            advance(lexer);
+        } else if (c == '"' || c == '\'' || c == '`') {
+            while (!lexer_eof(lexer) && lexer->lookahead != c && !is_line_terminator(lexer->lookahead)) advance(lexer);
+            advance(lexer);
+        } else if (c == open) {
+            depth++;
+        } else if (c == close) {
+            depth--;
+        }
+    }
+    return true;
 }
 
 static inline bool external_scanner_scan(TSLexer *lexer, const bool *valid_symbols) {
