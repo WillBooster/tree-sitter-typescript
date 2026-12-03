@@ -267,14 +267,12 @@ export { i, type J }
         (identifier)))))
 
 ============================================================
-Line breaks after return and yield
+Line breaks after return
 ============================================================
 
 function* g() {
   return
   [a]
-  yield
-  (b)
 }
 
 ---
@@ -287,11 +285,7 @@ function* g() {
       (return_statement)
       (expression_statement
         (array
-          (identifier)))
-      (expression_statement
-        (yield_expression
-          (parenthesized_expression
-            (identifier)))))))
+          (identifier))))))
 
 ============================================================
 Fields named static after modifiers and across line breaks

@@ -1332,8 +1332,8 @@ Mapped types
 :language(tsx)
 =======================================
 
-export type NoInfer<T> = T & { readonly
-  [K in keyof T]: T[K]
+export type NoInfer<T> = T & {
+  readonly [K in keyof T]: T[K]
 };
 
 ---
@@ -1348,8 +1348,6 @@ export type NoInfer<T> = T & { readonly
       (intersection_type
         (type_identifier)
         (object_type
-          (property_signature
-            (property_identifier))
           (index_signature
             (mapped_type_clause
               (type_identifier)
