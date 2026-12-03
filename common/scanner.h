@@ -1971,6 +1971,7 @@ static bool is_keyword_type_parameter_name(const char *word) {
 }
 
 static bool parameter_list_follows(TSLexer *lexer);
+static bool scan_ellipsis(TSLexer *lexer);
 
 // After `<`, the keyword may also start a type, so it names a type parameter only where no type can continue: before `=`,
 // before `,` or `>` for a type operator, and before `>` and a parameter list for a predefined type. Deciding here keeps
@@ -1992,8 +1993,9 @@ static bool scan_keyword_type_parameter_name(TSLexer *lexer, const char *word) {
 static bool parameter_list_follows(TSLexer *lexer) {
     advance(lexer);
     if (!scan_default_trivia(lexer, true, false)) return false;
-    if (lexer->lookahead == ')' || lexer->lookahead == '.') return true;
-    if (!is_identifier_part(lexer->lookahead)) return false;
+    if (lexer->lookahead == ')') return true;
+    if (lexer->lookahead == '.') return scan_ellipsis(lexer);
+    if (!is_identifier_part(lexer->lookahead) || is_ascii_digit(lexer->lookahead)) return false;
     char parameter[2];
     scan_identifier(lexer, parameter, sizeof(parameter), false);
     if (!scan_default_trivia(lexer, true, false)) return false;
@@ -2004,6 +2006,14 @@ static bool parameter_list_follows(TSLexer *lexer) {
     if (!scan_default_trivia(lexer, true, false) || lexer->lookahead != '=') return false;
     advance(lexer);
     return lexer->lookahead == '>';
+}
+
+static bool scan_ellipsis(TSLexer *lexer) {
+    for (int dot = 0; dot < 3; dot++) {
+        if (lexer->lookahead != '.') return false;
+        advance(lexer);
+    }
+    return true;
 }
 
 static bool is_type_operator_word(const char *word) {
