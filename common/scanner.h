@@ -4552,7 +4552,7 @@ static inline bool external_scanner_scan(void *payload, TSLexer *lexer, const bo
     }
 
     if ((valid_symbols[ESCAPED_TUPLE_LABEL] || valid_symbols[AS_TYPE_PREDICATE_START] || valid_symbols[AS_THIS_TYPE_PREDICATE_START] || valid_symbols[AS_ASSERTS_START] || valid_symbols[AS_ASSERTS_PREDICATE_START] || valid_symbols[AS_CONST_TYPE] || valid_symbols[AS_CONST_ASSERTION] || valid_symbols[AS_CONST_QUALIFIED_NAME] || valid_symbols[AS_TYPE_REFERENCE_START] || valid_symbols[AS_NON_ARRAY_TYPE_REFERENCE_START] || valid_symbols[AS_CONSTRUCTOR_TYPE_START] || valid_symbols[AS_TYPE_IDENTIFIER_BEFORE_ANGLE] || valid_symbols[AS_NON_ARRAY_TYPE_IDENTIFIER_BEFORE_ANGLE] || valid_symbols[CONST_GENERIC_NAME] || valid_symbols[TYPE_REFERENCE_ARGUMENTS_START] || valid_symbols[TYPE_IDENTIFIER_BEFORE_ANGLE] || valid_symbols[ABSTRACT_CONSTRUCTOR_PREFIX] || valid_symbols[CONDITIONAL_PREDEFINED_PARAMETER_NAME] ||
-         valid_symbols[TYPE_OPERATOR_TYPE_PARAMETER_NAME] ||
+         (valid_symbols[TYPE_OPERATOR_TYPE_PARAMETER_NAME] && (lexer->lookahead == 'r' || lexer->lookahead == 'k')) ||
          ((valid_symbols[PREDEFINED_PARAMETER_NAME] || valid_symbols[PREDEFINED_ANNOTATED_NAME]) && (lexer->lookahead == 'b' || lexer->lookahead == 'u' || lexer->lookahead == 'n'))) && !valid_symbols[ERROR_RECOVERY]) {
         return scan_type_reference_name(scanner, lexer, valid_symbols);
     }
