@@ -11,8 +11,8 @@ concurrency:
 permissions:
   contents: read
 jobs:
-  # The Rust binding compiles the parsers and scanners natively with each platform's C compiler, so the tests run on
-  # other common platforms too; the Test workflow covers ubuntu-latest.
+  # The corpus tests compile the parsers and scanners natively with each platform's C compiler, so they run on other
+  # common platforms too; the Test workflow covers ubuntu-latest.
   test:
     strategy:
       fail-fast: false
