@@ -33,11 +33,12 @@ inside error nodes; consumers must not depend on a particular recovery-tree shap
 
 ## Support Scope
 
-This fork maintains only full parsing: valid input of the kind real-world projects contain yields a correct tree, and
-input the grammars cannot read yields `ERROR` or `MISSING` nodes without crashing, hanging, or taking more than linear
-time. Invalid input may also parse without errors. Incremental parsing is not supported, and no queries
-(highlights, locals, injections, tags) are shipped. Node types, field names, and
-the trees that error recovery produces may change; such changes are released as new major versions.
+This fork maintains only full parsing, optimized for binary size and parse speed: valid code as found in real-world
+projects yields a correct tree, other valid code yields a correct tree or one with `ERROR` or `MISSING` nodes, and any
+input parses without crashing, hanging, or taking more than linear time. Invalid input may parse without `ERROR` or
+`MISSING` nodes. Incremental parsing is not supported, and no queries (highlights, locals, injections, tags) are
+shipped. Node types, field names, and the trees that error recovery produces may change; such changes are released as
+new major versions.
 
 ## Usage
 
