@@ -261,7 +261,10 @@ module.exports = function defineGrammar(dialect) {
           seq(
             'export',
             optional('type'),
-            choice(seq(choice('*', $.namespace_export, $.export_clause), $._from_clause), $.export_clause),
+            choice(
+              seq(choice('*', $.namespace_export, $.export_clause), $._from_clause, optional($.import_attribute)),
+              $.export_clause
+            ),
             $._semicolon
           ),
           seq(
@@ -1214,7 +1217,7 @@ module.exports = function defineGrammar(dialect) {
           ...(tsx ? [$.flow_maybe_type, $.existential_type] : [])
         ),
 
-      import_type: ($) => seq($.import, '(', field('source', $.string), ')'),
+      import_type: ($) => seq($.import, '(', field('source', $.string), optional(seq(',', $.object)), ')'),
 
       tuple_parameter: ($) =>
         seq(field('name', choice($._tuple_label, $.rest_pattern)), field('type', $.type_annotation)),
@@ -1251,7 +1254,7 @@ module.exports = function defineGrammar(dialect) {
       template_type: ($) => seq('${', $.type, '}'),
 
       template_literal_type: ($) =>
-        seq('`', repeat(choice(alias($._template_chars, $.string_fragment), $.template_type)), '`'),
+        seq('`', repeat(choice(alias($._template_chars, $.string_fragment), $.escape_sequence, $.template_type)), '`'),
 
       infer_type: ($) => prec.right(seq('infer', $._type_identifier, optional(seq('extends', $.type)))),
 

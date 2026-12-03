@@ -1890,7 +1890,7 @@
       }
     },
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": false,
       "types": [
         {
@@ -1903,6 +1903,10 @@
         },
         {
           "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "import_attribute",
           "named": true
         },
         {
@@ -2896,11 +2900,15 @@
       }
     },
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": true,
       "types": [
         {
           "type": "import",
+          "named": true
+        },
+        {
+          "type": "object",
           "named": true
         }
       ]
@@ -4645,6 +4653,10 @@
       "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "escape_sequence",
+          "named": true
+        },
         {
           "type": "string_fragment",
           "named": true

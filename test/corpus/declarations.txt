@@ -1710,3 +1710,42 @@ declare module "x" {
                 (type_identifier)
                 (type_arguments
                   (type_identifier))))))))))
+
+================================================================================
+Re-exports with import attributes
+================================================================================
+
+export { default as data } from "./data.json" with { type: "json" };
+type T = typeof import("./data.json", { with: { type: "json" } });
+
+--------------------------------------------------------------------------------
+
+(program
+  (export_statement
+    (export_clause
+      (export_specifier
+        (identifier)
+        (identifier)))
+    (string
+      (string_fragment))
+    (import_attribute
+      (object
+        (pair
+          (property_identifier)
+          (string
+            (string_fragment))))))
+  (type_alias_declaration
+    (type_identifier)
+    (type_query
+      (import_type
+        (import)
+        (string
+          (string_fragment))
+        (object
+          (pair
+            (property_identifier)
+            (object
+              (pair
+                (property_identifier)
+                (string
+                  (string_fragment))))))))))

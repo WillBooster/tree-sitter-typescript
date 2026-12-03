@@ -3322,3 +3322,20 @@ interface Box<in T, out U = unknown, in out V> {}
       (type_parameter
         (type_identifier)))
     (interface_body)))
+
+================================================================================
+Template literal types with escapes
+================================================================================
+
+type L = `foo\n${A}`;
+
+--------------------------------------------------------------------------------
+
+(program
+  (type_alias_declaration
+    (type_identifier)
+    (template_literal_type
+      (string_fragment)
+      (escape_sequence)
+      (template_type
+        (type_identifier)))))
