@@ -51,6 +51,7 @@ typedef enum {
 
 static bool skip_block_comment(TSLexer *lexer, bool *saw_newline);
 static bool ends_statement_after_line_break(TSLexer *lexer, const bool *valid_symbols);
+static bool ends_arrow_function(int32_t c);
 static bool starts_infix_word(TSLexer *lexer);
 
 // Skips whitespace and comments, recording whether they contain a line break or a comment.
@@ -97,9 +98,9 @@ static bool scan_automatic_semicolon(TSLexer *lexer, const bool *valid_symbols, 
     lexer->mark_end(lexer);
 
     bool saw_newline = false;
-    // A type or a declaration without an initializer cannot continue with a division.
+    // A type, a declaration without an initializer, or an arrow function cannot continue with a division.
     if (skip_trivia(lexer, &saw_newline, scanned_comment) == TRIVIA_SLASH) {
-        return saw_newline && !valid_symbols[LOGICAL_OR];
+        return saw_newline && (!valid_symbols[LOGICAL_OR] || valid_symbols[ARROW_BLOCK_END]);
     }
     if (lexer_eof(lexer)) return true;
 
@@ -112,7 +113,15 @@ static bool scan_automatic_semicolon(TSLexer *lexer, const bool *valid_symbols, 
         return lexer->lookahead != ':' || valid_symbols[LOGICAL_OR];
     }
 
-    return saw_newline && ends_statement_after_line_break(lexer, valid_symbols);
+    if (!saw_newline) return false;
+    // An arrow function cannot be called, indexed, or an operand, so only a separator or a closing bracket continues
+    // the expression after its block body.
+    if (valid_symbols[ARROW_BLOCK_END]) return !ends_arrow_function(lexer->lookahead);
+    return ends_statement_after_line_break(lexer, valid_symbols);
+}
+
+static bool ends_arrow_function(int32_t c) {
+    return c == ',' || c == ')' || c == ']' || c == ':' || c == ';' || c == '?';
 }
 
 // Tells from the token after a line break whether the statement or member ends there.
@@ -120,7 +129,7 @@ static bool scan_automatic_semicolon(TSLexer *lexer, const bool *valid_symbols, 
 static bool ends_statement_after_line_break(TSLexer *lexer, const bool *valid_symbols) {
     switch (lexer->lookahead) {
         case '`':
-            return valid_symbols[ARROW_BLOCK_END] || !valid_symbols[LOGICAL_OR];
+            return !valid_symbols[LOGICAL_OR];
         case ',':
         case ';':
         case '%':
@@ -138,11 +147,10 @@ static bool ends_statement_after_line_break(TSLexer *lexer, const bool *valid_sy
             return !valid_symbols[FUNCTION_SIGNATURE_AUTOMATIC_SEMICOLON];
 
         // An expression continues with a call, a subscript, or an operator, but a type or a class member ends before a
-        // call signature, an index signature, the type parameters of a call signature, or a generator method, and an
-        // arrow function cannot be called or indexed.
+        // call signature, an index signature, the type parameters of a call signature, or a generator method.
         case '(':
         case '[':
-            return !valid_symbols[LOGICAL_OR] || valid_symbols[ARROW_BLOCK_END];
+            return !valid_symbols[LOGICAL_OR];
         case '<':
         case '*':
             return !valid_symbols[LOGICAL_OR];
