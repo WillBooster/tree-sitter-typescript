@@ -551,25 +551,23 @@ f<| A | B>(x);
 
 (program
   (expression_statement
-    (call_expression
-      (identifier)
-      (type_arguments
-        (union_type
-          (type_identifier)
-          (union_type
-            (type_identifier))))
-      (arguments
-        (identifier))))
+    (binary_expression
+      (binary_expression
+        (identifier)
+        (identifier))
+      (binary_expression
+        (identifier)
+        (parenthesized_expression
+          (identifier)))))
   (expression_statement
-    (call_expression
-      (identifier)
-      (type_arguments
-        (intersection_type
-          (type_identifier)
-          (intersection_type
-            (type_identifier))))
-      (arguments
-        (identifier))))
+    (binary_expression
+      (binary_expression
+        (identifier)
+        (identifier))
+      (binary_expression
+        (identifier)
+        (parenthesized_expression
+          (identifier)))))
   (expression_statement
     (call_expression
       (identifier)
@@ -594,25 +592,23 @@ f<| A | B>(x);
 
 (program
   (expression_statement
-    (call_expression
-      (identifier)
-      (type_arguments
-        (union_type
-          (type_identifier)
-          (union_type
-            (type_identifier))))
-      (arguments
-        (identifier))))
+    (binary_expression
+      (binary_expression
+        (identifier)
+        (identifier))
+      (binary_expression
+        (identifier)
+        (parenthesized_expression
+          (identifier)))))
   (expression_statement
-    (call_expression
-      (identifier)
-      (type_arguments
-        (intersection_type
-          (type_identifier)
-          (intersection_type
-            (type_identifier))))
-      (arguments
-        (identifier))))
+    (binary_expression
+      (binary_expression
+        (identifier)
+        (identifier))
+      (binary_expression
+        (identifier)
+        (parenthesized_expression
+          (identifier)))))
   (expression_statement
     (call_expression
       (identifier)

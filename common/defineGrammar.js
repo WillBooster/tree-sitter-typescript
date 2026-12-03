@@ -128,6 +128,7 @@ module.exports = function defineGrammar(dialect) {
         $.union_type,
         $.conditional_type,
         $.function_type,
+        $.constructor_type,
         'binary_relation',
         $.type_predicate,
       ],
@@ -494,7 +495,7 @@ module.exports = function defineGrammar(dialect) {
       statement_block: ($) => prec.right(seq('{', repeat($.statement), '}', optional($._automatic_semicolon))),
 
       // An arrow function's body starting with `{` is a block, never an object.
-      _arrow_block: ($) => prec.dynamic(1, seq('{', repeat($.statement), '}')),
+      _arrow_block: ($) => prec.dynamic(2, seq('{', repeat($.statement), '}')),
 
       else_clause: ($) => seq('else', $.statement),
 
@@ -1475,9 +1476,9 @@ module.exports = function defineGrammar(dialect) {
 
       tuple_type: ($) => seq('[', commaSep($._tuple_type_member), optional(','), ']'),
 
-      union_type: ($) => prec.left(seq(optional($.type), '|', $.type)),
+      union_type: ($) => typeOperation($, '|'),
 
-      intersection_type: ($) => prec.left(seq(optional($.type), '&', $.type)),
+      intersection_type: ($) => typeOperation($, '&'),
 
       function_type: ($) =>
         prec.left(
@@ -1493,6 +1494,18 @@ module.exports = function defineGrammar(dialect) {
     },
   });
 };
+
+/**
+ * A leading `|` or `&` is valid only at the start of a type, so it loses to other readings: otherwise `a < b || c > (d)`
+ * reads as a generic call with the type argument `b | | c`.
+ *
+ * @param {GrammarSymbols<'type'>} $
+ * @param {'|' | '&'} operator
+ * @returns {PrecLeftRule}
+ */
+function typeOperation($, operator) {
+  return prec.left(choice(seq($.type, operator, $.type), prec.dynamic(-3, seq(operator, $.type))));
+}
 
 /**
  * @param {RuleOrLiteral} rule

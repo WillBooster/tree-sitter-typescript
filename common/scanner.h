@@ -97,7 +97,10 @@ static bool scan_automatic_semicolon(TSLexer *lexer, const bool *valid_symbols, 
     lexer->mark_end(lexer);
 
     bool saw_newline = false;
-    if (skip_trivia(lexer, &saw_newline, scanned_comment) == TRIVIA_SLASH) return false;
+    // A type or a declaration without an initializer cannot continue with a division.
+    if (skip_trivia(lexer, &saw_newline, scanned_comment) == TRIVIA_SLASH) {
+        return saw_newline && !valid_symbols[LOGICAL_OR];
+    }
     if (lexer_eof(lexer)) return true;
 
     if (lexer->lookahead == '}') {
@@ -117,7 +120,7 @@ static bool scan_automatic_semicolon(TSLexer *lexer, const bool *valid_symbols, 
 static bool ends_statement_after_line_break(TSLexer *lexer, const bool *valid_symbols) {
     switch (lexer->lookahead) {
         case '`':
-            return valid_symbols[ARROW_BLOCK_END];
+            return valid_symbols[ARROW_BLOCK_END] || !valid_symbols[LOGICAL_OR];
         case ',':
         case ';':
         case '%':
@@ -149,12 +152,12 @@ static bool ends_statement_after_line_break(TSLexer *lexer, const bool *valid_sy
             skip(lexer);
             return is_ascii_digit(lexer->lookahead);
 
-        // A semicolon precedes `++` and `--` but not binary `+` or `-`.
+        // A semicolon precedes `++`, `--`, and a `+` or `-` that cannot continue an expression.
         case '+':
         case '-': {
             int32_t sign = lexer->lookahead;
             skip(lexer);
-            return lexer->lookahead == sign;
+            return lexer->lookahead == sign || !valid_symbols[LOGICAL_OR];
         }
 
         // A semicolon precedes a unary `!` but not `!=`.
