@@ -108,7 +108,8 @@ static bool scan_automatic_semicolon(TSLexer *lexer, const bool *valid_symbols, 
     if (skip_trivia(lexer, &saw_newline, scanned_comment) == TRIVIA_SLASH) {
         return saw_newline && (!valid_symbols[LOGICAL_OR] || valid_symbols[ARROW_BLOCK_END]);
     }
-    if (lexer_eof(lexer)) return true;
+    // A statement ends at the end of input and where an included range starts after a gap.
+    if (lexer_eof(lexer) || lexer->is_at_included_range_start(lexer)) return true;
 
     if (lexer->lookahead == '}') {
         // A semicolon before `}` would end the members of an object type that a destructuring pattern in a typed
