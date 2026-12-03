@@ -1348,8 +1348,6 @@ export type NoInfer<T> = T & { readonly
       (intersection_type
         (type_identifier)
         (object_type
-          (property_signature
-            (property_identifier))
           (index_signature
             (mapped_type_clause
               (type_identifier)
@@ -2761,45 +2759,50 @@ type Namespace = keyof typeof import("module");
   (type_alias_declaration
     (type_identifier)
     (index_type_query
-      (nested_type_identifier
-        (import_type
+      (member_expression
+        (call_expression
           (import)
-          (string
-            (string_fragment)))
-        (type_identifier))))
+          (arguments
+            (string
+              (string_fragment))))
+        (property_identifier))))
   (type_alias_declaration
     (type_identifier)
     (lookup_type
-      (nested_type_identifier
-        (import_type
+      (member_expression
+        (call_expression
           (import)
-          (string
-            (string_fragment)))
-        (type_identifier))
-      (index_type_query
-        (nested_type_identifier
-          (import_type
-            (import)
+          (arguments
             (string
-              (string_fragment)))
-          (type_identifier)))))
+              (string_fragment))))
+        (property_identifier))
+      (index_type_query
+        (member_expression
+          (call_expression
+            (import)
+            (arguments
+              (string
+                (string_fragment))))
+          (property_identifier)))))
   (type_alias_declaration
     (type_identifier)
     (array_type
-      (nested_type_identifier
-        (import_type
+      (member_expression
+        (call_expression
           (import)
-          (string
-            (string_fragment)))
-        (type_identifier))))
+          (arguments
+            (string
+              (string_fragment))))
+        (property_identifier))))
   (type_alias_declaration
     (type_identifier)
     (type_query
       (member_expression
-        (import_type
+        (call_expression
           (import)
-          (string
-            (string_fragment)))
+          (arguments
+            (string
+              (string_fragment))))
         (property_identifier))))
   (type_alias_declaration
     (type_identifier)
@@ -2808,28 +2811,31 @@ type Namespace = keyof typeof import("module");
         (type_identifier)))
     (conditional_type
       (type_identifier)
-      (nested_type_identifier
-        (import_type
+      (member_expression
+        (call_expression
           (import)
-          (string
-            (string_fragment)))
-        (type_identifier))
-      (index_type_query
-        (nested_type_identifier
-          (import_type
-            (import)
+          (arguments
             (string
-              (string_fragment)))
-          (type_identifier)))
+              (string_fragment))))
+        (property_identifier))
+      (index_type_query
+        (member_expression
+          (call_expression
+            (import)
+            (arguments
+              (string
+                (string_fragment))))
+          (property_identifier)))
       (predefined_type)))
   (type_alias_declaration
     (type_identifier)
     (index_type_query
       (type_query
-        (import_type
+        (call_expression
           (import)
-          (string
-            (string_fragment)))))))
+          (arguments
+            (string
+              (string_fragment))))))))
 
 ==================
 Generic call signatures across line breaks
@@ -3300,3 +3306,25 @@ type Q = {
         (formal_parameters)
         (type_annotation
           (predefined_type))))))
+
+================================================================================
+Type parameter variance annotations
+================================================================================
+
+interface Box<in T, out U = unknown, in out V> {}
+
+--------------------------------------------------------------------------------
+
+(program
+  (interface_declaration
+    (type_identifier)
+    (type_parameters
+      (type_parameter
+        (type_identifier))
+      (type_parameter
+        (type_identifier)
+        (default_type
+          (predefined_type)))
+      (type_parameter
+        (type_identifier)))
+    (interface_body)))

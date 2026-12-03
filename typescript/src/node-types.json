@@ -2422,7 +2422,7 @@
     "fields": {
       "name": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "identifier",
@@ -5761,6 +5761,10 @@
   {
     "type": "optional_chain",
     "named": true
+  },
+  {
+    "type": "out",
+    "named": false
   },
   {
     "type": "override",

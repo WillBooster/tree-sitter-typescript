@@ -401,7 +401,8 @@ module.exports = function defineGrammar(dialect) {
         seq(
           optional('async'),
           'function',
-          field('name', $.identifier),
+          // `export default function (x: T): R;` declares an anonymous overload.
+          field('name', optional($.identifier)),
           $._call_signature,
           choice($._semicolon, $._function_signature_automatic_semicolon)
         ),
@@ -1407,6 +1408,8 @@ module.exports = function defineGrammar(dialect) {
       type_parameter: ($) =>
         seq(
           optional('const'),
+          optional('in'),
+          optional('out'),
           field('name', $._type_identifier),
           field('constraint', optional($.constraint)),
           field('value', optional($.default_type))
