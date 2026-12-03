@@ -231,8 +231,10 @@ static bool scan_ternary_qmark(TSLexer *lexer) {
 }
 
 static bool skip_balanced(TSLexer *lexer, int32_t open, int32_t close, unsigned *budget);
+static void skip_whitespace_within(TSLexer *lexer, unsigned *budget);
 
-// The characters the lookahead below may read, which keeps each probe, and so parsing, linear in the input.
+// The characters the lookahead below may read besides its fixed delimiters, which keeps each probe, and so parsing,
+// linear in the input.
 enum { ADJACENT_TYPE_ANGLE_BUDGET = 512 };
 
 // Reads `<<` as two angles when a generic function type follows, as in `f<<T>(value: T) => T>()`: `<<`, type
@@ -245,15 +247,22 @@ static bool scan_adjacent_type_angle(TSLexer *lexer) {
     if (!is_identifier_part(lexer->lookahead) || is_ascii_digit(lexer->lookahead)) return false;
     unsigned budget = ADJACENT_TYPE_ANGLE_BUDGET;
     if (!skip_balanced(lexer, '<', '>', &budget)) return false;
-    while (is_whitespace(lexer->lookahead)) advance(lexer);
+    skip_whitespace_within(lexer, &budget);
     if (lexer->lookahead != '(') return false;
     advance(lexer);
     if (!skip_balanced(lexer, '(', ')', &budget)) return false;
-    while (is_whitespace(lexer->lookahead)) advance(lexer);
+    skip_whitespace_within(lexer, &budget);
     if (lexer->lookahead != '=') return false;
     advance(lexer);
     lexer->result_symbol = ADJACENT_TYPE_ANGLE;
     return lexer->lookahead == '>';
+}
+
+static void skip_whitespace_within(TSLexer *lexer, unsigned *budget) {
+    while (*budget && is_whitespace(lexer->lookahead)) {
+        advance(lexer);
+        --*budget;
+    }
 }
 
 static void skip_arrow_or_string(TSLexer *lexer, int32_t first, unsigned *budget) {
