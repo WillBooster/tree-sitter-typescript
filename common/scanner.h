@@ -151,6 +151,7 @@ enum TokenType {
     ASSERTION_LANGUAGE_END,
     MAPPED_READONLY_CONTINUATION,
     UNFINISHED_CLASS_EXTENDS_OPENING,
+    READONLY_TYPE_PARAMETER_NAME,
 };
 
 static bool scan_let(TSLexer *lexer);
@@ -1684,6 +1685,8 @@ static bool parameter_probe_keyword_starts_expression(const char *word) {
         WORD_EQ(word, "in") || WORD_EQ(word, "instanceof");
 }
 
+static bool scan_readonly_type_parameter_name(TSLexer *lexer);
+
 static bool skip_parameter_probe_regex(TSLexer *lexer) {
     bool character_class = false;
     while (!lexer_eof(lexer) && !is_line_terminator(lexer->lookahead)) {
@@ -1755,6 +1758,9 @@ static bool scan_type_reference_arguments_start(TSLexer *lexer, const bool *vali
         if (private_name || !scan_type_identifier_name(lexer, word, sizeof(word), &ascii_word)) return false;
     } else {
         ascii_word = scan_identifier(lexer, word, sizeof(word), false);
+    }
+    if (valid_symbols[READONLY_TYPE_PARAMETER_NAME] && !private_name && ascii_word && WORD_EQ(word, "readonly")) {
+        return scan_readonly_type_parameter_name(lexer);
     }
     if (valid_symbols[AS_CONSTRUCTOR_TYPE_START] && name_kind == ASSERTION_IDENTIFIER_WORD && WORD_EQ(word, "new")) {
         lexer->mark_start(lexer, &name_start);
@@ -1955,6 +1961,22 @@ reference:;
         } else lexer->result_symbol = TYPE_REFERENCE_ARGUMENTS_START;
     }
     return true;
+}
+
+// TypeScript reads `readonly` before a same-line name as a modifier, so `<readonly extends T>` is a syntax error.
+static bool scan_readonly_type_parameter_name(TSLexer *lexer) {
+    lexer->mark_end(lexer);
+    bool line_break;
+    if (!scan_default_trivia_with_line_break(lexer, true, false, &line_break)) return false;
+    lexer->result_symbol = READONLY_TYPE_PARAMETER_NAME;
+    switch (lexer->lookahead) {
+        case '>': case ',': case '=': return true;
+        case 'e': {
+            char keyword[sizeof("extends")] = {0};
+            return line_break && scan_identifier(lexer, keyword, sizeof(keyword), false) && WORD_EQ(keyword, "extends");
+        }
+        default: return false;
+    }
 }
 
 static bool is_type_operator_word(const char *word) {
@@ -4538,6 +4560,7 @@ static inline bool external_scanner_scan(void *payload, TSLexer *lexer, const bo
     }
 
     if ((valid_symbols[ESCAPED_TUPLE_LABEL] || valid_symbols[AS_TYPE_PREDICATE_START] || valid_symbols[AS_THIS_TYPE_PREDICATE_START] || valid_symbols[AS_ASSERTS_START] || valid_symbols[AS_ASSERTS_PREDICATE_START] || valid_symbols[AS_CONST_TYPE] || valid_symbols[AS_CONST_ASSERTION] || valid_symbols[AS_CONST_QUALIFIED_NAME] || valid_symbols[AS_TYPE_REFERENCE_START] || valid_symbols[AS_NON_ARRAY_TYPE_REFERENCE_START] || valid_symbols[AS_CONSTRUCTOR_TYPE_START] || valid_symbols[AS_TYPE_IDENTIFIER_BEFORE_ANGLE] || valid_symbols[AS_NON_ARRAY_TYPE_IDENTIFIER_BEFORE_ANGLE] || valid_symbols[CONST_GENERIC_NAME] || valid_symbols[TYPE_REFERENCE_ARGUMENTS_START] || valid_symbols[TYPE_IDENTIFIER_BEFORE_ANGLE] || valid_symbols[ABSTRACT_CONSTRUCTOR_PREFIX] || valid_symbols[CONDITIONAL_PREDEFINED_PARAMETER_NAME] ||
+         valid_symbols[READONLY_TYPE_PARAMETER_NAME] ||
          ((valid_symbols[PREDEFINED_PARAMETER_NAME] || valid_symbols[PREDEFINED_ANNOTATED_NAME]) && (lexer->lookahead == 'b' || lexer->lookahead == 'u' || lexer->lookahead == 'n'))) && !valid_symbols[ERROR_RECOVERY]) {
         return scan_type_reference_name(scanner, lexer, valid_symbols);
     }

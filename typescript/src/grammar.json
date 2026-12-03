@@ -20764,10 +20764,6 @@
         },
         {
           "type": "STRING",
-          "value": "void"
-        },
-        {
-          "type": "STRING",
           "value": "unknown"
         },
         {
@@ -20777,6 +20773,10 @@
         {
           "type": "STRING",
           "value": "object"
+        },
+        {
+          "type": "STRING",
+          "value": "void"
         },
         {
           "type": "ALIAS",
@@ -31456,6 +31456,22 @@
           "value": "bigint"
         },
         {
+          "type": "STRING",
+          "value": "unknown"
+        },
+        {
+          "type": "STRING",
+          "value": "never"
+        },
+        {
+          "type": "STRING",
+          "value": "object"
+        },
+        {
+          "type": "STRING",
+          "value": "void"
+        },
+        {
           "type": "ALIAS",
           "content": {
             "type": "SEQ",
@@ -31472,22 +31488,6 @@
           },
           "named": false,
           "value": "unique symbol"
-        },
-        {
-          "type": "STRING",
-          "value": "void"
-        },
-        {
-          "type": "STRING",
-          "value": "unknown"
-        },
-        {
-          "type": "STRING",
-          "value": "never"
-        },
-        {
-          "type": "STRING",
-          "value": "object"
         }
       ]
     },
@@ -32734,7 +32734,59 @@
                     },
                     {
                       "type": "STRING",
+                      "value": "any"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "number"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "boolean"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "string"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "symbol"
+                    },
+                    {
+                      "type": "STRING",
                       "value": "bigint"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "unknown"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "never"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "object"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "undefined"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "unique"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "keyof"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "infer"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_readonly_type_parameter_name"
                     },
                     {
                       "type": "SYMBOL",
@@ -36510,6 +36562,10 @@
     ],
     [
       "predefined_type",
+      "type_parameter"
+    ],
+    [
+      "literal_type",
       "type_parameter"
     ],
     [
@@ -57223,6 +57279,10 @@
     {
       "type": "SYMBOL",
       "name": "_unfinished_class_extends_opening"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_readonly_type_parameter_name"
     }
   ],
   "inline": [

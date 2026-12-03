@@ -9,6 +9,8 @@ const FLOW_TUPLE_TYPE_NAMES = [...TUPLE_KEYWORDS.filter(({ value }) => value !==
 
 const TYPE_MODULE_KEYWORDS = ['in', 'out', 'abstract', 'as', 'satisfies', 'is', 'asserts', 'bigint'];
 
+const PREDEFINED_TYPE_NAMES = ['any', 'number', 'boolean', 'string', 'symbol', 'bigint', 'unknown', 'never', 'object'];
+
 const TYPESCRIPT_CONTEXTUAL_TYPE_NAMES = [
   'accessor',
   'declare',
@@ -200,6 +202,7 @@ module.exports = function defineGrammar(dialect) {
       $._assertion_language_end,
       $._mapped_readonly_continuation,
       $._unfinished_class_extends_opening,
+      $._readonly_type_parameter_name,
     ],
 
     supertypes: ($, previous) => [
@@ -472,6 +475,7 @@ module.exports = function defineGrammar(dialect) {
       [$.array_pattern, $._type_arguments_target, $.predefined_type],
       [$.jsx_namespace_name, $.predefined_type],
       [$.predefined_type, $.type_parameter],
+      ...(dialect === 'typescript' ? [[$.literal_type, $.type_parameter]] : []),
 
       [$._template_literal_type_head],
       [$._template_literal_type_head, $._template_string_head],
@@ -1564,19 +1568,7 @@ module.exports = function defineGrammar(dialect) {
         ),
 
       _const_assertion_predefined_type: () =>
-        choice(
-          'any',
-          'number',
-          'boolean',
-          'string',
-          'symbol',
-          'bigint',
-          'void',
-          'unknown',
-          'never',
-          'object',
-          alias(seq('unique', 'symbol'), 'unique symbol')
-        ),
+        choice(...PREDEFINED_TYPE_NAMES, 'void', alias(seq('unique', 'symbol'), 'unique symbol')),
 
       _const_assertion_postfix_prefix_non_nullable_type: ($) =>
         prec.right(seq('!', $._typescript_type_operator, alias($._const_assertion_non_array_type, $.primary_type))),
@@ -2509,20 +2501,7 @@ module.exports = function defineGrammar(dialect) {
 
       parenthesized_type: ($) => seq('(', $.type, ')'),
 
-      predefined_type: () =>
-        choice(
-          'any',
-          'number',
-          'boolean',
-          'string',
-          'symbol',
-          'bigint',
-          alias(seq('unique', 'symbol'), 'unique symbol'),
-          'void',
-          'unknown',
-          'never',
-          'object'
-        ),
+      predefined_type: () => choice(...PREDEFINED_TYPE_NAMES, 'void', alias(seq('unique', 'symbol'), 'unique symbol')),
 
       type_arguments: ($) =>
         typeArguments(
@@ -2621,19 +2600,7 @@ module.exports = function defineGrammar(dialect) {
 
       type_parameters: ($) => seq(typeAngleOpening($), commaSep1($.type_parameter), optional(','), '>'),
 
-      type_parameter: ($) =>
-        seq(
-          repeat(choice('const', 'in', 'out')),
-          field(
-            'name',
-            choice(
-              $._type_identifier,
-              alias(choice('abstract', 'as', 'satisfies', 'bigint', $._contextual_type_identifier), $.type_identifier)
-            )
-          ),
-          field('constraint', optional($.constraint)),
-          field('value', optional($.default_type))
-        ),
+      type_parameter: ($) => typeParameter($, dialect),
 
       default_type: ($) => seq('=', $.type),
 
@@ -2800,6 +2767,25 @@ function typeAngleOpening($) {
 
 function guardedTypeArgumentOpening($) {
   return choice(alias($._type_argument_opening, '<'), seq('<', $._type_argument_start));
+}
+
+function typeParameter($, dialect) {
+  const keywordNames =
+    dialect === 'typescript'
+      ? [...PREDEFINED_TYPE_NAMES, $.undefined, 'unique', 'keyof', 'infer', $._readonly_type_parameter_name]
+      : ['bigint'];
+  return seq(
+    repeat(choice('const', 'in', 'out')),
+    field(
+      'name',
+      choice(
+        $._type_identifier,
+        alias(choice('abstract', 'as', 'satisfies', ...keywordNames, $._contextual_type_identifier), $.type_identifier)
+      )
+    ),
+    field('constraint', optional($.constraint)),
+    field('value', optional($.default_type))
+  );
 }
 
 function typeArguments($, opening, allowConst = false) {

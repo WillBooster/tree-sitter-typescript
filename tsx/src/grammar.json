@@ -20768,10 +20768,6 @@
         },
         {
           "type": "STRING",
-          "value": "void"
-        },
-        {
-          "type": "STRING",
           "value": "unknown"
         },
         {
@@ -20781,6 +20777,10 @@
         {
           "type": "STRING",
           "value": "object"
+        },
+        {
+          "type": "STRING",
+          "value": "void"
         },
         {
           "type": "ALIAS",
@@ -31464,6 +31464,22 @@
           "value": "bigint"
         },
         {
+          "type": "STRING",
+          "value": "unknown"
+        },
+        {
+          "type": "STRING",
+          "value": "never"
+        },
+        {
+          "type": "STRING",
+          "value": "object"
+        },
+        {
+          "type": "STRING",
+          "value": "void"
+        },
+        {
           "type": "ALIAS",
           "content": {
             "type": "SEQ",
@@ -31480,22 +31496,6 @@
           },
           "named": false,
           "value": "unique symbol"
-        },
-        {
-          "type": "STRING",
-          "value": "void"
-        },
-        {
-          "type": "STRING",
-          "value": "unknown"
-        },
-        {
-          "type": "STRING",
-          "value": "never"
-        },
-        {
-          "type": "STRING",
-          "value": "object"
         }
       ]
     },
@@ -57240,6 +57240,10 @@
     {
       "type": "SYMBOL",
       "name": "_unfinished_class_extends_opening"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_readonly_type_parameter_name"
     }
   ],
   "inline": [
