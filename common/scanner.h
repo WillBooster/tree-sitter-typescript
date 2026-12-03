@@ -46,7 +46,7 @@ static inline bool is_whitespace(int32_t c) {
 }
 
 static inline bool is_identifier_part(int32_t c) {
-    return is_ascii_letter(c) || is_ascii_digit(c) || c == '_' || c == '$' || c == '\\' || c > 0x7F;
+    return is_ascii_letter(c) || is_ascii_digit(c) || c == '_' || c == '$' || c == '\\' || (c > 0x7F && !is_whitespace(c));
 }
 
 typedef enum {
