@@ -1434,7 +1434,11 @@ module.exports = function defineGrammar(dialect) {
       call_signature: ($) => $._call_signature,
 
       _type_method_signature: ($) =>
-        seq(optional(choice('get', 'set')), field('name', $._property_name), optional('?'), $._call_signature),
+        choice(
+          seq(optional(choice('get', 'set')), field('name', $._property_name), optional('?'), $._call_signature),
+          // `new?()` is an optional method, not a construct signature.
+          seq(field('name', alias('new', $.property_identifier)), '?', $._call_signature)
+        ),
 
       property_signature: ($) =>
         seq(
