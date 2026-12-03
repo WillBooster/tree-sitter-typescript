@@ -1259,7 +1259,12 @@ module.exports = function defineGrammar(dialect) {
       import_type: ($) => seq($.import, '(', field('source', $.string), optional(seq(',', $.object)), ')'),
 
       tuple_parameter: ($) =>
-        seq(field('name', choice($._tuple_label, $.rest_pattern)), field('type', $.type_annotation)),
+        seq(
+          field('name', choice($._tuple_label, alias($._tuple_rest_label, $.rest_pattern))),
+          field('type', $.type_annotation)
+        ),
+
+      _tuple_rest_label: ($) => seq('...', $._tuple_label),
 
       optional_tuple_parameter: ($) => seq(field('name', $._tuple_label), '?', field('type', $.type_annotation)),
 
