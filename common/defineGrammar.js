@@ -1018,7 +1018,7 @@ module.exports = function defineGrammar(dialect) {
 
       satisfies_expression: ($) => prec.left('binary_relation', seq($.expression, 'satisfies', $.type)),
 
-      // A call reading of type arguments wins over an instantiation expression that is then called.
+      // Comparisons that read the same tokens, as in `a < b > c`, win over an instantiation expression.
       instantiation_expression: ($) =>
         prec.dynamic(-1, seq($.primary_expression, field('type_arguments', $.type_arguments))),
 
