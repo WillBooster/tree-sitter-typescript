@@ -9410,6 +9410,10 @@
                     "members": [
                       {
                         "type": "SYMBOL",
+                        "name": "_semicolon"
+                      },
+                      {
+                        "type": "SYMBOL",
                         "name": "_function_signature_automatic_semicolon"
                       },
                       {
@@ -9430,10 +9434,6 @@
                   {
                     "type": "CHOICE",
                     "members": [
-                      {
-                        "type": "SYMBOL",
-                        "name": "method_signature"
-                      },
                       {
                         "type": "ALIAS",
                         "content": {

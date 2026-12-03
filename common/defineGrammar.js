@@ -1089,10 +1089,10 @@ module.exports = function defineGrammar(dialect) {
           repeat(
             choice(
               seq($.method_definition, optional(';')),
-              seq($.method_signature, choice($._function_signature_automatic_semicolon, ',')),
+              seq($.method_signature, choice($._semicolon, $._function_signature_automatic_semicolon, ',')),
               $.class_static_block,
               seq(
-                choice($.method_signature, alias($._class_index_signature, $.index_signature), $.field_definition),
+                choice(alias($._class_index_signature, $.index_signature), $.field_definition),
                 choice($._semicolon, ',')
               ),
               ';'
