@@ -1403,11 +1403,9 @@ module.exports = function defineGrammar(dialect) {
 
       _type_argument_list: ($) => seq(commaSep1($.type), optional(','), '>'),
 
-      _call_type_arguments: ($) =>
-        choice(
-          $.type_arguments,
-          alias(seq(alias($._adjacent_type_angle, '<'), $._type_argument_list), $.type_arguments)
-        ),
+      _call_type_arguments: ($) => choice($.type_arguments, alias($._adjacent_type_arguments, $.type_arguments)),
+
+      _adjacent_type_arguments: ($) => seq(alias($._adjacent_type_angle, '<'), $._type_argument_list),
 
       object_type: ($) =>
         seq(

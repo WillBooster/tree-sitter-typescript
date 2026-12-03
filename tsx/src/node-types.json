@@ -1171,13 +1171,9 @@
         ]
       },
       "type_arguments": {
-        "multiple": true,
+        "multiple": false,
         "required": false,
         "types": [
-          {
-            "type": "<",
-            "named": false
-          },
           {
             "type": "type_arguments",
             "named": true
@@ -4054,13 +4050,9 @@
         ]
       },
       "type_arguments": {
-        "multiple": true,
+        "multiple": false,
         "required": false,
         "types": [
-          {
-            "type": "<",
-            "named": false
-          },
           {
             "type": "type_arguments",
             "named": true
