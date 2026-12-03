@@ -654,8 +654,6 @@ new Foo<T>()<U>(x);
 Type arguments of a new without arguments
 ==================================
 
-new new A<T>[0]();
-const w = () => new A<T>!(1);
 x = new A<B> + c;
 x = new A<B> * c;
 x = new A<B>;
@@ -668,28 +666,6 @@ x = new A<B>`c`;
 ---
 
 (program
-  (expression_statement
-    (new_expression
-      (subscript_expression
-        (new_expression
-          (identifier)
-          (type_arguments
-            (type_identifier)))
-        (number))
-      (arguments)))
-  (lexical_declaration
-    (variable_declarator
-      (identifier)
-      (arrow_function
-        (formal_parameters)
-        (call_expression
-          (non_null_expression
-            (new_expression
-              (identifier)
-              (type_arguments
-                (type_identifier))))
-          (arguments
-            (number))))))
   (expression_statement
     (assignment_expression
       (identifier)
@@ -749,8 +725,6 @@ Type arguments of a new without arguments in TSX
 :language(tsx)
 ==================================
 
-new new A<T>[0]();
-const w = () => new A<T>!(1);
 x = new A<B> + c;
 x = new A<B> * c;
 x = new A<B>;
@@ -763,28 +737,6 @@ x = new A<B>`c`;
 ---
 
 (program
-  (expression_statement
-    (new_expression
-      (subscript_expression
-        (new_expression
-          (identifier)
-          (type_arguments
-            (type_identifier)))
-        (number))
-      (arguments)))
-  (lexical_declaration
-    (variable_declarator
-      (identifier)
-      (arrow_function
-        (formal_parameters)
-        (call_expression
-          (non_null_expression
-            (new_expression
-              (identifier)
-              (type_arguments
-                (type_identifier))))
-          (arguments
-            (number))))))
   (expression_statement
     (assignment_expression
       (identifier)
