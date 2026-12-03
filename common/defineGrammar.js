@@ -431,7 +431,8 @@ module.exports = function defineGrammar(dialect) {
             repeat(field('decorator', $.decorator)),
             'abstract',
             'class',
-            field('name', $._type_identifier),
+            // `export default abstract class {}` omits the name.
+            field('name', optional($._type_identifier)),
             field('type_parameters', optional($.type_parameters)),
             optional($.class_heritage),
             field('body', $.class_body)
@@ -1302,7 +1303,7 @@ module.exports = function defineGrammar(dialect) {
               )
             ),
             '.',
-            field('name', $._type_identifier)
+            field('name', reserved('properties', $._type_identifier))
           )
         ),
 
@@ -1332,7 +1333,7 @@ module.exports = function defineGrammar(dialect) {
         seq(
           field('object', choice($.import_type, alias($._import_type_member, $.member_expression))),
           '.',
-          field('property', alias($.identifier, $.property_identifier))
+          field('property', reserved('properties', alias($.identifier, $.property_identifier)))
         ),
 
       index_type_query: ($) => prec('type_operator', seq('keyof', $.type)),
