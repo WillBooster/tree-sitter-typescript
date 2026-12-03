@@ -37,6 +37,8 @@ const MEMBER_NAME_KEYWORDS = JavaScript.grammar.reserved.global
   .map(({ value }) => value)
   .filter((word) => !['this', 'super', 'true', 'false', 'null'].includes(word));
 
+const PREDEFINED_TYPE_NAMES = ['any', 'bigint', 'boolean', 'never', 'number', 'object', 'string', 'symbol', 'unknown'];
+
 const MEMBER_MODIFIERS = ['static', 'readonly', 'abstract', 'declare', 'accessor', 'async', 'get', 'set', '*'];
 
 // code-gauge-allow functionCognitiveComplexity -- The grammar's rule table is one object literal whose rules tree-sitter calls by name; splitting it would only scatter the rules.
@@ -1257,7 +1259,8 @@ module.exports = function defineGrammar(dialect) {
 
       optional_tuple_parameter: ($) => seq(field('name', $._tuple_label), '?', field('type', $.type_annotation)),
 
-      _tuple_label: ($) => choice($.identifier, alias($._reserved_identifier, $.identifier)),
+      // Labels may be type keywords (`[object: object]`); other contextual words stay type names (`[type.T]`).
+      _tuple_label: ($) => choice($.identifier, alias(choice(...PREDEFINED_TYPE_NAMES), $.identifier)),
 
       optional_type: ($) => seq($.type, '?'),
 
@@ -1456,7 +1459,8 @@ module.exports = function defineGrammar(dialect) {
           optional('const'),
           optional('in'),
           optional('out'),
-          field('name', $._type_identifier),
+          // A parameter may be named `out`, as in `type excludeErrors<out> = ...`.
+          field('name', choice($._type_identifier, alias('out', $.type_identifier))),
           field('constraint', optional($.constraint)),
           field('value', optional($.default_type))
         ),
