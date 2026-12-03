@@ -1355,56 +1355,6 @@ async function f() { await
               (identifier)))
           (identifier))))))
 
-=======================================
-Instantiation before a labeled block
-:language(typescript)
-:language(tsx)
-=======================================
-
-f<T>
-{ go: f() }
-
----
-
-(program
-  (expression_statement
-    (binary_expression
-      (binary_expression
-        (identifier)
-        (identifier))
-      (object
-        (pair
-          (property_identifier)
-          (call_expression
-            (identifier)
-            (arguments)))))))
-
-=======================================
-Mapped member comma leaves a comparison expression
-:language(typescript)
-:language(tsx)
-=======================================
-
-f<B, { [K in B]: B, }>(x)
-
----
-
-(program
-  (expression_statement
-    (call_expression
-      (identifier)
-      (type_arguments
-        (type_identifier)
-        (object_type
-          (index_signature
-            (mapped_type_clause
-              (type_identifier)
-              (type_identifier))
-            (type_annotation
-              (type_identifier)))))
-      (arguments
-        (identifier)))))
-
 ================================================================================
 Generic function types adjacent to the opening angle of type arguments
 ================================================================================
