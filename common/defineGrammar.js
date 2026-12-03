@@ -998,7 +998,15 @@ module.exports = function defineGrammar(dialect) {
       template_string: ($) =>
         seq(
           '`',
-          repeat(choice(alias($._template_chars, $.string_fragment), $.escape_sequence, $.template_substitution)),
+          repeat(
+            choice(
+              alias($._template_chars, $.string_fragment),
+              $.escape_sequence,
+              // Tagged templates may contain malformed escapes such as String.raw`\x`.
+              alias($._invalid_template_escape, $.escape_sequence),
+              $.template_substitution
+            )
+          ),
           '`'
         ),
 
