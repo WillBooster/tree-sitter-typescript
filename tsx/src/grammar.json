@@ -57240,6 +57240,10 @@
     {
       "type": "SYMBOL",
       "name": "_unfinished_class_extends_opening"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_keyword_type_parameter_name"
     }
   ],
   "inline": [

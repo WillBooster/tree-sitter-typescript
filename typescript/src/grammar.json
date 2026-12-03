@@ -32739,6 +32739,10 @@
                     {
                       "type": "SYMBOL",
                       "name": "_contextual_type_identifier"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_keyword_type_parameter_name"
                     }
                   ]
                 },
@@ -57223,6 +57227,10 @@
     {
       "type": "SYMBOL",
       "name": "_unfinished_class_extends_opening"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_keyword_type_parameter_name"
     }
   ],
   "inline": [

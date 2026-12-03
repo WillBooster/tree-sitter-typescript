@@ -151,6 +151,7 @@ enum TokenType {
     ASSERTION_LANGUAGE_END,
     MAPPED_READONLY_CONTINUATION,
     UNFINISHED_CLASS_EXTENDS_OPENING,
+    KEYWORD_TYPE_PARAMETER_NAME,
 };
 
 static bool scan_let(TSLexer *lexer);
@@ -1684,6 +1685,9 @@ static bool parameter_probe_keyword_starts_expression(const char *word) {
         WORD_EQ(word, "in") || WORD_EQ(word, "instanceof");
 }
 
+static bool is_keyword_type_parameter_name(const char *word);
+static bool scan_keyword_type_parameter_name(TSLexer *lexer, const char *word);
+
 static bool skip_parameter_probe_regex(TSLexer *lexer) {
     bool character_class = false;
     while (!lexer_eof(lexer) && !is_line_terminator(lexer->lookahead)) {
@@ -1755,6 +1759,9 @@ static bool scan_type_reference_arguments_start(TSLexer *lexer, const bool *vali
         if (private_name || !scan_type_identifier_name(lexer, word, sizeof(word), &ascii_word)) return false;
     } else {
         ascii_word = scan_identifier(lexer, word, sizeof(word), false);
+    }
+    if (valid_symbols[KEYWORD_TYPE_PARAMETER_NAME] && !private_name && ascii_word && is_keyword_type_parameter_name(word)) {
+        return scan_keyword_type_parameter_name(lexer, word);
     }
     if (valid_symbols[AS_CONSTRUCTOR_TYPE_START] && name_kind == ASSERTION_IDENTIFIER_WORD && WORD_EQ(word, "new")) {
         lexer->mark_start(lexer, &name_start);
@@ -1957,6 +1964,58 @@ reference:;
     return true;
 }
 
+static bool is_keyword_type_parameter_name(const char *word) {
+    return is_type_operator_word(word) || WORD_EQ(word, "any") || WORD_EQ(word, "number") || WORD_EQ(word, "boolean") ||
+        WORD_EQ(word, "string") || WORD_EQ(word, "symbol") || WORD_EQ(word, "unknown") || WORD_EQ(word, "never") ||
+        WORD_EQ(word, "object") || WORD_EQ(word, "undefined");
+}
+
+static bool parameter_list_follows(TSLexer *lexer);
+static bool scan_ellipsis(TSLexer *lexer);
+
+// After `<`, the keyword may also start a type, so it names a type parameter only where no type can continue: before `=`,
+// before `,` or `>` for a type operator, and before `>` and a parameter list for a predefined type. Deciding here keeps
+// the parser from also holding the type reading, which inside an ambiguous `async <T>` head exceeds its version limit.
+// Before `extends`, a type operator may take a type named `extends` (`<keyof extends>x`), and before `,`, a predefined
+// type may be a type argument (`implements readonly<string, (<T>() => T)>`).
+static bool scan_keyword_type_parameter_name(TSLexer *lexer, const char *word) {
+    lexer->mark_end(lexer);
+    if (!scan_default_trivia(lexer, true, false)) return false;
+    lexer->result_symbol = KEYWORD_TYPE_PARAMETER_NAME;
+    if (lexer->lookahead == '=') return true;
+    if (is_type_operator_word(word)) return lexer->lookahead == ',' || lexer->lookahead == '>';
+    if (lexer->lookahead != '>') return false;
+    advance(lexer);
+    return scan_default_trivia(lexer, true, false) && lexer->lookahead == '(' && parameter_list_follows(lexer);
+}
+
+// Whether the parenthesized list cannot be a parenthesized expression: `()`, `(...`, `(x:`, `(x?:`, or `(x) =>`.
+static bool parameter_list_follows(TSLexer *lexer) {
+    advance(lexer);
+    if (!scan_default_trivia(lexer, true, false)) return false;
+    if (lexer->lookahead == ')') return true;
+    if (lexer->lookahead == '.') return scan_ellipsis(lexer);
+    if (!is_identifier_part(lexer->lookahead) || is_ascii_digit(lexer->lookahead)) return false;
+    char parameter[2];
+    scan_identifier(lexer, parameter, sizeof(parameter), false);
+    if (!scan_default_trivia(lexer, true, false)) return false;
+    if (lexer->lookahead == '?') advance(lexer);
+    if (lexer->lookahead == ':') return true;
+    if (lexer->lookahead != ')') return false;
+    advance(lexer);
+    if (!scan_default_trivia(lexer, true, false) || lexer->lookahead != '=') return false;
+    advance(lexer);
+    return lexer->lookahead == '>';
+}
+
+static bool scan_ellipsis(TSLexer *lexer) {
+    for (int dot = 0; dot < 3; dot++) {
+        if (lexer->lookahead != '.') return false;
+        advance(lexer);
+    }
+    return true;
+}
+
 static bool is_type_operator_word(const char *word) {
     return WORD_EQ(word, "keyof") || WORD_EQ(word, "readonly") || WORD_EQ(word, "unique") || WORD_EQ(word, "infer");
 }
@@ -2138,12 +2197,7 @@ static bool scan_type_group(TSLexer *lexer, int32_t close, bool type_operands, b
             if (c == ',') break;
             if (c != ')' && c != '/' && !is_whitespace(c)) {
                 if (c == '.') {
-                    unsigned dots = 0;
-                    while (dots < 3 && lexer->lookahead == '.') {
-                        advance(lexer);
-                        dots++;
-                    }
-                    if (dots != 3 || !scan_default_trivia(lexer, true, false)) break;
+                    if (!scan_ellipsis(lexer) || !scan_default_trivia(lexer, true, false)) break;
                     if (lexer->lookahead != '[' && lexer->lookahead != '{' && !scan_type_identifier_operand(lexer)) break;
                     slot_named = true;
                     continue;
@@ -4538,6 +4592,7 @@ static inline bool external_scanner_scan(void *payload, TSLexer *lexer, const bo
     }
 
     if ((valid_symbols[ESCAPED_TUPLE_LABEL] || valid_symbols[AS_TYPE_PREDICATE_START] || valid_symbols[AS_THIS_TYPE_PREDICATE_START] || valid_symbols[AS_ASSERTS_START] || valid_symbols[AS_ASSERTS_PREDICATE_START] || valid_symbols[AS_CONST_TYPE] || valid_symbols[AS_CONST_ASSERTION] || valid_symbols[AS_CONST_QUALIFIED_NAME] || valid_symbols[AS_TYPE_REFERENCE_START] || valid_symbols[AS_NON_ARRAY_TYPE_REFERENCE_START] || valid_symbols[AS_CONSTRUCTOR_TYPE_START] || valid_symbols[AS_TYPE_IDENTIFIER_BEFORE_ANGLE] || valid_symbols[AS_NON_ARRAY_TYPE_IDENTIFIER_BEFORE_ANGLE] || valid_symbols[CONST_GENERIC_NAME] || valid_symbols[TYPE_REFERENCE_ARGUMENTS_START] || valid_symbols[TYPE_IDENTIFIER_BEFORE_ANGLE] || valid_symbols[ABSTRACT_CONSTRUCTOR_PREFIX] || valid_symbols[CONDITIONAL_PREDEFINED_PARAMETER_NAME] ||
+         (valid_symbols[KEYWORD_TYPE_PARAMETER_NAME] && lexer->lookahead >= 'a' && lexer->lookahead <= 'u' && strchr("abiknorsu", lexer->lookahead)) ||
          ((valid_symbols[PREDEFINED_PARAMETER_NAME] || valid_symbols[PREDEFINED_ANNOTATED_NAME]) && (lexer->lookahead == 'b' || lexer->lookahead == 'u' || lexer->lookahead == 'n'))) && !valid_symbols[ERROR_RECOVERY]) {
         return scan_type_reference_name(scanner, lexer, valid_symbols);
     }

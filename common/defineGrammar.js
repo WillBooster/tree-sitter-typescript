@@ -200,6 +200,7 @@ module.exports = function defineGrammar(dialect) {
       $._assertion_language_end,
       $._mapped_readonly_continuation,
       $._unfinished_class_extends_opening,
+      $._keyword_type_parameter_name,
     ],
 
     supertypes: ($, previous) => [
@@ -2628,7 +2629,17 @@ module.exports = function defineGrammar(dialect) {
             'name',
             choice(
               $._type_identifier,
-              alias(choice('abstract', 'as', 'satisfies', 'bigint', $._contextual_type_identifier), $.type_identifier)
+              alias(
+                choice(
+                  'abstract',
+                  'as',
+                  'satisfies',
+                  'bigint',
+                  $._contextual_type_identifier,
+                  ...(dialect === 'typescript' ? [$._keyword_type_parameter_name] : [])
+                ),
+                $.type_identifier
+              )
             )
           ),
           field('constraint', optional($.constraint)),
