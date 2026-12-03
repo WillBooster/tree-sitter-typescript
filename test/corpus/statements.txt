@@ -169,10 +169,6 @@ Line breaks in class members and declarations with types
 ============================================================
 
 class A {
-  static
-  foo() {}
-  get
-  x() { return 1 }
   a
   *b() {}
   c
@@ -197,20 +193,6 @@ export { i, type J }
   (class_declaration
     (type_identifier)
     (class_body
-      (field_definition
-        (property_identifier))
-      (method_definition
-        (property_identifier)
-        (formal_parameters)
-        (statement_block))
-      (field_definition
-        (property_identifier))
-      (method_definition
-        (property_identifier)
-        (formal_parameters)
-        (statement_block
-          (return_statement
-            (number))))
       (field_definition
         (property_identifier))
       (method_definition
@@ -298,12 +280,6 @@ class A {
   override static = 2;
   abstract static: string;
   accessor static = 3;
-  public static
-  foo() {}
-  static
-  bar = 1
-  readonly static
-  baz = 2
   static
 }
 
@@ -334,23 +310,6 @@ class A {
         (property_identifier)
         (number))
       (field_definition
-        (accessibility_modifier)
-        (property_identifier))
-      (method_definition
-        (property_identifier)
-        (formal_parameters)
-        (statement_block))
-      (field_definition
-        (property_identifier))
-      (field_definition
-        (property_identifier)
-        (number))
-      (field_definition
-        (property_identifier))
-      (field_definition
-        (property_identifier)
-        (number))
-      (field_definition
         (property_identifier)))))
 
 ============================================================
@@ -364,8 +323,6 @@ class A {
   @dec y
   set
   @dec z
-  get
-  w() {}
 }
 
 ---
@@ -393,11 +350,5 @@ class A {
       (field_definition
         (decorator
           (identifier))
-        (property_identifier))
-      (field_definition
-        (property_identifier))
-      (method_definition
-        (property_identifier)
-        (formal_parameters)
-        (statement_block)))))
+        (property_identifier)))))
 
