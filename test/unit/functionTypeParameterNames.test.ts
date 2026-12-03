@@ -743,7 +743,7 @@ describe.each(['typescript', 'tsx'])('%s function-type parameter names', (dialec
               '[<K>()=>number]',
               'A<<K>()=>number>',
               '<T,K>(x:T)=>number',
-              contextual === 'readonly' ? '<K\nextends T>()=>number' : '<K extends T>()=>number',
+              '<K extends T>()=>number',
               '<K=T>()=>number',
               'new <K>()=>number',
               'abstract new <K>()=>number',

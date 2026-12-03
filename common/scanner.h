@@ -76,7 +76,6 @@ enum TokenType {
     GLOBAL_DECLARATION_START,
     GLOBAL_DECLARATION_END,
     ERROR_RECOVERY,
-    NAMESPACE_EXPRESSION_END,
     ABSTRACT_CONSTRUCTOR_PREFIX,
     JSX_CLOSING_RECOVERY_IDENTIFIER,
     PREDEFINED_PARAMETER_NAME,
@@ -143,13 +142,15 @@ enum TokenType {
     AS_QUERY_ROOT_START,
     AS_COMPOUND_TYPE_OPERAND_START,
     AS_INTERSECTION_TYPE_OPERAND_START,
-    READONLY_TYPE_PARAMETER_NAME,
-    ASYNC_AWAIT_CONTEXT,
-    EXTERNAL_MODULE_SEEN,
-    PROGRAM_GOAL_HEADER,
-    PROGRAM_GOAL_BODY,
-    MODULE_GOAL_START,
-    MODULE_GOAL_END,
+    ESCAPED_TUPLE_LABEL,
+    ESCAPED_FLOW_TUPLE_NAME,
+    FLOW_TUPLE_REFERENCE_START,
+    ASSERTION_LANGUAGE_BEGIN,
+    FLOW_TUPLE_MEMBER_END,
+    TYPESCRIPT_TYPE_OPERATOR,
+    ASSERTION_LANGUAGE_END,
+    MAPPED_READONLY_CONTINUATION,
+    UNFINISHED_CLASS_EXTENDS_OPENING,
 };
 
 static bool scan_let(TSLexer *lexer);
@@ -161,14 +162,21 @@ static bool is_reserved_word(const char *name);
 static bool assertion_binding_word_is_reserved(const char *word);
 
 typedef struct {
+    uint32_t depth;
+    uint32_t flow_member_depth;
+    uint32_t typescript_operator_depth;
+} AssertionLanguage;
+
+_Static_assert(FUNCTION_CONTEXT_PREFIX_SIZE == 5 + sizeof(AssertionLanguage), "Reserve the assertion state in the scanner buffer");
+
+typedef struct {
     // Serialized because the parser restores the scanner from the state saved with each stack version's last
     // external token.
     // Nested await end tokens must not clear it before the enclosing statement consumes it.
     bool automatic_semicolon_pending;
     bool heritage_type_pending;
     bool default_declaration_pending;
-    bool external_module_seen;
-    bool module_goal;
+    AssertionLanguage assertion_language;
     FunctionContext functions;
 } Scanner;
 
@@ -176,6 +184,7 @@ static bool await_is_identifier(const Scanner *scanner);
 
 static bool scan_export_default(Scanner *scanner, TSLexer *lexer);
 static bool scan_default_trivia(TSLexer *lexer, bool allow_line_breaks, bool html_comments);
+static bool scan_type_identifier_name(TSLexer *lexer, char *word, unsigned capacity, bool *ascii_word);
 static bool scan_default_trivia_with_line_break(TSLexer *lexer, bool allow_line_breaks, bool html_comments, bool *line_break);
 static void restart_after_jsx_whitespace(TSLexer *lexer);
 static bool scan_jsx_closing_recovery_identifier(TSLexer *lexer);
@@ -189,25 +198,32 @@ static inline void external_scanner_destroy(void *payload) { ts_free(payload); }
 
 static inline unsigned external_scanner_serialize(void *payload, char *buffer) {
     Scanner *scanner = (Scanner *)payload;
-    unsigned function_bytes = function_context_serialize(&scanner->functions, buffer + 3);
+    bool assertion = scanner->assertion_language.depth != 0;
+    unsigned prefix = assertion ? 3 + sizeof(AssertionLanguage) : 3;
+    unsigned function_bytes = function_context_serialize(&scanner->functions, buffer + prefix);
     if (!function_bytes && !scanner->automatic_semicolon_pending && !scanner->heritage_type_pending &&
-        !scanner->default_declaration_pending && !scanner->external_module_seen && !scanner->module_goal) {
-        return 0;
-    }
+        !scanner->default_declaration_pending && !assertion) return 0;
     buffer[0] = (char)scanner->automatic_semicolon_pending;
     buffer[1] = (char)scanner->heritage_type_pending;
-    buffer[2] = (char)(scanner->default_declaration_pending | (scanner->external_module_seen << 1) | (scanner->module_goal << 2));
-    return 3 + function_bytes;
+    buffer[2] = (char)(scanner->default_declaration_pending | (assertion << 1));
+    if (assertion) memcpy(buffer + 3, &scanner->assertion_language, sizeof(AssertionLanguage));
+    return prefix + function_bytes;
 }
 
 static inline void external_scanner_deserialize(void *payload, const char *buffer, unsigned length) {
     Scanner *scanner = (Scanner *)payload;
-    scanner->automatic_semicolon_pending = length > 0 && buffer[0];
-    scanner->heritage_type_pending = length > 1 && buffer[1];
-    scanner->default_declaration_pending = length > 2 && (buffer[2] & 1);
-    scanner->external_module_seen = length > 2 && (buffer[2] & 2);
-    scanner->module_goal = length > 2 && (buffer[2] & 4);
-    function_context_deserialize(&scanner->functions, length >= 3 ? buffer + 3 : buffer, length >= 3 ? length - 3 : 0);
+    scanner->automatic_semicolon_pending = length >= 1 && buffer[0];
+    scanner->heritage_type_pending = length >= 2 && buffer[1];
+    scanner->default_declaration_pending = length >= 3 && (buffer[2] & 1);
+    unsigned prefix = 3;
+    if (length >= 3 + sizeof(AssertionLanguage) && (buffer[2] & 2)) {
+        memcpy(&scanner->assertion_language, buffer + 3, sizeof(AssertionLanguage));
+        prefix += sizeof(AssertionLanguage);
+    } else {
+        scanner->assertion_language = (AssertionLanguage){0};
+    }
+    function_context_deserialize(&scanner->functions, length >= prefix ? buffer + prefix : buffer,
+                                 length >= prefix ? length - prefix : 0);
 }
 
 static inline void advance(TSLexer *lexer) { lexer->advance(lexer, false); }
@@ -534,6 +550,15 @@ static bool scan_automatic_semicolon(TSLexer *lexer, const bool *valid_symbols, 
     return scan_after_line_break(lexer, valid_symbols, after_block_arrow, rule, scanned_content, false);
 }
 
+static bool follows_mapped_readonly(TSLexer *lexer) {
+    advance(lexer);
+    if (!scan_default_trivia(lexer, true, false)) return false;
+    char name[16];
+    bool ascii = false;
+    if (!scan_type_identifier_name(lexer, name, sizeof(name), &ascii) || !scan_default_trivia(lexer, true, false)) return false;
+    return scan_identifier(lexer, name, sizeof(name), false) && WORD_EQ(name, "in");
+}
+
 // code-gauge-allow duplicateLines -- Punctuation switch mirrors operator delimiters with ASI-specific return values.
 static bool scan_after_line_break(TSLexer *lexer, const bool *valid_symbols, bool after_block_arrow, LineBreakRule rule,
                                   bool *scanned_content, bool before_slash) {
@@ -543,6 +568,10 @@ static bool scan_after_line_break(TSLexer *lexer, const bool *valid_symbols, boo
 
     // REJECT means a `/` that starts no comment.
     before_slash = before_slash || scan_whitespace_and_comments(lexer, scanned_content, true, true) == REJECT;
+    if (!before_slash && valid_symbols[MAPPED_READONLY_CONTINUATION] && lexer->lookahead == '[') {
+        *scanned_content = true;
+        return !follows_mapped_readonly(lexer);
+    }
     // A `;` at the start of the next line ends the statement itself.
     if (!before_slash && lexer->lookahead == ';') {
         return false;
@@ -742,9 +771,9 @@ static bool scan_after_line_break(TSLexer *lexer, const bool *valid_symbols, boo
             skip(lexer);
             return lexer->lookahead != '=';
 
-        // Don't insert a semicolon before `in` or `instanceof`, but do insert one
-        // before an identifier.
+        // A type member may be named in or instanceof. In an expression, either whole word continues the previous line.
         case 'i':
+            if (valid_symbols[TYPE_MEMBER_SEMICOLON] || !valid_symbols[LOGICAL_OR]) return true;
             skip(lexer);
 
             if (lexer->lookahead != 'n') {
@@ -1461,7 +1490,6 @@ static bool is_type_predicate_name_word(int32_t first, const char *word, bool as
 static bool is_type_operator_word(const char *word);
 static bool is_query_argument_expression(const TypeGroupFrame *stack, unsigned size);
 static TypeGroupPrefix update_type_group_prefix(TypeGroupPrefix prefix, const char *word, bool first, bool *unsafe_conditional);
-static bool scan_type_identifier_name(TSLexer *lexer, char *word, unsigned capacity, bool *ascii_word);
 static bool scan_type_identifier_escape(TSLexer *lexer);
 
 static bool const_assertion_type_can_end(TSLexer *lexer, bool line_break);
@@ -1675,8 +1703,6 @@ static bool skip_parameter_probe_regex(TSLexer *lexer) {
     return false;
 }
 
-static bool scan_readonly_type_parameter_name(TSLexer *lexer);
-
 static bool scan_type_reference_arguments_start(TSLexer *lexer, const bool *valid_symbols, bool heritage, AssertionNameFallback *fallback) {
     bool conditional_parameter = valid_symbols[CONDITIONAL_PREDEFINED_PARAMETER_NAME];
     bool assertion_return = valid_symbols[AS_TYPE_PREDICATE_START] || valid_symbols[AS_THIS_TYPE_PREDICATE_START] || valid_symbols[AS_ASSERTS_START] || valid_symbols[AS_ASSERTS_PREDICATE_START];
@@ -1699,19 +1725,36 @@ static bool scan_type_reference_arguments_start(TSLexer *lexer, const bool *vali
     char word[16] = {0};
     bool ascii_word = true;
     AssertionIdentifier name_kind = ASSERTION_IDENTIFIER_INVALID;
-    if (valid_symbols[AS_TYPE_REFERENCE_START] || valid_symbols[AS_NON_ARRAY_TYPE_REFERENCE_START] || valid_symbols[AS_CONSTRUCTOR_TYPE_START] || valid_symbols[AS_TYPE_IDENTIFIER_BEFORE_ANGLE] || valid_symbols[AS_NON_ARRAY_TYPE_IDENTIFIER_BEFORE_ANGLE]) {
+    if (valid_symbols[ESCAPED_TUPLE_LABEL] || valid_symbols[AS_TYPE_REFERENCE_START] || valid_symbols[AS_NON_ARRAY_TYPE_REFERENCE_START] || valid_symbols[AS_CONSTRUCTOR_TYPE_START] || valid_symbols[AS_TYPE_IDENTIFIER_BEFORE_ANGLE] || valid_symbols[AS_NON_ARRAY_TYPE_IDENTIFIER_BEFORE_ANGLE]) {
         bool escaped = false;
         if (private_name) return false;
         name_kind = scan_assertion_identifier(lexer, word, &escaped);
         if (name_kind == ASSERTION_IDENTIFIER_INVALID) return false;
+        if (valid_symbols[ESCAPED_TUPLE_LABEL] && name_kind == ASSERTION_IDENTIFIER_WORD &&
+            assertion_binding_word_is_reserved(word) && !WORD_EQ(word, "function")) {
+            bool flow_keyword = !WORD_EQ(word, "const") && !WORD_EQ(word, "extends") &&
+                             !WORD_EQ(word, "true") && !WORD_EQ(word, "false") && !WORD_EQ(word, "null") &&
+                             !WORD_EQ(word, "typeof") && !WORD_EQ(word, "void");
+            bool flow_name = flow_keyword && valid_symbols[ESCAPED_FLOW_TUPLE_NAME];
+            bool raw_flow_name = flow_keyword && !WORD_EQ(word, "this") && !WORD_EQ(word, "import") && !WORD_EQ(word, "new");
+            if (escaped || raw_flow_name) {
+                lexer->mark_end(lexer);
+                if (flow_name && valid_symbols[FLOW_TUPLE_REFERENCE_START] && scan_default_trivia(lexer, true, false) &&
+                    lexer->lookahead != ':' && lexer->lookahead != '?' && lexer->lookahead != ',' && lexer->lookahead != ']') {
+                    lexer->mark_end_at(lexer, &name_start);
+                    lexer->result_symbol = FLOW_TUPLE_REFERENCE_START;
+                    return true;
+                }
+                if (!escaped) return false;
+                lexer->result_symbol = flow_name ? ESCAPED_FLOW_TUPLE_NAME : ESCAPED_TUPLE_LABEL;
+                return true;
+            }
+        }
         ascii_word = name_kind == ASSERTION_IDENTIFIER_WORD && !escaped;
     } else if (assertion_return || valid_symbols[TYPE_IDENTIFIER_BEFORE_ANGLE] || valid_symbols[CONST_GENERIC_NAME] || valid_symbols[AS_CONST_TYPE] || valid_symbols[AS_CONST_ASSERTION] || valid_symbols[AS_CONST_QUALIFIED_NAME]) {
         if (private_name || !scan_type_identifier_name(lexer, word, sizeof(word), &ascii_word)) return false;
     } else {
         ascii_word = scan_identifier(lexer, word, sizeof(word), false);
-    }
-    if (valid_symbols[READONLY_TYPE_PARAMETER_NAME] && !private_name && ascii_word && WORD_EQ(word, "readonly")) {
-        return scan_readonly_type_parameter_name(lexer);
     }
     if (valid_symbols[AS_CONSTRUCTOR_TYPE_START] && name_kind == ASSERTION_IDENTIFIER_WORD && WORD_EQ(word, "new")) {
         lexer->mark_start(lexer, &name_start);
@@ -1912,21 +1955,6 @@ reference:;
         } else lexer->result_symbol = TYPE_REFERENCE_ARGUMENTS_START;
     }
     return true;
-}
-
-static bool scan_readonly_type_parameter_name(TSLexer *lexer) {
-    lexer->mark_end(lexer);
-    bool line_break;
-    if (!scan_default_trivia_with_line_break(lexer, true, false, &line_break)) return false;
-    lexer->result_symbol = READONLY_TYPE_PARAMETER_NAME;
-    switch (lexer->lookahead) {
-        case '>': case ',': case '=': return true;
-        case 'e': {
-            char keyword[sizeof("extends")] = {0};
-            return line_break && scan_identifier(lexer, keyword, sizeof(keyword), false) && WORD_EQ(keyword, "extends");
-        }
-        default: return false;
-    }
 }
 
 static bool is_type_operator_word(const char *word) {
@@ -4076,17 +4104,12 @@ static bool scan_argumentless_new_end(TSLexer *lexer) {
 }
 
 static bool has_type_angle_opening(const bool *valid_symbols) {
-    return valid_symbols[TYPE_ARGUMENT_OPENING] || valid_symbols[ASYNC_AWAIT_CONTEXT] ||
+    return valid_symbols[TYPE_ARGUMENT_OPENING] ||
            (valid_symbols[ADJACENT_TYPE_ANGLES] && !valid_symbols[ERROR_RECOVERY]);
 }
 
-static bool scan_type_angle_opening(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
+static bool scan_type_angle_opening(TSLexer *lexer, const bool *valid_symbols) {
     lexer->mark_end(lexer);
-    if (valid_symbols[ASYNC_AWAIT_CONTEXT] && !valid_symbols[ERROR_RECOVERY] &&
-        (scanner->functions.depth ? function_context_async(&scanner->functions) : scanner->module_goal)) {
-        lexer->result_symbol = ASYNC_AWAIT_CONTEXT;
-        return true;
-    }
     advance(lexer);
     if (lexer->lookahead == '<' || lexer->lookahead == '!') return scan_adjacent_type_angles_suffix(lexer, valid_symbols);
     if (!valid_symbols[TYPE_ARGUMENT_OPENING] || lexer->lookahead == '=') return false;
@@ -4119,32 +4142,44 @@ static bool scan_type_reference_name(Scanner *scanner, TSLexer *lexer, const boo
     return result;
 }
 
-static bool declaration_keyword_allows_extends_type_argument(TSLexer *lexer, const char *word);
+typedef enum {
+    EXTENDS_TYPE_START,
+    EXTENDS_INVALID_TYPE_START,
+    EXTENDS_DECLARATION_START,
+} ExtendsTypeStart;
 
-static bool scan_extends_type_argument_start(TSLexer *lexer) {
-    if (!scan_default_trivia(lexer, true, false)) return false;
-    if (!is_identifier_part(lexer->lookahead) || is_ascii_digit(lexer->lookahead)) return true;
+static ExtendsTypeStart classify_extends_declaration_keyword(TSLexer *lexer, const char *word);
+
+static ExtendsTypeStart classify_extends_type_start(TSLexer *lexer) {
+    if (!scan_default_trivia(lexer, true, false)) return EXTENDS_INVALID_TYPE_START;
+    if (!is_identifier_part(lexer->lookahead) || is_ascii_digit(lexer->lookahead)) return EXTENDS_TYPE_START;
     char word[16] = {0};
-    if (!scan_identifier(lexer, word, sizeof(word), false)) return true;
+    if (!scan_identifier(lexer, word, sizeof(word), false)) return EXTENDS_TYPE_START;
     if (WORD_EQ(word, "import")) {
-        return scan_default_trivia(lexer, true, false) && lexer->lookahead == '(';
+        return scan_default_trivia(lexer, true, false) && lexer->lookahead == '(' ?
+            EXTENDS_TYPE_START : EXTENDS_INVALID_TYPE_START;
     }
-    static const TSKeyword declaration_keywords[] = {"async", "enum", "function", "interface", "let"};
+    static const TSKeyword declaration_keywords[] = {"async", "class", "enum", "function", "interface", "let"};
     if (WORD_IN_SORTED_LIST(word, declaration_keywords)) {
-        return declaration_keyword_allows_extends_type_argument(lexer, word);
+        return classify_extends_declaration_keyword(lexer, word);
     }
     static const TSKeyword type_keywords[] = {"false", "new", "null", "true", "typeof"};
-    return !WORD_IN_SORTED_LIST(word, TS_NON_ASSERTION_IDENTIFIER_KEYWORDS) ||
-           WORD_IN_SORTED_LIST(word, type_keywords);
+    bool allowed = !WORD_IN_SORTED_LIST(word, TS_NON_ASSERTION_IDENTIFIER_KEYWORDS) || WORD_IN_SORTED_LIST(word, type_keywords);
+    return allowed ? EXTENDS_TYPE_START : EXTENDS_INVALID_TYPE_START;
 }
 
-static bool declaration_keyword_allows_extends_type_argument(TSLexer *lexer, const char *word) {
-    if (!scan_default_trivia(lexer, true, false)) return false;
-    if (WORD_EQ(word, "function") && (lexer->lookahead == '.' || lexer->lookahead == '<' || lexer->lookahead == '*')) return false;
-    if (WORD_EQ(word, "let") && lexer->lookahead == '{') return false;
-    if (!is_identifier_part(lexer->lookahead) || is_ascii_digit(lexer->lookahead)) return true;
+static ExtendsTypeStart classify_extends_declaration_keyword(TSLexer *lexer, const char *word) {
+    if (!scan_default_trivia(lexer, true, false)) return EXTENDS_INVALID_TYPE_START;
+    if (WORD_EQ(word, "function")) {
+        if (lexer->lookahead == '.' || lexer->lookahead == '<') return EXTENDS_INVALID_TYPE_START;
+        if (lexer->lookahead == '*') return EXTENDS_DECLARATION_START;
+    }
+    if (WORD_EQ(word, "let") && lexer->lookahead == '{') return EXTENDS_DECLARATION_START;
+    ExtendsTypeStart without_name = WORD_EQ(word, "class") ? EXTENDS_INVALID_TYPE_START : EXTENDS_TYPE_START;
+    if (!is_identifier_part(lexer->lookahead) || is_ascii_digit(lexer->lookahead)) return without_name;
     char next[16] = {0};
-    return scan_identifier(lexer, next, sizeof(next), false) && WORD_EQ(next, "extends");
+    if (scan_identifier(lexer, next, sizeof(next), false) && WORD_EQ(next, "extends")) return without_name;
+    return EXTENDS_DECLARATION_START;
 }
 
 // code-gauge-allow functionCognitiveComplexity -- Tracks HTML comments, block comments, and newline boundaries before heritage clauses.
@@ -4159,13 +4194,22 @@ static bool scan_class_extends_end(TSLexer *lexer, const bool *valid_symbols) {
         saw_newline |= is_line_terminator(lexer->lookahead);
         skip(lexer);
     }
+    TSSymbol symbol = CLASS_EXTENDS_END;
     switch (lexer->lookahead) {
-        case '<':
+        case '<': {
             advance(lexer);
             if (allow_html_comment && lexer->lookahead == '!') return scan_html_comment(lexer, true);
             if (lexer->lookahead == '<') return scan_adjacent_type_angles_after_opening(lexer, valid_symbols);
-            if (scan_extends_type_argument_start(lexer)) return false;
+            TSLexerCheckpoint angle_end;
+            lexer->get_checkpoint(lexer, &angle_end);
+            ExtendsTypeStart start = classify_extends_type_start(lexer);
+            if (start == EXTENDS_TYPE_START) return false;
+            if (start == EXTENDS_DECLARATION_START && valid_symbols[UNFINISHED_CLASS_EXTENDS_OPENING]) {
+                end = angle_end;
+                symbol = UNFINISHED_CLASS_EXTENDS_OPENING;
+            }
             break;
+        }
         case '-':
             if (allow_html_comment && scan_html_comment(lexer, false)) return true;
             break;
@@ -4186,56 +4230,45 @@ static bool scan_class_extends_end(TSLexer *lexer, const bool *valid_symbols) {
             break;
     }
     lexer->mark_end_at(lexer, &end);
-    lexer->result_symbol = CLASS_EXTENDS_END;
+    lexer->result_symbol = symbol;
     return true;
 }
 
-static bool may_have_module_indicator(TSLexer *lexer) {
-    while (!lexer_eof(lexer)) {
-        const char *remaining = lexer->lookahead == 'i' ? "import"
-            : lexer->lookahead == 'e' ? "export" : NULL;
-        if (!remaining) {
-            advance(lexer);
-            continue;
-        }
-        while (*remaining && lexer->lookahead == *remaining) {
-            advance(lexer);
-            remaining++;
-        }
-        if (!*remaining) return true;
+// Generic arguments and annotations inside an assertion share the ordinary type grammar. An inner Flow-only tuple
+// name must survive those rules until the enclosing assertion can rule out a TypeScript-only operator.
+static bool scan_assertion_language(AssertionLanguage *language, TSLexer *lexer, const bool *valid_symbols) {
+    if (valid_symbols[ASSERTION_LANGUAGE_BEGIN]) {
+        language->depth++;
+        lexer->result_symbol = ASSERTION_LANGUAGE_BEGIN;
+        return true;
     }
-    return false;
+    if (valid_symbols[FLOW_TUPLE_MEMBER_END]) {
+        lexer->mark_end(lexer);
+        if (!scan_default_trivia(lexer, true, false) || (lexer->lookahead != ',' && lexer->lookahead != ']')) return false;
+        language->flow_member_depth = language->depth;
+        lexer->result_symbol = FLOW_TUPLE_MEMBER_END;
+        return true;
+    }
+    if (valid_symbols[TYPESCRIPT_TYPE_OPERATOR]) {
+        language->typescript_operator_depth = language->depth;
+        lexer->result_symbol = TYPESCRIPT_TYPE_OPERATOR;
+        return true;
+    }
+    if (!language->depth) return false;
+    bool flow = language->flow_member_depth == language->depth;
+    bool typescript = language->typescript_operator_depth == language->depth;
+    if (flow && typescript) return false;
+    language->depth--;
+    if (flow) language->flow_member_depth = language->depth;
+    if (typescript) language->typescript_operator_depth = language->depth;
+    lexer->result_symbol = ASSERTION_LANGUAGE_END;
+    return true;
 }
 
 static inline bool external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
     Scanner *scanner = (Scanner *)payload;
-
-    if (!valid_symbols[ERROR_RECOVERY] && !(valid_symbols[TEMPLATE_CHARS] && valid_symbols[AUTOMATIC_SEMICOLON])) {
-        if (valid_symbols[MODULE_GOAL_START]) {
-            lexer->mark_end(lexer);
-            if (!may_have_module_indicator(lexer)) return false;
-            scanner->module_goal = true;
-            lexer->result_symbol = MODULE_GOAL_START;
-            return true;
-        }
-        if (valid_symbols[PROGRAM_GOAL_HEADER] || valid_symbols[PROGRAM_GOAL_BODY]) {
-            if (valid_symbols[PROGRAM_GOAL_HEADER] && lexer->lookahead == '#') return false;
-            lexer->result_symbol = valid_symbols[PROGRAM_GOAL_HEADER] ? PROGRAM_GOAL_HEADER : PROGRAM_GOAL_BODY;
-            lexer->mark_end(lexer);
-            return true;
-        }
-        if (valid_symbols[EXTERNAL_MODULE_SEEN]) {
-            scanner->external_module_seen = true;
-            lexer->mark_end(lexer);
-            lexer->result_symbol = EXTERNAL_MODULE_SEEN;
-            return true;
-        }
-        if (valid_symbols[MODULE_GOAL_END] && scanner->external_module_seen && lexer->eof(lexer)) {
-            lexer->mark_end(lexer);
-            lexer->result_symbol = MODULE_GOAL_END;
-            return true;
-        }
-    }
+    if (!valid_symbols[ERROR_RECOVERY] && (valid_symbols[ASSERTION_LANGUAGE_BEGIN] || valid_symbols[FLOW_TUPLE_MEMBER_END] ||
+        valid_symbols[TYPESCRIPT_TYPE_OPERATOR] || valid_symbols[ASSERTION_LANGUAGE_END])) return scan_assertion_language(&scanner->assertion_language, lexer, valid_symbols);
 
     if (valid_symbols[CLASS_EXTENDS_END] && !valid_symbols[ERROR_RECOVERY] &&
         !(valid_symbols[TEMPLATE_CHARS] && valid_symbols[AUTOMATIC_SEMICOLON])) {
@@ -4276,7 +4309,7 @@ static inline bool external_scanner_scan(void *payload, TSLexer *lexer, const bo
             bool scanned_content = false;
             if (!scanner->automatic_semicolon_pending && !scan_arrow_context_end(lexer, &can_scan_ternary, valid_symbols[TYPE_ASSERTION_CONTEXT], &statement_end, &scanned_content)) {
                 if (!scanned_content && has_type_angle_opening(valid_symbols) && lexer->lookahead == '<') {
-                    return scan_type_angle_opening(scanner, lexer, valid_symbols);
+                    return scan_type_angle_opening(lexer, valid_symbols);
                 }
                 return valid_symbols[TERNARY_QMARK] && can_scan_ternary && scan_question_mark(lexer, valid_symbols);
             }
@@ -4288,7 +4321,7 @@ static inline bool external_scanner_scan(void *payload, TSLexer *lexer, const bo
     }
 
 
-    if (has_type_angle_opening(valid_symbols) && lexer->lookahead == '<') return scan_type_angle_opening(scanner, lexer, valid_symbols);
+    if (valid_symbols[TYPE_ARGUMENT_OPENING] && lexer->lookahead == '<') return scan_type_angle_opening(lexer, valid_symbols);
 
 
     if (valid_symbols[ARROW_PREDEFINED_RETURN_START] && !valid_symbols[ERROR_RECOVERY]) {
@@ -4418,7 +4451,7 @@ static inline bool external_scanner_scan(void *payload, TSLexer *lexer, const bo
             return scan_question_mark(lexer, valid_symbols);
         }
         if (!ret && !scanned_content && has_type_angle_opening(valid_symbols) && lexer->lookahead == '<') {
-            return scan_type_angle_opening(scanner, lexer, valid_symbols);
+            return scan_type_angle_opening(lexer, valid_symbols);
         }
         return ret;
     }
@@ -4429,7 +4462,7 @@ static inline bool external_scanner_scan(void *payload, TSLexer *lexer, const bo
         if (valid_symbols[COMPLETED_ARROW_FUNCTION]) {
             while (is_whitespace(lexer->lookahead)) skip(lexer);
             if (has_type_angle_opening(valid_symbols) && lexer->lookahead == '<') {
-                return scan_type_angle_opening(scanner, lexer, valid_symbols);
+                return scan_type_angle_opening(lexer, valid_symbols);
             }
             return (valid_symbols[TERNARY_QMARK] || valid_symbols[COMMENT_OPTIONAL_PARAMETER_MARKER]) && scan_question_mark(lexer, valid_symbols);
         }
@@ -4438,7 +4471,7 @@ static inline bool external_scanner_scan(void *payload, TSLexer *lexer, const bo
         bool ret = scan_expression_end(lexer, false, &statement_end, valid_symbols, &scanned_content);
         scanner->automatic_semicolon_pending |= statement_end;
         if (!ret && !scanned_content && has_type_angle_opening(valid_symbols) && lexer->lookahead == '<') {
-            return scan_type_angle_opening(scanner, lexer, valid_symbols);
+            return scan_type_angle_opening(lexer, valid_symbols);
         }
         return ret;
     }
@@ -4471,7 +4504,7 @@ static inline bool external_scanner_scan(void *payload, TSLexer *lexer, const bo
             return true;
         }
         if (ret && valid_symbols[TYPE_MEMBER_SEMICOLON]) lexer->result_symbol = TYPE_MEMBER_SEMICOLON;
-        if (ret && valid_symbols[STATEMENT_BOUNDARY] && !valid_symbols[NAMESPACE_EXPRESSION_END] && lexer->result_symbol == AUTOMATIC_SEMICOLON) {
+        if (ret && valid_symbols[STATEMENT_BOUNDARY] && lexer->result_symbol == AUTOMATIC_SEMICOLON) {
             lexer->result_symbol = STATEMENT_BOUNDARY;
         }
         if (!ret && !scanned_content && (valid_symbols[TERNARY_QMARK] || valid_symbols[COMMENT_OPTIONAL_PARAMETER_MARKER]) && lexer->lookahead == '?') {
@@ -4483,7 +4516,7 @@ static inline bool external_scanner_scan(void *payload, TSLexer *lexer, const bo
         }
         if (!ret && !scanned_content && (lexer->lookahead == '(' || lexer->lookahead == '<' || lexer->lookahead == '{') && scan_function_context(scanner, lexer, valid_symbols)) return true;
         if (!ret && !scanned_content && has_type_angle_opening(valid_symbols) && lexer->lookahead == '<') {
-            return scan_type_angle_opening(scanner, lexer, valid_symbols);
+            return scan_type_angle_opening(lexer, valid_symbols);
         }
         if (!ret && !scanned_content && valid_symbols[HTML_COMMENT] && !valid_symbols[LOGICAL_OR] &&
             !valid_symbols[ESCAPE_SEQUENCE] && !valid_symbols[REGEX_PATTERN] &&
@@ -4504,8 +4537,7 @@ static inline bool external_scanner_scan(void *payload, TSLexer *lexer, const bo
         return ret;
     }
 
-    if ((valid_symbols[AS_TYPE_PREDICATE_START] || valid_symbols[AS_THIS_TYPE_PREDICATE_START] || valid_symbols[AS_ASSERTS_START] || valid_symbols[AS_ASSERTS_PREDICATE_START] || valid_symbols[AS_CONST_TYPE] || valid_symbols[AS_CONST_ASSERTION] || valid_symbols[AS_CONST_QUALIFIED_NAME] || valid_symbols[AS_TYPE_REFERENCE_START] || valid_symbols[AS_NON_ARRAY_TYPE_REFERENCE_START] || valid_symbols[AS_CONSTRUCTOR_TYPE_START] || valid_symbols[AS_TYPE_IDENTIFIER_BEFORE_ANGLE] || valid_symbols[AS_NON_ARRAY_TYPE_IDENTIFIER_BEFORE_ANGLE] || valid_symbols[CONST_GENERIC_NAME] || valid_symbols[TYPE_REFERENCE_ARGUMENTS_START] || valid_symbols[TYPE_IDENTIFIER_BEFORE_ANGLE] || valid_symbols[ABSTRACT_CONSTRUCTOR_PREFIX] || valid_symbols[CONDITIONAL_PREDEFINED_PARAMETER_NAME] ||
-         valid_symbols[READONLY_TYPE_PARAMETER_NAME] ||
+    if ((valid_symbols[ESCAPED_TUPLE_LABEL] || valid_symbols[AS_TYPE_PREDICATE_START] || valid_symbols[AS_THIS_TYPE_PREDICATE_START] || valid_symbols[AS_ASSERTS_START] || valid_symbols[AS_ASSERTS_PREDICATE_START] || valid_symbols[AS_CONST_TYPE] || valid_symbols[AS_CONST_ASSERTION] || valid_symbols[AS_CONST_QUALIFIED_NAME] || valid_symbols[AS_TYPE_REFERENCE_START] || valid_symbols[AS_NON_ARRAY_TYPE_REFERENCE_START] || valid_symbols[AS_CONSTRUCTOR_TYPE_START] || valid_symbols[AS_TYPE_IDENTIFIER_BEFORE_ANGLE] || valid_symbols[AS_NON_ARRAY_TYPE_IDENTIFIER_BEFORE_ANGLE] || valid_symbols[CONST_GENERIC_NAME] || valid_symbols[TYPE_REFERENCE_ARGUMENTS_START] || valid_symbols[TYPE_IDENTIFIER_BEFORE_ANGLE] || valid_symbols[ABSTRACT_CONSTRUCTOR_PREFIX] || valid_symbols[CONDITIONAL_PREDEFINED_PARAMETER_NAME] ||
          ((valid_symbols[PREDEFINED_PARAMETER_NAME] || valid_symbols[PREDEFINED_ANNOTATED_NAME]) && (lexer->lookahead == 'b' || lexer->lookahead == 'u' || lexer->lookahead == 'n'))) && !valid_symbols[ERROR_RECOVERY]) {
         return scan_type_reference_name(scanner, lexer, valid_symbols);
     }
@@ -4524,12 +4556,6 @@ static inline bool external_scanner_scan(void *payload, TSLexer *lexer, const bo
         suffix_line_break |= is_line_terminator(lexer->lookahead);
         skip(lexer);
     }
-    if (valid_symbols[MODULE_GOAL_END] && scanner->external_module_seen &&
-        !valid_symbols[ERROR_RECOVERY] && lexer_eof(lexer)) {
-        lexer->mark_end(lexer);
-        lexer->result_symbol = MODULE_GOAL_END;
-        return true;
-    }
     if (valid_symbols[GLOBAL_DECLARATION_START] && !valid_symbols[ERROR_RECOVERY] &&
         (lexer->lookahead == 'g' || lexer->lookahead == '\\')) {
         return scan_global_declaration_start(lexer);
@@ -4539,7 +4565,7 @@ static inline bool external_scanner_scan(void *payload, TSLexer *lexer, const bo
     }
     if ((lexer->lookahead == '(' || lexer->lookahead == '<' || lexer->lookahead == '{') && scan_function_context(scanner, lexer, valid_symbols)) return true;
     if (has_type_angle_opening(valid_symbols) && lexer->lookahead == '<') {
-        return scan_type_angle_opening(scanner, lexer, valid_symbols);
+        return scan_type_angle_opening(lexer, valid_symbols);
     }
     if ((valid_symbols[TERNARY_QMARK] || valid_symbols[COMMENT_OPTIONAL_PARAMETER_MARKER]) && lexer->lookahead == '?') {
         return scan_question_mark(lexer, valid_symbols);

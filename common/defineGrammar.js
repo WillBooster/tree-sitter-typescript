@@ -1,10 +1,13 @@
 // oxlint-disable unicorn/prefer-module -- This package is CommonJS, so tree-sitter loads the grammar as CommonJS.
 const JavaScript = require('../javascript/grammar');
 
-const TYPE_MODULE_KEYWORDS = ['in', 'out', 'abstract', 'as', 'satisfies', 'is', 'asserts', 'bigint'];
+const TUPLE_KEYWORDS = JavaScript.grammar.reserved.global.filter(
+  ({ value }) => !['this', 'true', 'false', 'null', 'typeof', 'function', 'const', 'import', 'void'].includes(value)
+);
+const TUPLE_LABEL_KEYWORDS = [...TUPLE_KEYWORDS.filter(({ value }) => value !== 'new'), 'enum'];
+const FLOW_TUPLE_TYPE_NAMES = [...TUPLE_KEYWORDS.filter(({ value }) => value !== 'extends'), 'enum'];
 
-const PREDEFINED_TYPE_NAMES = ['any', 'number', 'boolean', 'string', 'symbol', 'bigint', 'unknown', 'never', 'object'];
-const TYPE_PARAMETER_MODIFIERS = ['const', 'in', 'out'];
+const TYPE_MODULE_KEYWORDS = ['in', 'out', 'abstract', 'as', 'satisfies', 'is', 'asserts', 'bigint'];
 
 const TYPESCRIPT_CONTEXTUAL_TYPE_NAMES = [
   'accessor',
@@ -122,7 +125,6 @@ module.exports = function defineGrammar(dialect) {
       $._global_declaration_start,
       $._global_declaration_end,
       $.__error_recovery,
-      $._namespace_expression_end,
       $._abstract_constructor_prefix,
       $._jsx_closing_recovery_identifier,
       $._predefined_parameter_name,
@@ -189,13 +191,15 @@ module.exports = function defineGrammar(dialect) {
       $._as_query_root_start,
       $._as_compound_type_operand_start,
       $._as_intersection_type_operand_start,
-      $._readonly_type_parameter_name,
-      $._async_await_context,
-      $._external_module_seen,
-      $._program_goal_header,
-      $._program_goal_body,
-      $._module_goal_start,
-      $._module_goal_end,
+      $._escaped_tuple_label,
+      $._escaped_flow_tuple_name,
+      $._flow_tuple_reference_start,
+      $._assertion_language_begin,
+      $._flow_tuple_member_end,
+      $._typescript_type_operator,
+      $._assertion_language_end,
+      $._mapped_readonly_continuation,
+      $._unfinished_class_extends_opening,
     ],
 
     supertypes: ($, previous) => [
@@ -332,11 +336,8 @@ module.exports = function defineGrammar(dialect) {
       ]),
 
     conflicts: ($, previous) => [
-      [$._script_head, $._module_head],
       [$._extends_primary, $._extends_call, $._extends_instantiation],
       [$._extends_primary, $._extends_call, $._extends_new, $._extends_argumentless_new, $._extends_instantiation],
-      [$._type_arguments_target, $._const_assertion_non_array_type],
-      [$._type_arguments_target, $._const_assertion_predefined_type],
       [$.call_expression, $._postfix_expression_target],
       [$.expression, $._simple_target_primary],
       [$._postfix_primary_expression, $._type_arguments_target],
@@ -345,6 +346,7 @@ module.exports = function defineGrammar(dialect) {
       [$.call_expression, $._type_query_call_expression_in_type_annotation],
       [$._arrow_predefined_parent_start, $._arrow_predefined_function_start],
       [$.primary_type, $.type_predicate],
+      [$.primary_type, $.type_parameter],
       [$.accessibility_modifier, $.primary_type],
       [$.override_modifier, $.primary_type],
       [$.infer_type],
@@ -425,6 +427,7 @@ module.exports = function defineGrammar(dialect) {
       [$._const_assertion_constraint_scoped_type, $._const_assertion_constraint_type],
       [$._const_assertion_non_postfix_constraint_infer_type, $._const_assertion_constraint_infer_type],
       [$._as_infer_type],
+      [$._type_arguments_target, $.type_alias_declaration],
       [$.array, $.array_pattern, $._as_guarded_tuple_type],
       [$.formal_parameters, $._as_formal_parameters],
       [$._as_type, $._qualified_const_assertion_type],
@@ -447,12 +450,17 @@ module.exports = function defineGrammar(dialect) {
       [$._as_constraint_primary_type, $._const_assertion_constraint_primary_type],
       [$._type_arguments_target, $._as_primary_type],
       [$.call_expression, $._as_import_call],
-      [$._tuple_label, $.primary_type],
+      [$.rest_pattern, $._type_arguments_target, $._tuple_type_name],
+      [$._type_arguments_target, $._tuple_type_name],
+      [$._non_rest_pattern, $._type_arguments_target, $._tuple_type_name],
+      [$._tuple_label, $._tuple_type_name],
+      [$._tuple_label, $._flow_tuple_type_name],
+      [$._type_arguments_target, $._tuple_element_primary],
+      [$._tuple_label, $._tuple_element_primary],
       [$._tuple_label, $.literal_type],
       [$._tuple_label, $.index_type_query],
       [$._tuple_label, $.readonly_type],
       [$._tuple_label, $.predefined_type],
-      [$.rest_pattern, $.primary_type, $._type_arguments_target],
 
       [$.object, $.object_pattern, $._object_type_head],
       [$.object, $.object_pattern, $._property_name],
@@ -463,26 +471,17 @@ module.exports = function defineGrammar(dialect) {
       [$.array_pattern, $._non_rest_pattern],
       [$.array_pattern, $._type_arguments_target, $.predefined_type],
       [$.jsx_namespace_name, $.predefined_type],
-      ...(dialect === 'typescript'
-        ? [
-            [$.primary_type, $._type_parameter_header],
-            [$.predefined_type, $._type_parameter_header],
-            [$.literal_type, $._type_parameter_header],
-          ]
-        : [
-            [$.primary_type, $.type_parameter],
-            [$.predefined_type, $.type_parameter],
-          ]),
+      [$.predefined_type, $.type_parameter],
 
       [$._template_literal_type_head],
       [$._template_literal_type_head, $._template_string_head],
-      ...(dialect === 'tsx'
-        ? [
+      ...(dialect === 'typescript'
+        ? [[$.primary_type, $.type_parameter]]
+        : [
             [$.jsx_opening_element, $.type_parameter],
             [$.jsx_opening_element, $.jsx_self_closing_element, $.type_parameter],
             [$.jsx_namespace_name, $.primary_type],
-          ]
-        : []),
+          ]),
       [$.primary_expression, $.call_expression, $.instantiation_expression],
     ],
 
@@ -501,42 +500,9 @@ module.exports = function defineGrammar(dialect) {
     reserved: {
       as_type_names: () => ['const'],
       assertion_bindings: () => [...JavaScript.grammar.reserved.global, 'enum'],
-      type_parameter_names: () => ['readonly'],
     },
 
     rules: withSharedHeads({
-      program: ($, previous) =>
-        dialect === 'typescript'
-          ? seq(optional($.hash_bang_line), choice($._script_program, $._module_program))
-          : previous,
-
-      _script_program: ($) => seq($._script_head, $._program_goal_body, repeat($._statement)),
-
-      _module_program: ($) =>
-        prec.dynamic(
-          1,
-          seq(
-            $._module_head,
-            $._program_goal_body,
-            $._module_goal_start,
-            repeat(choice($._statement, $._external_module_statement)),
-            $._module_goal_end
-          )
-        ),
-
-      // Reduce both goals before the common marker so the scanner can try the module goal on its own branch.
-      _script_head: ($) => $._program_goal_header,
-
-      _module_head: ($) => $._program_goal_header,
-
-      _external_module_statement: ($) =>
-        prec.dynamic(1, seq(choice($.import_statement, $.export_statement), $._external_module_seen)),
-
-      meta_property: ($, previous) =>
-        dialect === 'typescript'
-          ? choice(seq('new', '.', 'target'), seq('import', '.', 'meta', $._external_module_seen))
-          : previous,
-
       _identifier: ($) => choice(alias($.undefined, $.identifier), $.identifier),
 
       // TypeScript's scanner reads U+0085 as whitespace, so a name cannot contain it.
@@ -545,19 +511,16 @@ module.exports = function defineGrammar(dialect) {
       private_property_identifier: ($, previous) => excludeFromNamePatterns(previous, String.raw`\u0085`),
 
       labeled_statement: ($) =>
-        prec.dynamic(
-          -1,
-          seq(
-            field(
-              'label',
-              alias(
-                choice($.identifier, $._reserved_identifier, $._predefined_annotated_name, $._async_keyword),
-                $.statement_identifier
-              )
-            ),
-            ':',
-            field('body', $._single_statement)
-          )
+        seq(
+          field(
+            'label',
+            alias(
+              choice($.identifier, $._reserved_identifier, $._predefined_annotated_name, $._async_keyword),
+              $.statement_identifier
+            )
+          ),
+          ':',
+          field('body', $._single_statement)
         ),
       field_definition: ($) =>
         seq(
@@ -864,19 +827,14 @@ module.exports = function defineGrammar(dialect) {
         if (guardIndex === -1) {
           throw new Error('JavaScript await_expression must have a bare _await_operand_end member');
         }
-        const [operator, ...operands] = members.map((member, index) =>
-          index === guardIndex ? optional(member) : member
-        );
         return {
           ...previous,
           content: {
             ...previous.content,
-            content: seq(operator, optional($._async_await_preference), ...operands),
+            content: seq(...members.map((member, index) => (index === guardIndex ? optional(member) : member))),
           },
         };
       },
-
-      _async_await_preference: ($) => prec.dynamic(1, $._async_await_context),
 
       primary_expression: ($) =>
         choice(
@@ -898,7 +856,7 @@ module.exports = function defineGrammar(dialect) {
       _extends_reserved_identifier: ($) => heritageRule($, expressionReservedIdentifier()),
 
       expression: ($, previous) => {
-        const choices = [$.as_expression, $.satisfies_expression, $.instantiation_expression, $.internal_module];
+        const choices = [$.as_expression, $.satisfies_expression, $.instantiation_expression];
         const members = previous.members;
 
         if (dialect === 'typescript') {
@@ -1321,6 +1279,7 @@ module.exports = function defineGrammar(dialect) {
           seq(
             $.expression,
             'as',
+            $._assertion_language_begin,
             choice(
               seq(alias($._as_const_assertion_type, $.type), $._qualified_const_assertion_end),
               seq(ordinaryAssertionType($), $._qualified_const_assertion_end),
@@ -1329,6 +1288,7 @@ module.exports = function defineGrammar(dialect) {
                 seq(alias($._qualified_const_assertion_type, $.type), $._qualified_const_assertion_end)
               )
             ),
+            $._assertion_language_end,
             optional($._type_assertion_context)
           )
         ),
@@ -1353,7 +1313,6 @@ module.exports = function defineGrammar(dialect) {
           choice($._const_assertion_type_suffix, $._as_parameter_array_start),
           field('pattern', alias($._non_rest_pattern, $.pattern))
         ),
-      _as_guarded_tuple_type: ($) => tupleType($, $._as_parameter_array_start),
       _as_arrow_function_type: ($) =>
         functionType($, {
           type: assertionType($),
@@ -1599,19 +1558,33 @@ module.exports = function defineGrammar(dialect) {
           seq(
             alias($._const_assertion_constraint_postfix_type, $.primary_type),
             $._const_assertion_non_nullable_suffix,
-            '!'
+            '!',
+            $._typescript_type_operator
           )
         ),
 
       _const_assertion_predefined_type: () =>
-        choice(...PREDEFINED_TYPE_NAMES, 'void', alias(seq('unique', 'symbol'), 'unique symbol')),
+        choice(
+          'any',
+          'number',
+          'boolean',
+          'string',
+          'symbol',
+          'bigint',
+          'void',
+          'unknown',
+          'never',
+          'object',
+          alias(seq('unique', 'symbol'), 'unique symbol')
+        ),
 
       _const_assertion_postfix_prefix_non_nullable_type: ($) =>
-        prec.right(seq('!', alias($._const_assertion_non_array_type, $.primary_type))),
+        prec.right(seq('!', $._typescript_type_operator, alias($._const_assertion_non_array_type, $.primary_type))),
       _const_assertion_non_postfix_prefix_non_nullable_type: ($) =>
         prec.right(
           seq(
             '!',
+            $._typescript_type_operator,
             alias($._const_assertion_non_postfix_non_array_type, $.primary_type),
             $._qualified_const_assertion_end
           )
@@ -1910,6 +1883,18 @@ module.exports = function defineGrammar(dialect) {
 
       extends_clause: ($) => seq('extends', commaSep1($._extends_clause_single), $._class_extends_end),
 
+      _unfinished_extends_clause: ($) =>
+        seq('extends', commaSep1($._extends_clause_single), $._unfinished_class_extends_opening),
+
+      _unfinished_class_heritage: ($) => alias($._unfinished_extends_clause, $.extends_clause),
+
+      _class_heritage_and_body: ($) =>
+        choice(
+          seq(optional($.class_heritage), field('body', $.class_body)),
+          // The unfinished opener commits before a declaration, so recovery inserts a missing body at the boundary.
+          seq(alias($._unfinished_class_heritage, $.class_heritage), field('body', alias('>', $.class_body)))
+        ),
+
       _extends_clause_single: ($) =>
         prec(
           'extends',
@@ -2108,8 +2093,7 @@ module.exports = function defineGrammar(dialect) {
               seq(repeat(field('decorator', $.decorator)), 'abstract', 'class', field('name', $._type_identifier))
             ),
             field('type_parameters', optional($.type_parameters)),
-            optional($.class_heritage),
-            field('body', $.class_body)
+            $._class_heritage_and_body
           )
         ),
 
@@ -2131,15 +2115,14 @@ module.exports = function defineGrammar(dialect) {
               )
             ),
             field('type_parameters', optional($.type_parameters)),
-            optional($.class_heritage),
-            field('body', $.class_body),
+            $._class_heritage_and_body,
             optional($._automatic_semicolon)
           )
         ),
 
       module: ($) => seq('module', $._module),
 
-      internal_module: ($) => seq('namespace', $._module, optional($._namespace_expression_end)),
+      internal_module: ($) => prec.dynamic(1, seq('namespace', $._module)),
 
       global_declaration: ($) =>
         seq(
@@ -2235,7 +2218,7 @@ module.exports = function defineGrammar(dialect) {
       type_alias_declaration: ($) =>
         seq(
           'type',
-          field('name', $._type_identifier),
+          field('name', choice($._type_identifier, alias(choice('as', 'satisfies'), $.type_identifier))),
           field('type_parameters', optional($.type_parameters)),
           '=',
           field('value', $.type),
@@ -2322,64 +2305,7 @@ module.exports = function defineGrammar(dialect) {
 
       type: ($) => choice($.primary_type, $.function_type, $.readonly_type, $.constructor_type, $.infer_type),
 
-      tuple_parameter: ($) =>
-        seq(
-          field('name', choice($._tuple_label, alias($._tuple_rest_label, $.rest_pattern))),
-          field('type', $.type_annotation)
-        ),
-
-      optional_tuple_parameter: ($) => seq(field('name', $._tuple_label), '?', field('type', $.type_annotation)),
-
-      _tuple_rest_label: ($) => seq('...', choice($._tuple_label, alias('in', $.identifier))),
-
-      _tuple_label: ($) =>
-        choice(
-          $.identifier,
-          alias(
-            choice(
-              'as',
-              'satisfies',
-              'asserts',
-              'any',
-              'number',
-              'boolean',
-              'string',
-              'symbol',
-              'bigint',
-              'void',
-              'unknown',
-              'never',
-              'object',
-              'readonly',
-              'out',
-              'is',
-              'keyof',
-              'infer',
-              'typeof',
-              'new',
-              'const',
-              'unique',
-              'abstract',
-              'import',
-              'function',
-              $._contextual_type_identifier
-            ),
-            $.identifier
-          ),
-          alias(choice($.undefined, $.null, $.true, $.false, $.this), $.identifier)
-        ),
-
-      optional_type: ($) => seq($.type, '?'),
-      rest_type: ($) => seq('...', $.type),
-
-      _tuple_type_member: ($) =>
-        choice(
-          alias($.tuple_parameter, $.required_parameter),
-          alias($.optional_tuple_parameter, $.optional_parameter),
-          $.optional_type,
-          $.rest_type,
-          $.type
-        ),
+      ...tupleRules(dialect),
 
       constructor_type: ($) => constructorType($),
 
@@ -2583,7 +2509,20 @@ module.exports = function defineGrammar(dialect) {
 
       parenthesized_type: ($) => seq('(', $.type, ')'),
 
-      predefined_type: () => choice(...PREDEFINED_TYPE_NAMES, 'void', alias(seq('unique', 'symbol'), 'unique symbol')),
+      predefined_type: () =>
+        choice(
+          'any',
+          'number',
+          'boolean',
+          'string',
+          'symbol',
+          'bigint',
+          alias(seq('unique', 'symbol'), 'unique symbol'),
+          'void',
+          'unknown',
+          'never',
+          'object'
+        ),
 
       type_arguments: ($) =>
         typeArguments(
@@ -2594,27 +2533,28 @@ module.exports = function defineGrammar(dialect) {
       _unprefixed_type_arguments: ($) => typeArguments($, guardedTypeArgumentOpening($)),
       _assertion_type_arguments: ($) => typeArguments($, typeAngleOpening($), true),
 
-      object_type: ($) =>
-        seq(
+      object_type: ($) => {
+        const semicolon = choice(';', $._type_member_semicolon);
+        const separator = choice(',', semicolon);
+        const member = choice(
+          $.property_signature,
+          $.call_signature,
+          $.construct_signature,
+          $.index_signature,
+          $.method_signature
+        );
+        const members = seq(sepBy1(separator, member), optional(separator));
+        return seq(
           choice('{', '{|'),
           optional(
-            seq(
-              optional(choice(',', ';')),
-              sepBy1(
-                choice(',', ';', $._type_member_semicolon),
-                choice(
-                  $.property_signature,
-                  $.call_signature,
-                  $.construct_signature,
-                  $.index_signature,
-                  $.method_signature
-                )
-              ),
-              optional(choice(',', ';', $._type_member_semicolon))
+            choice(
+              seq(optional(choice(',', ';')), members),
+              seq(alias($._mapped_index_signature, $.index_signature), optional(seq(semicolon, optional(members))))
             )
           ),
           choice('}', '|}')
-        ),
+        );
+      },
 
       call_signature: ($) => $._call_signature,
 
@@ -2681,14 +2621,19 @@ module.exports = function defineGrammar(dialect) {
 
       type_parameters: ($) => seq(typeAngleOpening($), commaSep1($.type_parameter), optional(','), '>'),
 
-      type_parameter: ($) => typeParameter($, dialect),
-
-      ...(dialect === 'typescript'
-        ? {
-            _type_parameter_header: ($) =>
-              choice(seq(choice(...TYPE_PARAMETER_MODIFIERS), $._type_parameter_header), typeParameterName($, dialect)),
-          }
-        : {}),
+      type_parameter: ($) =>
+        seq(
+          repeat(choice('const', 'in', 'out')),
+          field(
+            'name',
+            choice(
+              $._type_identifier,
+              alias(choice('abstract', 'as', 'satisfies', 'bigint', $._contextual_type_identifier), $.type_identifier)
+            )
+          ),
+          field('constraint', optional($.constraint)),
+          field('value', optional($.default_type))
+        ),
 
       default_type: ($) => seq('=', $.type),
 
@@ -2715,11 +2660,11 @@ module.exports = function defineGrammar(dialect) {
         ),
 
       index_signature: ($) => indexSignature($),
+      _mapped_index_signature: ($) => indexSignature($, 'mapped'),
 
-      _class_index_signature: ($) => indexSignature($, true),
+      _class_index_signature: ($) => indexSignature($, 'class'),
 
       array_type: ($) => seq($.primary_type, '[', ']'),
-      tuple_type: ($) => tupleType($),
       readonly_type: ($) => prec.right(seq('readonly', $.type)),
 
       union_type: ($) => binaryType($, '|'),
@@ -2729,7 +2674,8 @@ module.exports = function defineGrammar(dialect) {
 
       // A type name may be a reserved word, which TypeScript reports only as a semantic error. The reserved words must be
       // allowed on the identifier inside the alias: around the alias, the keyword token still wins in the lexer.
-      _type_identifier: ($) => typeIdentifier($, 'properties'),
+      _type_identifier: ($) =>
+        alias(choice(reserved('properties', $.identifier), 'out', 'is', 'asserts'), $.type_identifier),
 
       _type_reference_identifier: ($) =>
         choice(
@@ -2856,34 +2802,6 @@ function guardedTypeArgumentOpening($) {
   return choice(alias($._type_argument_opening, '<'), seq('<', $._type_argument_start));
 }
 
-function typeParameter($, dialect) {
-  return seq(
-    dialect === 'typescript'
-      ? $._type_parameter_header
-      : seq(repeat(choice(...TYPE_PARAMETER_MODIFIERS)), typeParameterName($, dialect)),
-    field('constraint', optional($.constraint)),
-    field('value', optional($.default_type))
-  );
-}
-
-function typeParameterName($, dialect) {
-  const keywordNames =
-    dialect === 'typescript'
-      ? [...PREDEFINED_TYPE_NAMES, $.undefined, 'unique', 'keyof', 'infer', $._readonly_type_parameter_name]
-      : ['bigint'];
-  return field(
-    'name',
-    choice(
-      dialect === 'typescript' ? typeIdentifier($, 'type_parameter_names') : $._type_identifier,
-      alias(choice('abstract', 'as', 'satisfies', ...keywordNames, $._contextual_type_identifier), $.type_identifier)
-    )
-  );
-}
-
-function typeIdentifier($, reservation) {
-  return alias(choice(reserved(reservation, $.identifier), 'out', 'is', 'asserts'), $.type_identifier);
-}
-
 function typeArguments($, opening, allowConst = false) {
   return seq(opening, allowConst ? commaSep1($.type) : guardedTypeArgumentList($), optional(','), '>');
 }
@@ -2999,8 +2917,124 @@ function constructorType($, { type = $.type, predicate, asserts, parameters = $.
   );
 }
 
-function tupleType($, start) {
-  return seq(...(start ? [start] : []), '[', commaSep($._tuple_type_member), optional(','), ']');
+function tupleRules(dialect) {
+  return {
+    tuple_parameter: ($) =>
+      seq(
+        field('name', choice($._tuple_label, alias($._tuple_rest_label, $.rest_pattern))),
+        field('type', $.type_annotation)
+      ),
+
+    optional_tuple_parameter: ($) => seq(field('name', $._tuple_label), '?', field('type', $.type_annotation)),
+
+    _tuple_rest_label: ($) =>
+      seq(
+        '...',
+        dialect === 'tsx'
+          ? $._tuple_label
+          : choice($._tuple_label, alias(choice('const', ...TUPLE_LABEL_KEYWORDS), $.identifier))
+      ),
+
+    _tuple_label: ($) =>
+      choice(
+        $.identifier,
+        alias($._escaped_tuple_label, $.identifier),
+        ...(dialect === 'tsx' ? [alias($._escaped_flow_tuple_name, $.identifier)] : []),
+        ...(dialect === 'tsx' ? [alias(choice(...TUPLE_LABEL_KEYWORDS), $.identifier)] : []),
+        alias(
+          choice(
+            'as',
+            'satisfies',
+            'asserts',
+            'any',
+            'number',
+            'boolean',
+            'string',
+            'symbol',
+            'bigint',
+            'void',
+            'unknown',
+            'never',
+            'object',
+            'readonly',
+            'out',
+            'is',
+            'keyof',
+            'infer',
+            'typeof',
+            'new',
+            ...(dialect === 'tsx' ? ['const'] : []),
+            'unique',
+            'abstract',
+            'import',
+            'function',
+            $._contextual_type_identifier
+          ),
+          $.identifier
+        ),
+        alias(choice($.undefined, $.null, $.true, $.false, $.this), $.identifier)
+      ),
+
+    optional_type: ($) => seq($._tuple_element_type, '?'),
+    rest_type: ($) => seq('...', $._tuple_element_type),
+
+    _tuple_type_member: ($) =>
+      choice(
+        alias($.tuple_parameter, $.required_parameter),
+        alias($.optional_tuple_parameter, $.optional_parameter),
+        $.optional_type,
+        $.rest_type,
+        $._tuple_element_type
+      ),
+
+    _flow_tuple_member: ($) =>
+      choice(
+        $._tuple_type_member,
+        seq(
+          choice(
+            $._flow_tuple_value,
+            alias($._flow_tuple_optional_name, $.optional_type),
+            alias($._flow_tuple_rest_name, $.rest_type)
+          ),
+          $._flow_tuple_member_end
+        )
+      ),
+
+    _flow_tuple_type_name: ($) => choice(...FLOW_TUPLE_TYPE_NAMES, $._escaped_flow_tuple_name),
+    _flow_tuple_value: ($) =>
+      choice(alias($._flow_tuple_type_name, $.type_identifier), seq($._flow_tuple_reference_start, $.type)),
+    _flow_tuple_optional_name: ($) => seq($._flow_tuple_value, '?'),
+    _flow_tuple_rest_name: ($) => seq('...', $._flow_tuple_value),
+
+    _tuple_element_type: ($) =>
+      choice($._tuple_element_primary, $.function_type, $.readonly_type, $.constructor_type, $.infer_type),
+
+    _tuple_element_primary: ($) => choice(...primaryTypes($, $._tuple_type_name, false)),
+
+    _tuple_type_name: ($) =>
+      alias(
+        choice(
+          reserved('assertion_bindings', $.identifier),
+          $._contextual_type_identifier,
+          'function',
+          'out',
+          'is',
+          'asserts',
+          'abstract',
+          'as',
+          'satisfies'
+        ),
+        $.type_identifier
+      ),
+
+    tuple_type: ($) => tupleType($, undefined, dialect === 'tsx' ? $._flow_tuple_member : $._tuple_type_member),
+    _as_guarded_tuple_type: ($) =>
+      tupleType($, $._as_parameter_array_start, dialect === 'tsx' ? $._flow_tuple_member : $._tuple_type_member),
+  };
+}
+
+function tupleType($, start, member) {
+  return seq(...(start ? [start] : []), '[', commaSep(member), optional(','), ']');
 }
 
 function requiredParameter($, name = $._parameter_name) {
@@ -3186,11 +3220,11 @@ function assertionPrimaryTypes($, nonArray = false) {
   );
 }
 
-function primaryTypes($) {
+function primaryTypes($, identifier = $._type_reference_identifier, allowConst = true) {
   return [
     $.parenthesized_type,
     $.predefined_type,
-    $._type_reference_identifier,
+    identifier,
     $.nested_type_identifier,
     $.generic_type,
     $.object_type,
@@ -3210,7 +3244,7 @@ function primaryTypes($) {
     $.template_literal_type,
     $.intersection_type,
     $.union_type,
-    'const',
+    ...(allowConst ? ['const'] : []),
   ];
 }
 
@@ -3594,7 +3628,10 @@ function genericTypeName($, unqualified, queryMember = $._generic_type_query_mem
 }
 
 function assertionUniqueType($, operand) {
-  return prec(-1, seq('unique', $._as_unique_operand_start, field('type', alias(operand, $.type))));
+  return prec(
+    -1,
+    seq('unique', $._as_unique_operand_start, $._typescript_type_operator, field('type', alias(operand, $.type)))
+  );
 }
 
 function primitiveQualifiedTypes($) {
@@ -4137,14 +4174,14 @@ function decoratedExportClass($, abstract, ambient = false) {
             seq('default', keyword, field('name', optional($._type_identifier)))
           ),
       field('type_parameters', optional($.type_parameters)),
-      optional($.class_heritage),
-      field('body', $.class_body),
+      $._class_heritage_and_body,
       optional($._automatic_semicolon)
     )
   );
 }
 
-function indexSignature($, classMember = false) {
+function indexSignature($, kind = 'index') {
+  const classMember = kind === 'class';
   const parameter = seq(
     field('name', choice($.identifier, alias($._reserved_identifier, $.identifier))),
     ':',
@@ -4152,9 +4189,17 @@ function indexSignature($, classMember = false) {
   );
   return seq(
     ...(classMember ? [optional('static')] : []),
-    optional(classMember ? 'readonly' : seq(field('sign', optional(choice('-', '+'))), 'readonly')),
+    optional(
+      classMember
+        ? 'readonly'
+        : seq(
+            field('sign', optional(choice('-', '+'))),
+            'readonly',
+            ...(kind === 'mapped' ? [optional($._mapped_readonly_continuation)] : [])
+          )
+    ),
     '[',
-    classMember ? parameter : choice(parameter, $.mapped_type_clause),
+    kind === 'mapped' ? $.mapped_type_clause : parameter,
     ']',
     field(
       'type',
