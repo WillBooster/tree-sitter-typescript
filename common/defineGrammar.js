@@ -33,6 +33,10 @@ const CONTEXTUAL_KEYWORDS = [
   'using',
 ];
 
+const MEMBER_NAME_KEYWORDS = JavaScript.grammar.reserved.global
+  .map(({ value }) => value)
+  .filter((word) => !['this', 'super', 'true', 'false', 'null'].includes(word));
+
 const MEMBER_MODIFIERS = ['static', 'readonly', 'abstract', 'declare', 'accessor', 'async', 'get', 'set', '*'];
 
 // code-gauge-allow functionCognitiveComplexity -- The grammar's rule table is one object literal whose rules tree-sitter calls by name; splitting it would only scatter the rules.
@@ -1096,7 +1100,7 @@ module.exports = function defineGrammar(dialect) {
         seq(
           repeat(field('decorator', $.decorator)),
           optional($._member_modifiers),
-          field('name', $._property_name),
+          field('name', $._member_name),
           optional(choice('?', '!')),
           field('type', optional($.type_annotation)),
           optional($._initializer)
@@ -1107,7 +1111,7 @@ module.exports = function defineGrammar(dialect) {
           seq(
             repeat(field('decorator', $.decorator)),
             optional($._member_modifiers),
-            field('name', $._property_name),
+            field('name', $._member_name),
             optional('?'),
             $._call_signature,
             field('body', $.statement_block)
@@ -1127,7 +1131,7 @@ module.exports = function defineGrammar(dialect) {
         seq(
           repeat(field('decorator', $.decorator)),
           optional($._member_modifiers),
-          field('name', $._property_name),
+          field('name', $._member_name),
           optional('?'),
           $._call_signature
         ),
@@ -1156,6 +1160,10 @@ module.exports = function defineGrammar(dialect) {
             $.computed_property_name
           )
         ),
+
+      // The lexer reads the token after a decorator before it reaches a member name, so reserved words such as `delete`
+      // in `@Delete() delete() {}` are listed here.
+      _member_name: ($) => choice($._property_name, alias(choice(...MEMBER_NAME_KEYWORDS), $.property_identifier)),
 
       _reserved_identifier: () => choice(...CONTEXTUAL_KEYWORDS),
 
