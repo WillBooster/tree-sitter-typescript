@@ -53,9 +53,12 @@ typedef enum {
     TRIVIA_END,
     // A `/` that starts no comment.
     TRIVIA_SLASH,
+    // The start of an included range that follows a gap.
+    TRIVIA_RANGE_START,
 } TriviaResult;
 
 static bool skip_block_comment(TSLexer *lexer, bool *saw_newline);
+static bool skip_whitespace_to_range_start(TSLexer *lexer, bool *saw_newline);
 static bool ends_statement_after_line_break(TSLexer *lexer, const bool *valid_symbols);
 static bool ends_arrow_function(int32_t c);
 static bool starts_infix_word(TSLexer *lexer);
@@ -63,10 +66,7 @@ static bool starts_infix_word(TSLexer *lexer);
 // Skips whitespace and comments, recording whether they contain a line break or a comment.
 static TriviaResult skip_trivia(TSLexer *lexer, bool *saw_newline, bool *scanned_comment) {
     for (;;) {
-        while (is_whitespace(lexer->lookahead)) {
-            *saw_newline |= is_line_terminator(lexer->lookahead);
-            skip(lexer);
-        }
+        if (skip_whitespace_to_range_start(lexer, saw_newline)) return TRIVIA_RANGE_START;
         if (lexer->lookahead != '/') return TRIVIA_END;
         skip(lexer);
         if (lexer->lookahead == '/') {
@@ -77,6 +77,16 @@ static TriviaResult skip_trivia(TSLexer *lexer, bool *saw_newline, bool *scanned
             return TRIVIA_END;
         }
         *scanned_comment = true;
+    }
+}
+
+// Skips whitespace, stopping with true where an included range starts after a gap.
+static bool skip_whitespace_to_range_start(TSLexer *lexer, bool *saw_newline) {
+    for (;;) {
+        if (lexer->is_at_included_range_start(lexer)) return true;
+        if (!is_whitespace(lexer->lookahead)) return false;
+        *saw_newline |= is_line_terminator(lexer->lookahead);
+        skip(lexer);
     }
 }
 
@@ -104,12 +114,11 @@ static bool scan_automatic_semicolon(TSLexer *lexer, const bool *valid_symbols, 
     lexer->mark_end(lexer);
 
     bool saw_newline = false;
+    TriviaResult trivia = skip_trivia(lexer, &saw_newline, scanned_comment);
     // A type, a declaration without an initializer, or an arrow function cannot continue with a division.
-    if (skip_trivia(lexer, &saw_newline, scanned_comment) == TRIVIA_SLASH) {
-        return saw_newline && (!valid_symbols[LOGICAL_OR] || valid_symbols[ARROW_BLOCK_END]);
-    }
+    if (trivia == TRIVIA_SLASH) return saw_newline && (!valid_symbols[LOGICAL_OR] || valid_symbols[ARROW_BLOCK_END]);
     // A statement ends at the end of input and where an included range starts after a gap.
-    if (lexer_eof(lexer) || lexer->is_at_included_range_start(lexer)) return true;
+    if (trivia == TRIVIA_RANGE_START || lexer_eof(lexer)) return true;
 
     if (lexer->lookahead == '}') {
         // A semicolon before `}` would end the members of an object type that a destructuring pattern in a typed
