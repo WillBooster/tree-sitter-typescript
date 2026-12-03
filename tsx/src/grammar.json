@@ -12471,17 +12471,24 @@
               {
                 "type": "STRING",
                 "value": "readonly"
+              },
+              {
+                "type": "STRING",
+                "value": "void"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "null"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "undefined"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "this"
               }
             ]
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "this"
           },
           "named": true,
           "value": "identifier"
@@ -14550,6 +14557,10 @@
     [
       "_tuple_label",
       "predefined_type"
+    ],
+    [
+      "_tuple_label",
+      "literal_type"
     ],
     [
       "expression",
