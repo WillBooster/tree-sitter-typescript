@@ -27,9 +27,7 @@ fn main() {
             println!("cargo:rerun-if-changed={}", path.to_str().unwrap());
         }
     }
-    for header in ["scanner.h", "typeScriptKeywords.h", "functionContext.h"] {
-        println!("cargo:rerun-if-changed=common/{header}");
-    }
+    println!("cargo:rerun-if-changed=common/scanner.h");
     println!("cargo:rerun-if-changed=javascript/literal.h");
 
     c_config.compile("tree-sitter-typescript");

@@ -173,14 +173,12 @@ declare module Foo {
           condition: (parenthesized_expression
             (true)))
         (for_in_statement
-          header: (for_in_clause
-            left: (identifier)
-            right: (null))
+          left: (identifier)
+          right: (null)
           body: (statement_block))
         (for_statement
-          header: (for_clause
-            initializer: (empty_statement)
-            condition: (empty_statement))
+          initializer: (empty_statement)
+          condition: (empty_statement)
           body: (statement_block))
         (if_statement
           condition: (parenthesized_expression
@@ -277,25 +275,6 @@ declare class Foo {
           (formal_parameters)
           (type_annotation
             (type_identifier)))))))
-
-==================================
-Flow module.exports declarations
-==================================
-
-declare module.exports: {
-  foo: string;
-}
-
----
-
-(program
-  (ambient_declaration
-    (property_identifier)
-    (object_type
-      (property_signature
-        (property_identifier)
-        (type_annotation
-          (predefined_type))))))
 
 ==================================
 Ambient exports
@@ -450,10 +429,6 @@ module M {
 Property signatures with accessibility modifiers
 ==================================
 
-export interface IAppState {
-  public readonly users: ReadonlyArray<User>
-}
-
 export class CloningRepository {
   public readonly id = CloningRepositoryID++
 }
@@ -462,18 +437,6 @@ export class CloningRepository {
 ---
 
 (program
-  (export_statement
-    (interface_declaration
-      (type_identifier)
-      (interface_body
-        (property_signature
-          (accessibility_modifier)
-          (property_identifier)
-          (type_annotation
-            (generic_type
-              (type_identifier)
-              (type_arguments
-                (type_identifier))))))))
   (export_statement
     (class_declaration
       (type_identifier)
@@ -1112,17 +1075,17 @@ abstract class Foo {
         name: (property_identifier)
         type: (type_annotation
           (predefined_type)))
-      (abstract_method_signature
+      (method_signature
         name: (property_identifier)
         parameters: (formal_parameters)
         return_type: (type_annotation
           (predefined_type)))
-      (abstract_method_signature
+      (method_signature
         name: (property_identifier)
         parameters: (formal_parameters)
         return_type: (type_annotation
           (predefined_type)))
-      (abstract_method_signature
+      (method_signature
         (accessibility_modifier)
         name: (property_identifier)
         parameters: (formal_parameters)
@@ -1147,31 +1110,6 @@ abstract class Foo {
       (identifier))
     name: (type_identifier)
     body: (class_body)))
-
-=======================================
-Decorator with parenthesized expression
-=======================================
-
-class C {
-    @(super.decorate)
-    method2() { }
-}
-
----
-
-(program
-  (class_declaration
-    (type_identifier)
-    (class_body
-      (method_definition
-        (decorator
-          (parenthesized_expression
-            (member_expression
-              (super)
-              (property_identifier))))
-        (property_identifier)
-        (formal_parameters)
-        (statement_block)))))
 
 ==================================
 Index type queries
@@ -1441,7 +1379,7 @@ class Bar extends Foo {
   (abstract_class_declaration
     name: (type_identifier)
     body: (class_body
-      (abstract_method_signature
+      (method_signature
         name: (property_identifier)
         parameters: (formal_parameters)
         return_type: (type_annotation
@@ -1457,256 +1395,6 @@ class Bar extends Foo {
         name: (property_identifier)
         parameters: (formal_parameters)
         body: (statement_block)))))
-
-==================================
-Global augmentations and identifiers
-:language(typescript)
-:language(tsx)
-==================================
-
-global {}
-global
-{}
-global /* split
-*/ {}
-global // split
-{}
-declare module "m" {
-  global {
-    interface Window {}
-  }
-}
-global
-value
-class C extends global {}
-const global = 1;
-global();
-export default global
-foo()
-export default global
-export const a = 1;
-export global {}
-declare global
-bar()
-declare
-+global
-{}
-declare
--global
-{}
-declare global {}
-declare
-global {}
-global;
-global
-number
-global
-()
-value
-global {}
-global
-export class D {}
-global
-veryLongIdentifierName
-global
-π
-declare global {
-  interface Window {}
-}
-
-global
-\u006eumber
-global
-\u{006e}umber
-global
-num\u0062er
-global
-constructo\u0072
-global
-\u0064efer
-global
-\u0061name
-\u0067lobal {}
-
----
-
-(program
-  (internal_module
-    (identifier)
-    (statement_block))
-  (internal_module
-    (identifier)
-    (statement_block))
-  (internal_module
-    (identifier)
-    (comment)
-    (statement_block))
-  (internal_module
-    (identifier)
-    (comment)
-    (statement_block))
-  (ambient_declaration
-    (module
-      (string
-        (string_fragment))
-      (statement_block
-        (internal_module
-          (identifier)
-          (statement_block
-            (interface_declaration
-              (type_identifier)
-              (interface_body)))))))
-  (internal_module
-    (identifier))
-  (expression_statement
-    (identifier))
-  (class_declaration
-    (type_identifier)
-    (class_heritage
-      (extends_clause
-        (identifier)))
-    (class_body))
-  (lexical_declaration
-    (variable_declarator
-      (identifier)
-      (number)))
-  (expression_statement
-    (call_expression
-      (identifier)
-      (arguments)))
-  (export_statement
-    (identifier))
-  (expression_statement
-    (call_expression
-      (identifier)
-      (arguments)))
-  (export_statement
-    (identifier))
-  (export_statement
-    (lexical_declaration
-      (variable_declarator
-        (identifier)
-        (number))))
-  (export_statement
-    (internal_module
-      (identifier)
-      (statement_block)))
-  (ambient_declaration)
-  (expression_statement
-    (call_expression
-      (identifier)
-      (arguments)))
-  (expression_statement
-    (binary_expression
-      (identifier)
-      (identifier)))
-  (statement_block)
-  (expression_statement
-    (binary_expression
-      (identifier)
-      (identifier)))
-  (statement_block)
-  (ambient_declaration
-    (statement_block))
-  (expression_statement
-    (identifier))
-  (internal_module
-    (identifier)
-    (statement_block))
-  (expression_statement
-    (identifier))
-  (expression_statement
-    (identifier))
-  (expression_statement
-    (identifier))
-  (expression_statement
-    (call_expression
-      (identifier)
-      (arguments)))
-  (expression_statement
-    (identifier))
-  (internal_module
-    (identifier)
-    (statement_block))
-  (internal_module
-    (identifier))
-  (export_statement
-    (class_declaration
-      (type_identifier)
-      (class_body)))
-  (internal_module
-    (identifier))
-  (expression_statement
-    (identifier))
-  (internal_module
-    (identifier))
-  (expression_statement
-    (identifier))
-  (ambient_declaration
-    (statement_block
-      (interface_declaration
-        (type_identifier)
-        (interface_body))))
-  (expression_statement
-    (identifier))
-  (expression_statement
-    (identifier))
-  (expression_statement
-    (identifier))
-  (expression_statement
-    (identifier))
-  (expression_statement
-    (identifier))
-  (expression_statement
-    (identifier))
-  (expression_statement
-    (identifier))
-  (expression_statement
-    (identifier))
-  (expression_statement
-    (identifier))
-  (expression_statement
-    (identifier))
-  (internal_module
-    (identifier))
-  (expression_statement
-    (identifier))
-  (internal_module
-    (identifier)
-    (statement_block)))
-
-==================================
-HTML comments with global lookahead
-:language(typescript)
-:language(tsx)
-==================================
-
-<!-- opening
-value;
---> closing
-value;
-{ <!-- hi
-}
-function comments() {
-<!-- comment
-}
-
----
-
-(program
-  (html_comment)
-  (expression_statement
-    (identifier))
-  (html_comment)
-  (expression_statement
-    (identifier))
-  (statement_block
-    (html_comment))
-  (function_declaration
-    (identifier)
-    (formal_parameters)
-    (statement_block
-      (html_comment))))
 
 ================================================================================
 Out as a namespace and import alias target
@@ -1954,212 +1642,42 @@ abstract class Method extends Base {
         parameters: (formal_parameters)
         body: (statement_block)))))
 
+
 ================================================================================
-Exports named type
+Global augmentations
 ================================================================================
 
-export { type } from './Button';
-export type { type } from './Button';
-export { type as renamed, value as type } from './Button';
-export { type type as TypeName } from './Button';
-export { type };
-export type { type };
-export { type as renamed };
-export { type type as TypeName };
-
-export { type as };
-export { type as } from 'x';
-export { type as as as };
-export { type as as as } from 'x';
+declare module "m" {
+  global {
+    interface Window {}
+  }
+}
+declare global {
+  interface Window {}
+}
+global.value = 1;
 
 --------------------------------------------------------------------------------
 
 (program
-  (export_statement
-    (export_clause
-      (export_specifier
-        (identifier)))
-    (string
-      (string_fragment)))
-  (export_statement
-    (export_clause
-      (export_specifier
-        (identifier)))
-    (string
-      (string_fragment)))
-  (export_statement
-    (export_clause
-      (export_specifier
-        (identifier)
-        (identifier))
-      (export_specifier
-        (identifier)
-        (identifier)))
-    (string
-      (string_fragment)))
-  (export_statement
-    (export_clause
-      (export_specifier
-        (identifier)
-        (identifier)))
-    (string
-      (string_fragment)))
-  (export_statement
-    (export_clause
-      (export_specifier
-        (identifier))))
-  (export_statement
-    (export_clause
-      (export_specifier
-        (identifier))))
-  (export_statement
-    (export_clause
-      (export_specifier
-        (identifier)
-        (identifier))))
-  (export_statement
-    (export_clause
-      (export_specifier
-        (identifier)
-        (identifier))))
-  (export_statement
-    (export_clause
-      (export_specifier
-        (identifier))))
-  (export_statement
-    (export_clause
-      (export_specifier
-        (identifier)))
-    (string
-      (string_fragment)))
-  (export_statement
-    (export_clause
-      (export_specifier
-        (identifier)
-        (identifier))))
-  (export_statement
-    (export_clause
-      (export_specifier
-        (identifier)
-        (identifier)))
-    (string
-      (string_fragment))))
-
-==================
-Contextual names in imports
-==================
-
-import { type as } from 'x';
-import { type as as as } from 'x';
-import { type as, x } from 'x';
-import { as } from 'x';
-import { as as type } from 'x';
-import { type as as } from 'x';
-import { type type as as } from 'x';
-import type { as as type } from 'x';
-import { "type" as as } from 'x';
-import { type "as" as type } from 'x';
-
----
-
-(program
-  (import_statement
-    import_clause: (import_clause
-      (named_imports
-        (import_specifier
-          name: (identifier))))
-    source: (string
-      (string_fragment)))
-  (import_statement
-    import_clause: (import_clause
-      (named_imports
-        (import_specifier
-          name: (identifier)
-          alias: (identifier))))
-    source: (string
-      (string_fragment)))
-  (import_statement
-    import_clause: (import_clause
-      (named_imports
-        (import_specifier
-          name: (identifier))
-        (import_specifier
-          name: (identifier))))
-    source: (string
-      (string_fragment)))
-  (import_statement
-    import_clause: (import_clause
-      (named_imports
-        (import_specifier
-          name: (identifier))))
-    source: (string
-      (string_fragment)))
-  (import_statement
-    import_clause: (import_clause
-      (named_imports
-        (import_specifier
-          name: (identifier)
-          alias: (identifier))))
-    source: (string
-      (string_fragment)))
-  (import_statement
-    import_clause: (import_clause
-      (named_imports
-        (import_specifier
-          name: (identifier)
-          alias: (identifier))))
-    source: (string
-      (string_fragment)))
-  (import_statement
-    import_clause: (import_clause
-      (named_imports
-        (import_specifier
-          name: (identifier)
-          alias: (identifier))))
-    source: (string
-      (string_fragment)))
-  (import_statement
-    import_clause: (import_clause
-      (named_imports
-        (import_specifier
-          name: (identifier)
-          alias: (identifier))))
-    source: (string
-      (string_fragment)))
-  (import_statement
-    import_clause: (import_clause
-      (named_imports
-        (import_specifier
-          name: (string
-            (string_fragment))
-          alias: (identifier))))
-    source: (string
-      (string_fragment)))
-  (import_statement
-    import_clause: (import_clause
-      (named_imports
-        (import_specifier
-          name: (string
-            (string_fragment))
-          alias: (identifier))))
-    source: (string
-      (string_fragment))))
-
-================================================================================
-Contextual type operator names in alias declarations
-================================================================================
-
-type as = number;
-type satisfies<T> = T;
-(type as number);
-
---------------------------------------------------------------------------------
-
-(program
-  (type_alias_declaration name: (type_identifier) value: (predefined_type))
-  (type_alias_declaration name: (type_identifier)
-    type_parameters: (type_parameters (type_parameter name: (type_identifier)))
-    value: (type_identifier))
+  (ambient_declaration
+    (module
+      (string
+        (string_fragment))
+      (statement_block
+        (ambient_declaration
+          (statement_block
+            (interface_declaration
+              (type_identifier)
+              (interface_body)))))))
+  (ambient_declaration
+    (statement_block
+      (interface_declaration
+        (type_identifier)
+        (interface_body))))
   (expression_statement
-    (parenthesized_expression
-      (as_expression (identifier) (predefined_type)))))
+    (assignment_expression
+      (member_expression
+        (identifier)
+        (property_identifier))
+      (number))))

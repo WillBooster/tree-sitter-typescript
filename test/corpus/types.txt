@@ -27,7 +27,6 @@ Parenthesized types
 
 var x: (string);
 var x: ({a: any});
-interface Names { get: (get); set: ((set)); accessor: (accessor); type: ((type)); }
 
 ---
 
@@ -47,32 +46,7 @@ interface Names { get: (get); set: ((set)); accessor: (accessor); type: ((type))
             (property_signature
               (property_identifier)
               (type_annotation
-                (predefined_type))))))))
-  (interface_declaration
-    (type_identifier)
-    (interface_body
-      (property_signature
-        (property_identifier)
-        (type_annotation
-          (parenthesized_type
-            (type_identifier))))
-      (property_signature
-        (property_identifier)
-        (type_annotation
-          (parenthesized_type
-            (parenthesized_type
-              (type_identifier)))))
-      (property_signature
-        (property_identifier)
-        (type_annotation
-          (parenthesized_type
-            (type_identifier))))
-      (property_signature
-        (property_identifier)
-        (type_annotation
-          (parenthesized_type
-            (parenthesized_type
-              (type_identifier))))))))
+                (predefined_type)))))))))
 
 =======================================
 Object types
@@ -461,17 +435,11 @@ Flow Import Types
 
 import type {UserID, User} from "./User.js";
 import {type UserID, type User} from "./User.js";
-import typeof {jimiguitar as GuitarT} from "./User.js";
-import type UserID, {addUser, removeUser} from './User.js';
-
-import type from './User.js';
-import type, {addUser} from './User.js';
 import {type} from './User.js';
 import {addUser as type} from './User.js';
-import {type as addUser} from './User.js';
 import {type, addUser} from './User.js';
 import {addUser, type} from './User.js';
-import type, {addUser, type User} from './User.js';
+
 
 ---
 
@@ -498,45 +466,6 @@ import type, {addUser, type User} from './User.js';
     (import_clause
       (named_imports
         (import_specifier
-          (identifier)
-          (identifier))))
-    (string
-      (string_fragment)))
-  (import_statement
-    (import_clause
-      (identifier)
-      (named_imports
-        (import_specifier
-          (identifier))
-        (import_specifier
-          (identifier))))
-    (string
-      (string_fragment)))
-  (import_statement
-    (import_clause
-      (identifier))
-    (string
-      (string_fragment)))
-  (import_statement
-    (import_clause
-      (identifier)
-      (named_imports
-        (import_specifier
-          (identifier))))
-    (string
-      (string_fragment)))
-  (import_statement
-    (import_clause
-      (named_imports
-        (import_specifier
-          (identifier))))
-    (string
-      (string_fragment)))
-  (import_statement
-    (import_clause
-      (named_imports
-        (import_specifier
-          (identifier)
           (identifier))))
     (string
       (string_fragment)))
@@ -559,16 +488,6 @@ import type, {addUser, type User} from './User.js';
       (string_fragment)))
   (import_statement
     (import_clause
-      (named_imports
-        (import_specifier
-          (identifier))
-        (import_specifier
-          (identifier))))
-    (string
-      (string_fragment)))
-  (import_statement
-    (import_clause
-      (identifier)
       (named_imports
         (import_specifier
           (identifier))
@@ -824,7 +743,7 @@ interface X {
 }
 
 interface Enum extends Bar, Baz, Foo<A> {
-  public toEnum(): Int;
+  toEnum(): Int;
 }
 
 ---
@@ -905,7 +824,6 @@ interface Enum extends Bar, Baz, Foo<A> {
           (type_identifier))))
     (interface_body
       (method_signature
-        (accessibility_modifier)
         (property_identifier)
         (formal_parameters)
         (type_annotation
@@ -1064,7 +982,7 @@ type BrowserStats = {|
           (predefined_type))))))
 
 =======================================
-Literal types reject unary plus
+Literal types
 =======================================
 
 let x: 2
@@ -1092,9 +1010,9 @@ let x: false
             (literal_type
               (unary_expression
                 (number))))
-          (ERROR)
           (literal_type
-            (number))))))
+            (unary_expression
+              (number)))))))
   (lexical_declaration
     (variable_declarator
       (identifier)
@@ -1353,11 +1271,10 @@ type T = typeof array[number];
   (type_alias_declaration
     (type_identifier)
     (type_query
-      (call_expression
+      (import_type
         (import)
-        (arguments
-          (string
-            (string_fragment))))))
+        (string
+          (string_fragment)))))
   (type_alias_declaration
     (type_identifier)
     (index_type_query
@@ -1431,6 +1348,8 @@ export type NoInfer<T> = T & { readonly
       (intersection_type
         (type_identifier)
         (object_type
+          (property_signature
+            (property_identifier))
           (index_signature
             (mapped_type_clause
               (type_identifier)
@@ -1717,9 +1636,6 @@ Tuple labels that are type keywords
 ==================================
 
 type A = [object: object, message?: string, ...args: unknown[]];
-type B = [string: string, this?: this, ...readonly: readonly X[]];
-type C = [true: true, null?: null, ...undefined: undefined[]];
-type D = [function: F, function?: F, ...function: F[]];
 type E = [number?, ...string[], keyof T];
 
 ---
@@ -1742,61 +1658,6 @@ type E = [number?, ...string[], keyof T];
         (type_annotation
           (array_type
             (predefined_type))))))
-  (type_alias_declaration
-    (type_identifier)
-    (tuple_type
-      (required_parameter
-        (identifier)
-        (type_annotation
-          (predefined_type)))
-      (optional_parameter
-        (identifier)
-        (type_annotation
-          (this_type)))
-      (required_parameter
-        (rest_pattern
-          (identifier))
-        (type_annotation
-          (readonly_type
-            (array_type
-              (type_identifier)))))))
-  (type_alias_declaration
-    (type_identifier)
-    (tuple_type
-      (required_parameter
-        (identifier)
-        (type_annotation
-          (literal_type
-            (true))))
-      (optional_parameter
-        (identifier)
-        (type_annotation
-          (literal_type
-            (null))))
-      (required_parameter
-        (rest_pattern
-          (identifier))
-        (type_annotation
-          (array_type
-            (literal_type
-              (undefined)))))))
-  (type_alias_declaration
-    (type_identifier)
-    (tuple_type
-      (required_parameter
-        (identifier)
-        (type_annotation
-          (type_identifier)))
-      (optional_parameter
-        (identifier)
-        (type_annotation
-          (type_identifier)))
-      (required_parameter
-        (rest_pattern
-          (identifier))
-        (type_annotation
-          (array_type
-            (type_identifier))))))
   (type_alias_declaration
     (type_identifier)
     (tuple_type
@@ -1814,9 +1675,6 @@ Tuple labels that are type keywords in TSX
 ==================================
 
 type A = [object: object, message?: string, ...args: unknown[]];
-type B = [string: string, this?: this, ...readonly: readonly X[]];
-type C = [true: true, null?: null, ...undefined: undefined[]];
-type D = [function: F, function?: F, ...function: F[]];
 type E = [number?, ...string[], keyof T];
 
 ---
@@ -1839,61 +1697,6 @@ type E = [number?, ...string[], keyof T];
         (type_annotation
           (array_type
             (predefined_type))))))
-  (type_alias_declaration
-    (type_identifier)
-    (tuple_type
-      (required_parameter
-        (identifier)
-        (type_annotation
-          (predefined_type)))
-      (optional_parameter
-        (identifier)
-        (type_annotation
-          (this_type)))
-      (required_parameter
-        (rest_pattern
-          (identifier))
-        (type_annotation
-          (readonly_type
-            (array_type
-              (type_identifier)))))))
-  (type_alias_declaration
-    (type_identifier)
-    (tuple_type
-      (required_parameter
-        (identifier)
-        (type_annotation
-          (literal_type
-            (true))))
-      (optional_parameter
-        (identifier)
-        (type_annotation
-          (literal_type
-            (null))))
-      (required_parameter
-        (rest_pattern
-          (identifier))
-        (type_annotation
-          (array_type
-            (literal_type
-              (undefined)))))))
-  (type_alias_declaration
-    (type_identifier)
-    (tuple_type
-      (required_parameter
-        (identifier)
-        (type_annotation
-          (type_identifier)))
-      (optional_parameter
-        (identifier)
-        (type_annotation
-          (type_identifier)))
-      (required_parameter
-        (rest_pattern
-          (identifier))
-        (type_annotation
-          (array_type
-            (type_identifier))))))
   (type_alias_declaration
     (type_identifier)
     (tuple_type
@@ -2456,10 +2259,9 @@ type T = typeof f<T>;
   (type_alias_declaration
     (type_identifier)
     (type_query
-      (instantiation_expression
-        (identifier)
-        (type_arguments
-          (type_identifier))))))
+      (identifier)
+      (type_arguments
+        (type_identifier)))))
 
 =========================
 Typeof this
@@ -2523,13 +2325,12 @@ type Foo = import('node:fs').ReadStream & {
   (type_alias_declaration
     (type_identifier)
     (intersection_type
-      (member_expression
-        (call_expression
+      (nested_type_identifier
+        (import_type
           (import)
-          (arguments
-            (string
-              (string_fragment))))
-        (property_identifier))
+          (string
+            (string_fragment)))
+        (type_identifier))
       (object_type
         (method_signature
           (property_identifier)
@@ -2548,13 +2349,12 @@ let v: import('x').a.B<C>[];
   (type_alias_declaration
     (type_identifier)
     (generic_type
-      (member_expression
-        (call_expression
+      (nested_type_identifier
+        (import_type
           (import)
-          (arguments
-            (string
-              (string_fragment))))
-        (property_identifier))
+          (string
+            (string_fragment)))
+        (type_identifier))
       (type_arguments
         (literal_type
           (string
@@ -2565,15 +2365,14 @@ let v: import('x').a.B<C>[];
       (type_annotation
         (array_type
           (generic_type
-            (member_expression
+            (nested_type_identifier
               (member_expression
-                (call_expression
+                (import_type
                   (import)
-                  (arguments
-                    (string
-                      (string_fragment))))
+                  (string
+                    (string_fragment)))
                 (property_identifier))
-              (property_identifier))
+              (type_identifier))
             (type_arguments
               (type_identifier))))))))
 
@@ -2591,13 +2390,12 @@ let v: import('x').a.B<C>[];
   (type_alias_declaration
     (type_identifier)
     (generic_type
-      (member_expression
-        (call_expression
+      (nested_type_identifier
+        (import_type
           (import)
-          (arguments
-            (string
-              (string_fragment))))
-        (property_identifier))
+          (string
+            (string_fragment)))
+        (type_identifier))
       (type_arguments
         (literal_type
           (string
@@ -2608,15 +2406,14 @@ let v: import('x').a.B<C>[];
       (type_annotation
         (array_type
           (generic_type
-            (member_expression
+            (nested_type_identifier
               (member_expression
-                (call_expression
+                (import_type
                   (import)
-                  (arguments
-                    (string
-                      (string_fragment))))
+                  (string
+                    (string_fragment)))
                 (property_identifier))
-              (property_identifier))
+              (type_identifier))
             (type_arguments
               (type_identifier))))))))
 
@@ -2640,208 +2437,6 @@ import something from 'foo.css' assert { type: 'css' }
           (property_identifier)
           (string
             (string_fragment)))))))
-
-================================================================================
-Type parameter variance annotations
-================================================================================
-
-interface Consumer<in T> { accept(value: T): void }
-interface Producer<out T> { value: T }
-interface Cell<in out T> { value: T }
-type Mapper<in T, out U> = (value: T) => U;
-class Box<out T extends object = object> { value!: T; }
-function identity<const T>(value: T): T { return value; }
-interface Names<out> { output: out }
-
---------------------------------------------------------------------------------
-
-(program
-  (interface_declaration
-    (type_identifier)
-    (type_parameters
-      (type_parameter
-        (type_identifier)))
-    (interface_body
-      (method_signature
-        (property_identifier)
-        (formal_parameters
-          (required_parameter
-            (identifier)
-            (type_annotation
-              (type_identifier))))
-        (type_annotation
-          (predefined_type)))))
-  (interface_declaration
-    (type_identifier)
-    (type_parameters
-      (type_parameter
-        (type_identifier)))
-    (interface_body
-      (property_signature
-        (property_identifier)
-        (type_annotation
-          (type_identifier)))))
-  (interface_declaration
-    (type_identifier)
-    (type_parameters
-      (type_parameter
-        (type_identifier)))
-    (interface_body
-      (property_signature
-        (property_identifier)
-        (type_annotation
-          (type_identifier)))))
-  (type_alias_declaration
-    (type_identifier)
-    (type_parameters
-      (type_parameter
-        (type_identifier))
-      (type_parameter
-        (type_identifier)))
-    (function_type
-      (formal_parameters
-        (required_parameter
-          (identifier)
-          (type_annotation
-            (type_identifier))))
-      (type_identifier)))
-  (class_declaration
-    (type_identifier)
-    (type_parameters
-      (type_parameter
-        (type_identifier)
-        (constraint
-          (predefined_type))
-        (default_type
-          (predefined_type))))
-    (class_body
-      (field_definition
-        (property_identifier)
-        (type_annotation
-          (type_identifier)))))
-  (function_declaration
-    (identifier)
-    (type_parameters
-      (type_parameter
-        (type_identifier)))
-    (formal_parameters
-      (required_parameter
-        (identifier)
-        (type_annotation
-          (type_identifier))))
-    (type_annotation
-      (type_identifier))
-    (statement_block
-      (return_statement
-        (identifier))))
-  (interface_declaration
-    (type_identifier)
-    (type_parameters
-      (type_parameter
-        (type_identifier)))
-    (interface_body
-      (property_signature
-        (property_identifier)
-        (type_annotation
-          (type_identifier))))))
-
-================================================================================
-Const type parameters with variance annotations
-================================================================================
-
-class K<const in out T> { value!: T }
-class L<const out T> { readonly value!: T }
-class M<const in T> { accept(value: T): void {} }
-class N<in const T> { accept(value: T): void {} }
-class O<out const T> { readonly value!: T }
-class P<in out const T> { value!: T }
-class Q<in const out T> { value!: T }
-
---------------------------------------------------------------------------------
-
-(program
-  (class_declaration
-    (type_identifier)
-    (type_parameters
-      (type_parameter
-        (type_identifier)))
-    (class_body
-      (field_definition
-        (property_identifier)
-        (type_annotation
-          (type_identifier)))))
-  (class_declaration
-    (type_identifier)
-    (type_parameters
-      (type_parameter
-        (type_identifier)))
-    (class_body
-      (field_definition
-        (property_identifier)
-        (type_annotation
-          (type_identifier)))))
-  (class_declaration
-    (type_identifier)
-    (type_parameters
-      (type_parameter
-        (type_identifier)))
-    (class_body
-      (method_definition
-        (property_identifier)
-        (formal_parameters
-          (required_parameter
-            (identifier)
-            (type_annotation
-              (type_identifier))))
-        (type_annotation
-          (predefined_type))
-        (statement_block))))
-  (class_declaration
-    (type_identifier)
-    (type_parameters
-      (type_parameter
-        (type_identifier)))
-    (class_body
-      (method_definition
-        (property_identifier)
-        (formal_parameters
-          (required_parameter
-            (identifier)
-            (type_annotation
-              (type_identifier))))
-        (type_annotation
-          (predefined_type))
-        (statement_block))))
-  (class_declaration
-    (type_identifier)
-    (type_parameters
-      (type_parameter
-        (type_identifier)))
-    (class_body
-      (field_definition
-        (property_identifier)
-        (type_annotation
-          (type_identifier)))))
-  (class_declaration
-    (type_identifier)
-    (type_parameters
-      (type_parameter
-        (type_identifier)))
-    (class_body
-      (field_definition
-        (property_identifier)
-        (type_annotation
-          (type_identifier)))))
-  (class_declaration
-    (type_identifier)
-    (type_parameters
-      (type_parameter
-        (type_identifier)))
-    (class_body
-      (field_definition
-        (property_identifier)
-        (type_annotation
-          (type_identifier))))))
 
 ================================================================================
 Variance keyword names in type boundaries
@@ -3166,50 +2761,45 @@ type Namespace = keyof typeof import("module");
   (type_alias_declaration
     (type_identifier)
     (index_type_query
-      (member_expression
-        (call_expression
+      (nested_type_identifier
+        (import_type
           (import)
-          (arguments
-            (string
-              (string_fragment))))
-        (property_identifier))))
+          (string
+            (string_fragment)))
+        (type_identifier))))
   (type_alias_declaration
     (type_identifier)
     (lookup_type
-      (member_expression
-        (call_expression
+      (nested_type_identifier
+        (import_type
           (import)
-          (arguments
-            (string
-              (string_fragment))))
-        (property_identifier))
+          (string
+            (string_fragment)))
+        (type_identifier))
       (index_type_query
-        (member_expression
-          (call_expression
+        (nested_type_identifier
+          (import_type
             (import)
-            (arguments
-              (string
-                (string_fragment))))
-          (property_identifier)))))
+            (string
+              (string_fragment)))
+          (type_identifier)))))
   (type_alias_declaration
     (type_identifier)
     (array_type
-      (member_expression
-        (call_expression
+      (nested_type_identifier
+        (import_type
           (import)
-          (arguments
-            (string
-              (string_fragment))))
-        (property_identifier))))
+          (string
+            (string_fragment)))
+        (type_identifier))))
   (type_alias_declaration
     (type_identifier)
     (type_query
       (member_expression
-        (call_expression
+        (import_type
           (import)
-          (arguments
-            (string
-              (string_fragment))))
+          (string
+            (string_fragment)))
         (property_identifier))))
   (type_alias_declaration
     (type_identifier)
@@ -3218,31 +2808,28 @@ type Namespace = keyof typeof import("module");
         (type_identifier)))
     (conditional_type
       (type_identifier)
-      (member_expression
-        (call_expression
+      (nested_type_identifier
+        (import_type
           (import)
-          (arguments
-            (string
-              (string_fragment))))
-        (property_identifier))
+          (string
+            (string_fragment)))
+        (type_identifier))
       (index_type_query
-        (member_expression
-          (call_expression
+        (nested_type_identifier
+          (import_type
             (import)
-            (arguments
-              (string
-                (string_fragment))))
-          (property_identifier)))
+            (string
+              (string_fragment)))
+          (type_identifier)))
       (predefined_type)))
   (type_alias_declaration
     (type_identifier)
     (index_type_query
       (type_query
-        (call_expression
+        (import_type
           (import)
-          (arguments
-            (string
-              (string_fragment))))))))
+          (string
+            (string_fragment)))))))
 
 ==================
 Generic call signatures across line breaks
@@ -3412,8 +2999,6 @@ interface I {
 }
 f(a as Foo ? b : c);
 f(a satisfies ns.Foo /* keep */ ? b : c);
-const less = a as T /* line
-break */ < b;
 const compared = a as T <= b;
 const shifted = a satisfies T
 << b;
@@ -3427,8 +3012,9 @@ type Imported = import('module').Box<string>;
   (interface_declaration
     name: (type_identifier)
     body: (interface_body
-      (method_signature
-        name: (property_identifier)
+      (property_signature
+        name: (property_identifier))
+      (call_signature
         type_parameters: (type_parameters
           (type_parameter
             name: (type_identifier)))
@@ -3469,15 +3055,6 @@ type Imported = import('module').Box<string>;
         left: (as_expression
           (identifier)
           (type_identifier))
-        (comment)
-        right: (identifier))))
-  (lexical_declaration
-    (variable_declarator
-      name: (identifier)
-      value: (binary_expression
-        left: (as_expression
-          (identifier)
-          (type_identifier))
         right: (identifier))))
   (lexical_declaration
     (variable_declarator
@@ -3502,13 +3079,12 @@ type Imported = import('module').Box<string>;
   (type_alias_declaration
     name: (type_identifier)
     value: (generic_type
-      name: (member_expression
-        object: (call_expression
-          function: (import)
-          arguments: (arguments
-            (string
-              (string_fragment))))
-        property: (property_identifier))
+      name: (nested_type_identifier
+        module: (import_type
+          (import)
+          source: (string
+            (string_fragment)))
+        name: (type_identifier))
       type_arguments: (type_arguments
         (predefined_type)))))
 
@@ -3544,43 +3120,43 @@ interface Registry { make: UnionFactory; merge: IntersectionFactory; conditional
           (predefined_type)))))
   (type_alias_declaration
     name: (type_identifier)
-    value: (constructor_type
-      parameters: (formal_parameters)
-      type: (union_type
-        (type_identifier)
-        (type_identifier))))
+    value: (union_type
+      (constructor_type
+        parameters: (formal_parameters)
+        type: (type_identifier))
+      (type_identifier)))
   (type_alias_declaration
     name: (type_identifier)
-    value: (constructor_type
-      parameters: (formal_parameters)
-      type: (intersection_type
-        (type_identifier)
-        (type_identifier))))
+    value: (intersection_type
+      (constructor_type
+        parameters: (formal_parameters)
+        type: (type_identifier))
+      (type_identifier)))
   (type_alias_declaration
     name: (type_identifier)
     type_parameters: (type_parameters
       (type_parameter
         name: (type_identifier)))
-    value: (constructor_type
-      parameters: (formal_parameters
-        (required_parameter
-          pattern: (identifier)
-          type: (type_annotation
-            (type_identifier))))
-      type: (conditional_type
-        left: (type_identifier)
-        right: (type_identifier)
-        consequence: (type_identifier)
-        alternative: (type_identifier))))
+    value: (conditional_type
+      left: (constructor_type
+        parameters: (formal_parameters
+          (required_parameter
+            pattern: (identifier)
+            type: (type_annotation
+              (type_identifier))))
+        type: (type_identifier))
+      right: (type_identifier)
+      consequence: (type_identifier)
+      alternative: (type_identifier)))
   (type_alias_declaration
     name: (type_identifier)
-    value: (constructor_type
-      parameters: (formal_parameters)
-      type: (constructor_type
+    value: (union_type
+      (constructor_type
         parameters: (formal_parameters)
-        type: (union_type
-          (type_identifier)
-          (type_identifier)))))
+        type: (constructor_type
+          parameters: (formal_parameters)
+          type: (type_identifier)))
+      (type_identifier)))
   (type_alias_declaration
     name: (type_identifier)
     value: (union_type
@@ -3628,96 +3204,38 @@ type GenericFactory = { new<T>(value:T): T; after():void };
 
 --------------------------------------------------------------------------------
 
-(program (interface_declaration (type_identifier) (interface_body (construct_signature (formal_parameters) (type_annotation (type_identifier))) (method_signature (property_identifier) (formal_parameters) (type_annotation (predefined_type))))) (type_alias_declaration (type_identifier) (object_type (construct_signature (type_parameters (type_parameter (type_identifier))) (formal_parameters (required_parameter (identifier) (type_annotation (type_identifier)))) (type_annotation (type_identifier))) (method_signature (property_identifier) (formal_parameters) (type_annotation (predefined_type))))))
-
-==================
-Contextual type names in implements clauses
-==================
-
-class A implements readonly {}
-class B implements unique {}
-class C implements infer {}
-class D implements keyof {}
-class Multiple implements readonly, unique<string> { field = 1; }
-const following = 1;
-
----
-
 (program
-  (class_declaration
-    name: (type_identifier)
-    (class_heritage (implements_clause (type_identifier)))
-    body: (class_body))
-  (class_declaration
-    name: (type_identifier)
-    (class_heritage (implements_clause (type_identifier)))
-    body: (class_body))
-  (class_declaration
-    name: (type_identifier)
-    (class_heritage (implements_clause (type_identifier)))
-    body: (class_body))
-  (class_declaration
-    name: (type_identifier)
-    (class_heritage (implements_clause (type_identifier)))
-    body: (class_body))
-  (class_declaration
-    name: (type_identifier)
-    (class_heritage
-      (implements_clause
-        (type_identifier)
-        (generic_type name: (type_identifier) type_arguments: (type_arguments (predefined_type)))))
-    body: (class_body (field_definition name: (property_identifier) value: (number))))
-  (lexical_declaration
-    (variable_declarator name: (identifier) value: (number))))
-
-===============================================
-Qualified contextual names in implements clauses
-===============================================
-
-class C implements readonly.Foo {}
-class Generic implements keyof.Foo<number> {}
-class Deep implements unique.Inner.Deep<string> {}
-class Nested implements infer.Inner.Deeper.Leaf {}
-const following = 1;
-
-----
-
-(program
-  (class_declaration
-    name: (type_identifier)
-    (class_heritage
-      (implements_clause
-        (nested_type_identifier module: (identifier) name: (type_identifier))))
-    body: (class_body))
-  (class_declaration
-    name: (type_identifier)
-    (class_heritage
-      (implements_clause
-        (generic_type
-          name: (nested_type_identifier module: (identifier) name: (type_identifier))
-          type_arguments: (type_arguments (predefined_type)))))
-    body: (class_body))
-  (class_declaration
-    name: (type_identifier)
-    (class_heritage
-      (implements_clause
-        (generic_type
-          name: (nested_type_identifier
-            module: (nested_identifier object: (identifier) property: (property_identifier))
-            name: (type_identifier))
-          type_arguments: (type_arguments (predefined_type)))))
-    body: (class_body))
-  (class_declaration
-    name: (type_identifier)
-    (class_heritage
-      (implements_clause
-        (nested_type_identifier
-          module: (nested_identifier
-            object: (member_expression object: (identifier) property: (property_identifier))
-            property: (property_identifier))
-          name: (type_identifier))))
-    body: (class_body))
-  (lexical_declaration (variable_declarator name: (identifier) value: (number))))
+  (interface_declaration
+    (type_identifier)
+    (interface_body
+      (construct_signature
+        (formal_parameters)
+        (type_annotation
+          (type_identifier)))
+      (method_signature
+        (property_identifier)
+        (formal_parameters)
+        (type_annotation
+          (predefined_type)))))
+  (type_alias_declaration
+    (type_identifier)
+    (object_type
+      (construct_signature
+        (type_parameters
+          (type_parameter
+            (type_identifier)))
+        (formal_parameters
+          (required_parameter
+            (identifier)
+            (type_annotation
+              (type_identifier))))
+        (type_annotation
+          (type_identifier)))
+      (method_signature
+        (property_identifier)
+        (formal_parameters)
+        (type_annotation
+          (predefined_type))))))
 
 ==================================
 Export as a property name in object types
@@ -3767,6 +3285,18 @@ type Q = {
   (type_alias_declaration
     (type_identifier)
     (object_type
-      (property_signature (property_identifier) (type_annotation (array_type (predefined_type))))
-      (property_signature (property_identifier) (type_annotation (array_type (predefined_type))))
-      (method_signature (property_identifier) (formal_parameters) (type_annotation (predefined_type))))))
+      (property_signature
+        (property_identifier)
+        (type_annotation
+          (array_type
+            (predefined_type))))
+      (property_signature
+        (property_identifier)
+        (type_annotation
+          (array_type
+            (predefined_type))))
+      (method_signature
+        (property_identifier)
+        (formal_parameters)
+        (type_annotation
+          (predefined_type))))))

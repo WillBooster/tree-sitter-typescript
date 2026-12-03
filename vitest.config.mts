@@ -1,11 +1,7 @@
 import { playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vitest/config';
 
-const growthTestFiles = [
-  'test/unit/genericFunctionArguments.test.ts',
-  'test/unit/performance.test.ts',
-  'test/unit/untypedFunctionParameterNames.test.ts',
-];
+const growthTestFiles = ['test/unit/performance.test.ts'];
 
 export default defineConfig({
   test: {

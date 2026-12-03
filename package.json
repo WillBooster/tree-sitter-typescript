@@ -32,11 +32,9 @@
   "scripts": {
     "build-wasm": "script/generate --build-wasm",
     "build/ci": "bun run build-wasm",
-    "check-keywords": "bun scripts/generateGlobalKeywords.ts --check",
     "cleanup": "bun wb lint --fix --format",
     "format": "bun wb lint --format",
     "generate": "script/generate",
-    "generate-keywords": "bun scripts/generateGlobalKeywords.ts",
     "lint": "bun wb lint",
     "lint-fix": "bun wb lint --fix",
     "prepare": "(bun lefthook install || true) && (test ! -f .lefthook/normalize-bun-lockfile.sh || bash .lefthook/normalize-bun-lockfile.sh)",
@@ -67,7 +65,6 @@
     "oxlint-tsgolint": "7.0.2008",
     "playwright": "1.65.1",
     "semantic-release": "26.0.1",
-    "typescript-reference": "npm:@typescript/typescript6@6.0.2",
     "vite": "8.3.8",
     "vitest": "5.1.1",
     "wrangler": "4.156.0"
