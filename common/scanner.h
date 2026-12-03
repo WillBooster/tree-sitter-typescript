@@ -2197,12 +2197,7 @@ static bool scan_type_group(TSLexer *lexer, int32_t close, bool type_operands, b
             if (c == ',') break;
             if (c != ')' && c != '/' && !is_whitespace(c)) {
                 if (c == '.') {
-                    unsigned dots = 0;
-                    while (dots < 3 && lexer->lookahead == '.') {
-                        advance(lexer);
-                        dots++;
-                    }
-                    if (dots != 3 || !scan_default_trivia(lexer, true, false)) break;
+                    if (!scan_ellipsis(lexer) || !scan_default_trivia(lexer, true, false)) break;
                     if (lexer->lookahead != '[' && lexer->lookahead != '{' && !scan_type_identifier_operand(lexer)) break;
                     slot_named = true;
                     continue;
