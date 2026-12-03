@@ -202,7 +202,7 @@ module.exports = function defineGrammar(dialect) {
       $._assertion_language_end,
       $._mapped_readonly_continuation,
       $._unfinished_class_extends_opening,
-      $._readonly_type_parameter_name,
+      $._type_operator_type_parameter_name,
     ],
 
     supertypes: ($, previous) => [
@@ -2772,7 +2772,7 @@ function guardedTypeArgumentOpening($) {
 function typeParameter($, dialect) {
   const keywordNames =
     dialect === 'typescript'
-      ? [...PREDEFINED_TYPE_NAMES, $.undefined, 'unique', 'keyof', 'infer', $._readonly_type_parameter_name]
+      ? [...PREDEFINED_TYPE_NAMES, $.undefined, 'unique', 'infer', $._type_operator_type_parameter_name]
       : ['bigint'];
   return seq(
     repeat(choice('const', 'in', 'out')),

@@ -13,8 +13,7 @@ const c = <unique extends T, infer, keyof = T> (value: T) => value;
 const d = <object>((value: T) => value);
 const e = <readonly Box<T>[]>value;
 const f = <readonly, T>(value: T) => value;
-const g = <readonly
-extends T>() => value;
+const g = <keyof extends>((value: T) => value);
 `)!;
   try {
     expect(tree.rootNode.hasError, tree.rootNode.toString()).toBe(false);
@@ -26,11 +25,11 @@ extends T>() => value;
       'type_assertion',
       'type_assertion',
       'arrow_function',
-      'arrow_function',
+      'type_assertion',
     ]);
     expect(
       tree.rootNode.descendantsOfType('type_parameter').map((node) => node.childForFieldName('name')?.text)
-    ).toEqual(['object', 'undefined', 'unique', 'infer', 'keyof', 'readonly', 'T', 'readonly']);
+    ).toEqual(['object', 'undefined', 'unique', 'infer', 'keyof', 'readonly', 'T']);
   } finally {
     tree.delete();
     parser.delete();

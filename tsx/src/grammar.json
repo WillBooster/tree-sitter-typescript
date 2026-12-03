@@ -57243,7 +57243,7 @@
     },
     {
       "type": "SYMBOL",
-      "name": "_readonly_type_parameter_name"
+      "name": "_type_operator_type_parameter_name"
     }
   ],
   "inline": [

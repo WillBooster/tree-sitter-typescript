@@ -32778,15 +32778,11 @@
                     },
                     {
                       "type": "STRING",
-                      "value": "keyof"
-                    },
-                    {
-                      "type": "STRING",
                       "value": "infer"
                     },
                     {
                       "type": "SYMBOL",
-                      "name": "_readonly_type_parameter_name"
+                      "name": "_type_operator_type_parameter_name"
                     },
                     {
                       "type": "SYMBOL",
@@ -57282,7 +57278,7 @@
     },
     {
       "type": "SYMBOL",
-      "name": "_readonly_type_parameter_name"
+      "name": "_type_operator_type_parameter_name"
     }
   ],
   "inline": [
