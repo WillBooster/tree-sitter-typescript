@@ -1521,15 +1521,15 @@ module.exports = function defineGrammar(dialect) {
 };
 
 /**
- * A leading `|` or `&` is valid only at the start of a type, so it loses to other readings: otherwise `a < b || c > (d)`
- * reads as a generic call with the type argument `b | | c`.
+ * A leading `|` or `&` is valid only at the start of a type, so it loses to any other reading, whatever the generic call
+ * weighs: otherwise `a < b || c > (d)` reads as a generic call with the type argument `b | | c`.
  *
  * @param {GrammarSymbols<'type'>} $
  * @param {'|' | '&'} operator
  * @returns {PrecLeftRule}
  */
 function typeOperation($, operator) {
-  return prec.left(choice(seq($.type, operator, $.type), prec.dynamic(-10, seq(operator, $.type))));
+  return prec.left(choice(seq($.type, operator, $.type), prec.dynamic(-100, seq(operator, $.type))));
 }
 
 /**
