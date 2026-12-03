@@ -12389,7 +12389,39 @@
               },
               {
                 "type": "STRING",
+                "value": "abstract"
+              },
+              {
+                "type": "STRING",
+                "value": "asserts"
+              },
+              {
+                "type": "STRING",
+                "value": "import"
+              },
+              {
+                "type": "STRING",
+                "value": "infer"
+              },
+              {
+                "type": "STRING",
+                "value": "keyof"
+              },
+              {
+                "type": "STRING",
+                "value": "new"
+              },
+              {
+                "type": "STRING",
                 "value": "readonly"
+              },
+              {
+                "type": "STRING",
+                "value": "typeof"
+              },
+              {
+                "type": "STRING",
+                "value": "unique"
               },
               {
                 "type": "STRING",
@@ -14457,6 +14489,10 @@
     [
       "_tuple_label",
       "predefined_type"
+    ],
+    [
+      "_tuple_label",
+      "index_type_query"
     ],
     [
       "_tuple_label",

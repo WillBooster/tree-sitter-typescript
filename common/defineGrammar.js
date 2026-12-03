@@ -39,6 +39,20 @@ const MEMBER_NAME_KEYWORDS = JavaScript.grammar.reserved.global
 
 const PREDEFINED_TYPE_NAMES = ['any', 'bigint', 'boolean', 'never', 'number', 'object', 'string', 'symbol', 'unknown'];
 
+// Keywords that may start a type other than a predefined type name, each lexed as its own token in a tuple.
+const TYPE_START_KEYWORDS = [
+  'abstract',
+  'asserts',
+  'import',
+  'infer',
+  'keyof',
+  'new',
+  'readonly',
+  'typeof',
+  'unique',
+  'void',
+];
+
 const MEMBER_MODIFIERS = ['static', 'readonly', 'abstract', 'declare', 'accessor', 'async', 'get', 'set', '*'];
 
 // code-gauge-allow functionCognitiveComplexity -- The grammar's rule table is one object literal whose rules tree-sitter calls by name; splitting it would only scatter the rules.
@@ -214,6 +228,7 @@ module.exports = function defineGrammar(dialect) {
       [$.primary_expression, $.import_type],
       [$.primary_type, $._tuple_label],
       [$._tuple_label, $.predefined_type],
+      [$._tuple_label, $.index_type_query],
       [$._tuple_label, $.literal_type],
 
       [$.expression, $.call_expression],
@@ -1269,12 +1284,12 @@ module.exports = function defineGrammar(dialect) {
 
       optional_tuple_parameter: ($) => seq(field('name', $._tuple_label), '?', field('type', $.type_annotation)),
 
-      // Labels may be type keywords, literal keywords, or `readonly` (`[null: null]`); other contextual words stay type names (`[type.T]`).
+      // Labels may be any keyword that can start a type (`[null: null]`); other contextual words stay type names (`[type.T]`).
       _tuple_label: ($) =>
         choice(
           $.identifier,
           alias(
-            choice(...PREDEFINED_TYPE_NAMES, 'readonly', 'void', $.null, $.undefined, $.true, $.false, $.this),
+            choice(...PREDEFINED_TYPE_NAMES, ...TYPE_START_KEYWORDS, $.null, $.undefined, $.true, $.false, $.this),
             $.identifier
           )
         ),
