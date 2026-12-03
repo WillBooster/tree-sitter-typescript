@@ -230,7 +230,10 @@ static bool scan_ternary_qmark(TSLexer *lexer) {
     }
 }
 
-static bool skip_balanced(TSLexer *lexer, int32_t open, int32_t close);
+static bool skip_balanced(TSLexer *lexer, int32_t open, int32_t close, unsigned *budget);
+
+// The characters the lookahead below may read, which keeps each probe, and so parsing, linear in the input.
+enum { ADJACENT_TYPE_ANGLE_BUDGET = 512 };
 
 // Reads `<<` as two angles when a generic function type follows, as in `f<<T>(value: T) => T>()`: `<<`, type
 // parameters, a parenthesized parameter list, and `=>`. Anything else, such as `1<<n`, stays a shift.
@@ -240,11 +243,12 @@ static bool scan_adjacent_type_angle(TSLexer *lexer) {
     if (lexer->lookahead != '<') return false;
     advance(lexer);
     if (!is_identifier_part(lexer->lookahead) || is_ascii_digit(lexer->lookahead)) return false;
-    if (!skip_balanced(lexer, '<', '>')) return false;
+    unsigned budget = ADJACENT_TYPE_ANGLE_BUDGET;
+    if (!skip_balanced(lexer, '<', '>', &budget)) return false;
     while (is_whitespace(lexer->lookahead)) advance(lexer);
     if (lexer->lookahead != '(') return false;
     advance(lexer);
-    if (!skip_balanced(lexer, '(', ')')) return false;
+    if (!skip_balanced(lexer, '(', ')', &budget)) return false;
     while (is_whitespace(lexer->lookahead)) advance(lexer);
     if (lexer->lookahead != '=') return false;
     advance(lexer);
@@ -252,26 +256,31 @@ static bool scan_adjacent_type_angle(TSLexer *lexer) {
     return lexer->lookahead == '>';
 }
 
-static void skip_arrow_or_string(TSLexer *lexer, int32_t first) {
+static void skip_arrow_or_string(TSLexer *lexer, int32_t first, unsigned *budget) {
     if (first == '=') {
         advance(lexer);
         return;
     }
-    while (!lexer_eof(lexer) && lexer->lookahead != first && !is_line_terminator(lexer->lookahead)) advance(lexer);
+    while (*budget && !lexer_eof(lexer) && lexer->lookahead != first && !is_line_terminator(lexer->lookahead)) {
+        advance(lexer);
+        --*budget;
+    }
     advance(lexer);
 }
 
-// Skips to the bracket that closes an already opened one, giving up at the end of input or at a `;` outside braces (a
-// `;` inside separates object type members). The `>` of `=>` and brackets inside strings do not count.
+// Skips to the bracket that closes an already opened one, giving up when the budget runs out, at the end of input, or at
+// a `;` outside braces (a `;` inside separates object type members). The `>` of `=>` and brackets inside strings do not
+// count.
 // code-gauge-allow functionCognitiveComplexity -- One pass tracks brackets, braces, arrows, and strings together; splitting it would scatter the shared cursor state.
-static bool skip_balanced(TSLexer *lexer, int32_t open, int32_t close) {
+static bool skip_balanced(TSLexer *lexer, int32_t open, int32_t close, unsigned *budget) {
     unsigned braces = 0;
     for (unsigned depth = 1; depth;) {
         int32_t c = lexer->lookahead;
-        if (lexer_eof(lexer) || (c == ';' && !braces)) return false;
+        if (!*budget || lexer_eof(lexer) || (c == ';' && !braces)) return false;
+        --*budget;
         advance(lexer);
         if ((c == '=' && lexer->lookahead == '>') || c == '"' || c == '\'' || c == '`') {
-            skip_arrow_or_string(lexer, c);
+            skip_arrow_or_string(lexer, c, budget);
         } else if (c == '{' || c == '}') {
             if (c == '}' && !braces) return false;
             braces += c == '{' ? 1 : -1;
