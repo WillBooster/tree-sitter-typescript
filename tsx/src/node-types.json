@@ -1171,9 +1171,13 @@
         ]
       },
       "type_arguments": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "<",
+            "named": false
+          },
           {
             "type": "type_arguments",
             "named": true
@@ -2560,16 +2564,6 @@
           }
         ]
       }
-    },
-    "children": {
-      "multiple": false,
-      "required": false,
-      "types": [
-        {
-          "type": "type_parameters",
-          "named": true
-        }
-      ]
     }
   },
   {
@@ -4060,9 +4054,13 @@
         ]
       },
       "type_arguments": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "<",
+            "named": false
+          },
           {
             "type": "type_arguments",
             "named": true

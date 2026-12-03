@@ -56,6 +56,9 @@ module.exports = function defineGrammar(dialect) {
       $._function_signature_automatic_semicolon,
       // Never emitted: its validity tells the scanner that an arrow function's block body has just ended.
       $._arrow_block_end,
+      // The first `<` of `<<` that opens type arguments with a generic function type, which the lexer would otherwise
+      // read as the shift operator: `new Token<<T>() => T>()`.
+      $._adjacent_type_angle,
     ],
 
     extras: ($) => [$.comment, /[\s\p{Zs}\uFEFF\u2028\u2029\u2060\u200B]/u],
@@ -1396,31 +1399,15 @@ module.exports = function defineGrammar(dialect) {
           'bigint'
         ),
 
-      type_arguments: ($) => seq('<', commaSep1($.type), optional(','), '>'),
+      type_arguments: ($) => seq('<', $._type_argument_list),
 
-      // In an expression, `f<<T>() => T>()` starts with the shift operator's token.
-      _call_type_arguments: ($) => choice($.type_arguments, alias($._adjacent_type_arguments, $.type_arguments)),
+      _type_argument_list: ($) => seq(commaSep1($.type), optional(','), '>'),
 
-      _adjacent_type_arguments: ($) =>
-        seq(
-          '<<',
-          alias($._adjacent_function_type, $.function_type),
-          optional(seq(',', commaSep1($.type))),
-          optional(','),
-          '>'
+      _call_type_arguments: ($) =>
+        choice(
+          $.type_arguments,
+          alias(seq(alias($._adjacent_type_angle, '<'), $._type_argument_list), $.type_arguments)
         ),
-
-      _adjacent_function_type: ($) =>
-        prec.left(
-          seq(
-            alias($._adjacent_type_parameters, $.type_parameters),
-            field('parameters', $.formal_parameters),
-            '=>',
-            field('return_type', $.type)
-          )
-        ),
-
-      _adjacent_type_parameters: ($) => seq(commaSep1($.type_parameter), optional(','), '>'),
 
       object_type: ($) =>
         seq(
