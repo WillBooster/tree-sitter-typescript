@@ -511,7 +511,8 @@ module.exports = function defineGrammar(dialect) {
       // Statements
 
       // The automatic semicolon after a block keeps a `{}` statement from reading as an object.
-      statement_block: ($) => prec.right(seq('{', repeat($.statement), '}', optional($._automatic_semicolon))),
+      statement_block: ($) =>
+        prec.dynamic(2, prec.right(seq('{', repeat($.statement), '}', optional($._automatic_semicolon)))),
 
       // An arrow function's body starting with `{` is a block, never an object.
       _arrow_block: ($) => seq(alias(token(prec(1, '{')), '{'), repeat($.statement), '}'),
@@ -601,7 +602,7 @@ module.exports = function defineGrammar(dialect) {
 
       labeled_statement: ($) =>
         prec.dynamic(
-          1,
+          -1,
           seq(
             field('label', alias(choice($.identifier, $._reserved_identifier), $.statement_identifier)),
             ':',
