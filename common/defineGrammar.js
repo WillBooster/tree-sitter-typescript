@@ -50,6 +50,8 @@ module.exports = function defineGrammar(dialect) {
       '||',
       $.jsx_text,
       $._function_signature_automatic_semicolon,
+      // Never emitted: its validity tells the scanner that an arrow function's block body has just ended.
+      $._arrow_block_end,
     ],
 
     extras: ($) => [$.comment, /[\s\p{Zs}\uFEFF\u2028\u2029\u2060\u200B]/u],
@@ -173,7 +175,6 @@ module.exports = function defineGrammar(dialect) {
       [$.nested_identifier, $.nested_type_identifier, $.primary_expression],
 
       [$._call_signature, $.function_type],
-      [$._call_signature, $.constructor_type],
 
       [$.primary_expression, $._parameter_name],
       [$.primary_expression, $._parameter_name, $.primary_type],
@@ -203,12 +204,11 @@ module.exports = function defineGrammar(dialect) {
       [$.primary_expression, $.import_type],
       [$.primary_type, $._tuple_label],
       [$._tuple_label, $.predefined_type],
-      [$.nested_type_identifier, $._import_type_member],
 
       [$.expression, $.call_expression],
       [$.expression, $.call_expression, $.instantiation_expression],
-      [$.call_expression, $.instantiation_expression],
 
+      [$.object, $._arrow_block],
       [$.template_literal_type, $.template_string],
       ...(tsx
         ? [
@@ -490,7 +490,11 @@ module.exports = function defineGrammar(dialect) {
 
       // Statements
 
+      // The automatic semicolon after a block keeps a `{}` statement from reading as an object.
       statement_block: ($) => prec.right(seq('{', repeat($.statement), '}', optional($._automatic_semicolon))),
+
+      // An arrow function's body starting with `{` is a block, never an object.
+      _arrow_block: ($) => prec.dynamic(1, seq('{', repeat($.statement), '}')),
 
       else_clause: ($) => seq('else', $.statement),
 
@@ -625,7 +629,9 @@ module.exports = function defineGrammar(dialect) {
           $.ternary_expression,
           $.update_expression,
           $.new_expression,
-          $.yield_expression
+          $.yield_expression,
+          // An arrow function cannot be called or accessed without parentheses.
+          $.arrow_function
         ),
 
       primary_expression: ($) =>
@@ -647,7 +653,6 @@ module.exports = function defineGrammar(dialect) {
           $.object,
           $.array,
           $.function_expression,
-          $.arrow_function,
           $.generator_function,
           $.class,
           $.meta_property,
@@ -786,7 +791,10 @@ module.exports = function defineGrammar(dialect) {
             $._call_signature
           ),
           '=>',
-          field('body', choice($.expression, $.statement_block))
+          choice(
+            field('body', $.expression),
+            seq(field('body', alias($._arrow_block, $.statement_block)), optional($._arrow_block_end))
+          )
         ),
 
       _call_signature: ($) =>

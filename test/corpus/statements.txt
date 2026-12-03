@@ -145,15 +145,15 @@ g(() => {} /* c */, 1);
   (lexical_declaration
     (variable_declarator
       (identifier)
-      (call_expression
-        (call_expression
-          (arrow_function
-            (formal_parameters)
-            (statement_block))
-          (comment)
-          (arguments
-            (number)))
-        (arguments))))
+      (arrow_function
+        (formal_parameters)
+        (statement_block))))
+  (comment)
+  (expression_statement
+    (call_expression
+      (parenthesized_expression
+        (number))
+      (arguments)))
   (expression_statement
     (call_expression
       (identifier)

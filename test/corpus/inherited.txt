@@ -73,44 +73,44 @@ h(() => {}
   (lexical_declaration
     (variable_declarator
       (identifier)
-      (call_expression
-        (call_expression
-          (arrow_function
-            (formal_parameters)
-            (type_annotation
-              (predefined_type))
-            (statement_block))
-          (arguments
-            (function_expression
-              (formal_parameters)
-              (statement_block))))
-        (arguments))))
+      (arrow_function
+        (formal_parameters)
+        (type_annotation
+          (predefined_type))
+        (statement_block))))
+  (expression_statement
+    (call_expression
+      (parenthesized_expression
+        (function_expression
+          (formal_parameters)
+          (statement_block)))
+      (arguments)))
   (lexical_declaration
     (variable_declarator
       (identifier)
-      (call_expression
-        (member_expression
-          (subscript_expression
-            (arrow_function
-              (type_parameters
-                (type_parameter
-                  (type_identifier)))
-              (formal_parameters
-                (required_parameter
-                  (identifier)
-                  (type_annotation
-                    (type_identifier))))
-              (type_annotation
-                (type_identifier))
-              (statement_block
-                (return_statement
-                  (identifier))))
-            (sequence_expression
-              (number)
-              (number)))
-          (property_identifier))
-        (arguments
-          (identifier)))))
+      (arrow_function
+        (type_parameters
+          (type_parameter
+            (type_identifier)))
+        (formal_parameters
+          (required_parameter
+            (identifier)
+            (type_annotation
+              (type_identifier))))
+        (type_annotation
+          (type_identifier))
+        (statement_block
+          (return_statement
+            (identifier))))))
+  (expression_statement
+    (call_expression
+      (member_expression
+        (array
+          (number)
+          (number))
+        (property_identifier))
+      (arguments
+        (identifier))))
   (expression_statement
     (call_expression
       (identifier)
@@ -142,44 +142,44 @@ h(() => {}
   (lexical_declaration
     (variable_declarator
       (identifier)
-      (call_expression
-        (call_expression
-          (arrow_function
-            (formal_parameters)
-            (type_annotation
-              (predefined_type))
-            (statement_block))
-          (arguments
-            (function_expression
-              (formal_parameters)
-              (statement_block))))
-        (arguments))))
+      (arrow_function
+        (formal_parameters)
+        (type_annotation
+          (predefined_type))
+        (statement_block))))
+  (expression_statement
+    (call_expression
+      (parenthesized_expression
+        (function_expression
+          (formal_parameters)
+          (statement_block)))
+      (arguments)))
   (lexical_declaration
     (variable_declarator
       (identifier)
-      (call_expression
-        (member_expression
-          (subscript_expression
-            (arrow_function
-              (type_parameters
-                (type_parameter
-                  (type_identifier)))
-              (formal_parameters
-                (required_parameter
-                  (identifier)
-                  (type_annotation
-                    (type_identifier))))
-              (type_annotation
-                (type_identifier))
-              (statement_block
-                (return_statement
-                  (identifier))))
-            (sequence_expression
-              (number)
-              (number)))
-          (property_identifier))
-        (arguments
-          (identifier)))))
+      (arrow_function
+        (type_parameters
+          (type_parameter
+            (type_identifier)))
+        (formal_parameters
+          (required_parameter
+            (identifier)
+            (type_annotation
+              (type_identifier))))
+        (type_annotation
+          (type_identifier))
+        (statement_block
+          (return_statement
+            (identifier))))))
+  (expression_statement
+    (call_expression
+      (member_expression
+        (array
+          (number)
+          (number))
+        (property_identifier))
+      (arguments
+        (identifier))))
   (expression_statement
     (call_expression
       (identifier)
@@ -204,15 +204,15 @@ const g = () => {} /* b */, h = 1;
   (lexical_declaration
     (variable_declarator
       (identifier)
-      (call_expression
-        (call_expression
-          (arrow_function
-            (formal_parameters)
-            (statement_block))
-          (comment)
-          (arguments
-            (number)))
-        (arguments))))
+      (arrow_function
+        (formal_parameters)
+        (statement_block))))
+  (comment)
+  (expression_statement
+    (call_expression
+      (parenthesized_expression
+        (number))
+      (arguments)))
   (lexical_declaration
     (variable_declarator
       (identifier)

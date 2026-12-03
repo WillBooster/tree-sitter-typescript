@@ -8,6 +8,7 @@ enum TokenType {
     LOGICAL_OR,
     JSX_TEXT,
     FUNCTION_SIGNATURE_AUTOMATIC_SEMICOLON,
+    ARROW_BLOCK_END,
 };
 
 static inline void skip(TSLexer *lexer) { lexer->advance(lexer, true); }
@@ -116,6 +117,7 @@ static bool scan_automatic_semicolon(TSLexer *lexer, const bool *valid_symbols, 
 static bool ends_statement_after_line_break(TSLexer *lexer, const bool *valid_symbols) {
     switch (lexer->lookahead) {
         case '`':
+            return valid_symbols[ARROW_BLOCK_END];
         case ',':
         case ';':
         case '%':
@@ -133,9 +135,11 @@ static bool ends_statement_after_line_break(TSLexer *lexer, const bool *valid_sy
             return !valid_symbols[FUNCTION_SIGNATURE_AUTOMATIC_SEMICOLON];
 
         // An expression continues with a call, a subscript, or an operator, but a type or a class member ends before a
-        // call signature, an index signature, the type parameters of a call signature, or a generator method.
+        // call signature, an index signature, the type parameters of a call signature, or a generator method, and an
+        // arrow function cannot be called or indexed.
         case '(':
         case '[':
+            return !valid_symbols[LOGICAL_OR] || valid_symbols[ARROW_BLOCK_END];
         case '<':
         case '*':
             return !valid_symbols[LOGICAL_OR];
