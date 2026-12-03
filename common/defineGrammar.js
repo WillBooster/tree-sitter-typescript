@@ -1046,7 +1046,7 @@ module.exports = function defineGrammar(dialect) {
             $.identifier,
             alias($.decorator_member_expression, $.member_expression),
             alias($.decorator_call_expression, $.call_expression),
-            alias($.decorator_parenthesized_expression, $.parenthesized_expression)
+            $.parenthesized_expression
           )
         ),
 
@@ -1068,17 +1068,6 @@ module.exports = function defineGrammar(dialect) {
             optional(field('type_arguments', $.type_arguments)),
             field('arguments', $.arguments)
           )
-        ),
-
-      decorator_parenthesized_expression: ($) =>
-        seq(
-          '(',
-          choice(
-            $.identifier,
-            alias($.decorator_member_expression, $.member_expression),
-            alias($.decorator_call_expression, $.call_expression)
-          ),
-          ')'
         ),
 
       // Classes
