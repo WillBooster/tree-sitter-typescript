@@ -480,17 +480,18 @@ x = () => {async: b => {c: 1}};
 ---
 
 (program
-  (expression_statement
-    (object
-      (pair
-        (property_identifier)
+  (statement_block
+    (labeled_statement
+      (statement_identifier)
+      (expression_statement
         (number))))
+  (statement_block
+    (labeled_statement
+      (statement_identifier)
+      (expression_statement
+        (identifier))))
   (expression_statement
-    (subscript_expression
-      (object
-        (pair
-          (property_identifier)
-          (identifier)))
+    (array
       (number)))
   (expression_statement
     (arrow_function

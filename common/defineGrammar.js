@@ -601,7 +601,7 @@ module.exports = function defineGrammar(dialect) {
 
       labeled_statement: ($) =>
         prec.dynamic(
-          -1,
+          1,
           seq(
             field('label', alias(choice($.identifier, $._reserved_identifier), $.statement_identifier)),
             ':',
