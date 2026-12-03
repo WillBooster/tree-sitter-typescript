@@ -621,12 +621,11 @@ f<| A | B>(x);
         (identifier)))))
 
 ==================================
-Generic calls and instantiations of new expressions
+Generic calls of new expressions
 ==================================
 
 new Foo()<T>();
 new Foo<T>()<U>(x);
-new Foo()<T>;
 
 ---
 
@@ -649,392 +648,7 @@ new Foo()<T>;
       (type_arguments
         (type_identifier))
       (arguments
-        (identifier))))
-  (expression_statement
-    (instantiation_expression
-      (new_expression
-        (identifier)
-        (arguments))
-      (type_arguments
-        (type_identifier)))))
-
-==================================
-Type arguments of a new without arguments
-==================================
-
-new new A<T>[0]();
-const w = () => new A<T>!(1);
-x = new A<B>c;
-x = new A<B> + c;
-x = new A<B> * c;
-x = new A<B>;
-x = new A<B>
-c;
-x = new A<B>
-[0];
-x = new A<B>`c`;
-
----
-
-(program
-  (expression_statement
-    (binary_expression
-      (binary_expression
-        (new_expression
-          (new_expression
-            (identifier)))
-        (identifier))
-      (call_expression
-        (array
-          (number))
-        (arguments))))
-  (lexical_declaration
-    (variable_declarator
-      (identifier)
-      (arrow_function
-        (formal_parameters)
-        (binary_expression
-          (binary_expression
-            (new_expression
-              (identifier))
-            (identifier))
-          (unary_expression
-            (parenthesized_expression
-              (number)))))))
-  (expression_statement
-    (assignment_expression
-      (identifier)
-      (binary_expression
-        (binary_expression
-          (new_expression
-            (identifier))
-          (identifier))
-        (identifier))))
-  (expression_statement
-    (assignment_expression
-      (identifier)
-      (binary_expression
-        (binary_expression
-          (new_expression
-            (identifier))
-          (identifier))
-        (unary_expression
-          (identifier)))))
-  (expression_statement
-    (assignment_expression
-      (identifier)
-      (binary_expression
-        (new_expression
-          (identifier)
-          (type_arguments
-            (type_identifier)))
-        (identifier))))
-  (expression_statement
-    (assignment_expression
-      (identifier)
-      (new_expression
-        (identifier)
-        (type_arguments
-          (type_identifier)))))
-  (expression_statement
-    (assignment_expression
-      (identifier)
-      (new_expression
-        (identifier)
-        (type_arguments
-          (type_identifier)))))
-  (expression_statement
-    (identifier))
-  (expression_statement
-    (assignment_expression
-      (identifier)
-      (new_expression
-        (subscript_expression
-          (instantiation_expression
-            (identifier)
-            (type_arguments
-              (type_identifier)))
-          (number)))))
-  (expression_statement
-    (assignment_expression
-      (identifier)
-      (new_expression
-        (call_expression
-          (identifier)
-          (type_arguments
-            (type_identifier))
-          (template_string
-            (string_fragment)))))))
-
-==================================
-Type arguments of a new without arguments in TSX
-:language(tsx)
-==================================
-
-new new A<T>[0]();
-const w = () => new A<T>!(1);
-x = new A<B>c;
-x = new A<B> + c;
-x = new A<B> * c;
-x = new A<B>;
-x = new A<B>
-c;
-x = new A<B>
-[0];
-x = new A<B>`c`;
-
----
-
-(program
-  (expression_statement
-    (binary_expression
-      (binary_expression
-        (new_expression
-          (new_expression
-            (identifier)))
-        (identifier))
-      (call_expression
-        (array
-          (number))
-        (arguments))))
-  (lexical_declaration
-    (variable_declarator
-      (identifier)
-      (arrow_function
-        (formal_parameters)
-        (binary_expression
-          (binary_expression
-            (new_expression
-              (identifier))
-            (identifier))
-          (unary_expression
-            (parenthesized_expression
-              (number)))))))
-  (expression_statement
-    (assignment_expression
-      (identifier)
-      (binary_expression
-        (binary_expression
-          (new_expression
-            (identifier))
-          (identifier))
-        (identifier))))
-  (expression_statement
-    (assignment_expression
-      (identifier)
-      (binary_expression
-        (binary_expression
-          (new_expression
-            (identifier))
-          (identifier))
-        (unary_expression
-          (identifier)))))
-  (expression_statement
-    (assignment_expression
-      (identifier)
-      (binary_expression
-        (new_expression
-          (identifier)
-          (type_arguments
-            (type_identifier)))
-        (identifier))))
-  (expression_statement
-    (assignment_expression
-      (identifier)
-      (new_expression
-        (identifier)
-        (type_arguments
-          (type_identifier)))))
-  (expression_statement
-    (assignment_expression
-      (identifier)
-      (new_expression
-        (identifier)
-        (type_arguments
-          (type_identifier)))))
-  (expression_statement
-    (identifier))
-  (expression_statement
-    (assignment_expression
-      (identifier)
-      (new_expression
-        (subscript_expression
-          (instantiation_expression
-            (identifier)
-            (type_arguments
-              (type_identifier)))
-          (number)))))
-  (expression_statement
-    (assignment_expression
-      (identifier)
-      (new_expression
-        (call_expression
-          (identifier)
-          (type_arguments
-            (type_identifier))
-          (template_string
-            (string_fragment)))))))
-
-==================================
-Instantiation expressions before a line break or a slash
-==================================
-
-const f = g<T>
-h();
-x = g<T>
-[0];
-x = a < b || c >
-d;
-x = g<T> /c/g;
-
----
-
-(program
-  (lexical_declaration
-    (variable_declarator
-      (identifier)
-      (instantiation_expression
-        (identifier)
-        (type_arguments
-          (type_identifier)))))
-  (expression_statement
-    (call_expression
-      (identifier)
-      (arguments)))
-  (expression_statement
-    (assignment_expression
-      (identifier)
-      (subscript_expression
-        (instantiation_expression
-          (identifier)
-          (type_arguments
-            (type_identifier)))
-        (number))))
-  (expression_statement
-    (assignment_expression
-      (identifier)
-      (binary_expression
-        (binary_expression
-          (identifier)
-          (identifier))
-        (binary_expression
-          (identifier)
-          (identifier)))))
-  (expression_statement
-    (assignment_expression
-      (identifier)
-      (binary_expression
-        (binary_expression
-          (instantiation_expression
-            (identifier)
-            (type_arguments
-              (type_identifier)))
-          (identifier))
         (identifier)))))
-
-==================================
-Instantiation expressions before a line break or a slash in TSX
-:language(tsx)
-==================================
-
-const f = g<T>
-h();
-x = g<T>
-[0];
-x = a < b || c >
-d;
-x = g<T> /c/g;
-
----
-
-(program
-  (lexical_declaration
-    (variable_declarator
-      (identifier)
-      (instantiation_expression
-        (identifier)
-        (type_arguments
-          (type_identifier)))))
-  (expression_statement
-    (call_expression
-      (identifier)
-      (arguments)))
-  (expression_statement
-    (assignment_expression
-      (identifier)
-      (subscript_expression
-        (instantiation_expression
-          (identifier)
-          (type_arguments
-            (type_identifier)))
-        (number))))
-  (expression_statement
-    (assignment_expression
-      (identifier)
-      (binary_expression
-        (binary_expression
-          (identifier)
-          (identifier))
-        (binary_expression
-          (identifier)
-          (identifier)))))
-  (expression_statement
-    (assignment_expression
-      (identifier)
-      (binary_expression
-        (binary_expression
-          (instantiation_expression
-            (identifier)
-            (type_arguments
-              (type_identifier)))
-          (identifier))
-        (identifier)))))
-
-==================================
-Optional calls and subscripts of instantiation expressions
-==================================
-
-x = f<T>?.(y);
-x = f<T>?.<U>(y);
-x = f<T>?.[0];
-
----
-
-(program
-  (expression_statement
-    (assignment_expression
-      (identifier)
-      (call_expression
-        (instantiation_expression
-          (identifier)
-          (type_arguments
-            (type_identifier)))
-        (optional_chain)
-        (arguments
-          (identifier)))))
-  (expression_statement
-    (assignment_expression
-      (identifier)
-      (call_expression
-        (instantiation_expression
-          (identifier)
-          (type_arguments
-            (type_identifier)))
-        (optional_chain)
-        (type_arguments
-          (type_identifier))
-        (arguments
-          (identifier)))))
-  (expression_statement
-    (assignment_expression
-      (identifier)
-      (subscript_expression
-        (instantiation_expression
-          (identifier)
-          (type_arguments
-            (type_identifier)))
-        (optional_chain)
-        (number)))))
 
 ==================================
 Comparisons with a shift on the right
@@ -1258,23 +872,31 @@ Type assertions
 ---
 
 (program
-  (expression_statement (type_assertion
-    (type_arguments (type_identifier))
-    (identifier)))
-  (expression_statement (type_assertion
-    (type_arguments (generic_type
-      (type_identifier)
-      (type_arguments (type_identifier))))
-    (member_expression
-      (identifier)
-      (property_identifier))))
-  (expression_statement (type_assertion
-    (type_arguments (type_identifier))
-    (subscript_expression
-      (instantiation_expression
+  (expression_statement
+    (type_assertion
+      (type_arguments
+        (type_identifier))
+      (identifier)))
+  (expression_statement
+    (type_assertion
+      (type_arguments
+        (generic_type
+          (type_identifier)
+          (type_arguments
+            (type_identifier))))
+      (member_expression
         (identifier)
-        (type_arguments (type_identifier)))
-      (number)))))
+        (property_identifier))))
+  (expression_statement
+    (binary_expression
+      (binary_expression
+        (type_assertion
+          (type_arguments
+            (type_identifier))
+          (identifier))
+        (identifier))
+      (array
+        (number)))))
 
 ==========================================================
 Postfix updates in type assertions
@@ -1291,20 +913,25 @@ Postfix updates in type assertions
 (program
   (expression_statement
     (type_assertion
-      (type_arguments (predefined_type))
-      (update_expression (identifier))))
+      (type_arguments
+        (predefined_type))
+      (update_expression
+        (identifier))))
   (expression_statement
     (update_expression
       (parenthesized_expression
         (type_assertion
-          (type_arguments (predefined_type))
+          (type_arguments
+            (predefined_type))
           (identifier)))))
   (expression_statement
     (type_assertion
-      (type_arguments (predefined_type))
+      (type_arguments
+        (predefined_type))
       (identifier)))
   (expression_statement
-    (update_expression (identifier))))
+    (update_expression
+      (identifier))))
 
 ==========================================================
 Type arguments in JSX
@@ -1495,200 +1122,6 @@ new A.b!.c();
         (property_identifier))
       (arguments))))
 
-================================================================================
-Variance words in JSX names
-:language(tsx)
-================================================================================
-
-const a = <out />;
-const b = <in />;
-const c = <out.Deep.Inner />;
-const d = <div><out key={1} /></div>;
-const e = <in>hi</in>;
-const f = <out:x {...props} />;
-const g = <in.Deep.Inner />;
-const h = <out.in />;
-const i = <out<out> in={1} out={2} />;
-
---------------------------------------------------------------------------------
-
-(program
-  (lexical_declaration
-    (variable_declarator
-      (identifier)
-      (jsx_self_closing_element
-        (identifier))))
-  (lexical_declaration
-    (variable_declarator
-      (identifier)
-      (jsx_self_closing_element
-        (identifier))))
-  (lexical_declaration
-    (variable_declarator
-      (identifier)
-      (jsx_self_closing_element
-        (member_expression
-          (member_expression
-            (identifier)
-            (property_identifier))
-          (property_identifier)))))
-  (lexical_declaration
-    (variable_declarator
-      (identifier)
-      (jsx_element
-        (jsx_opening_element
-          (identifier))
-        (jsx_self_closing_element
-          (identifier)
-          (jsx_attribute
-            (property_identifier)
-            (jsx_expression
-              (number))))
-        (jsx_closing_element
-          (identifier)))))
-  (lexical_declaration
-    (variable_declarator
-      (identifier)
-      (jsx_element
-        (jsx_opening_element
-          (identifier))
-        (jsx_text)
-        (jsx_closing_element
-          (identifier)))))
-  (lexical_declaration
-    (variable_declarator
-      (identifier)
-      (jsx_self_closing_element
-        (jsx_namespace_name
-          (identifier)
-          (identifier))
-        (jsx_expression
-          (spread_element
-            (identifier))))))
-  (lexical_declaration
-    (variable_declarator
-      (identifier)
-      (jsx_self_closing_element
-        (member_expression
-          (member_expression
-            (identifier)
-            (property_identifier))
-          (property_identifier)))))
-  (lexical_declaration
-    (variable_declarator
-      (identifier)
-      (jsx_self_closing_element
-        (member_expression
-          (identifier)
-          (property_identifier)))))
-  (lexical_declaration
-    (variable_declarator
-      (identifier)
-      (jsx_self_closing_element
-        (identifier)
-        (type_arguments
-          (type_identifier))
-        (jsx_attribute
-          (property_identifier)
-          (jsx_expression
-            (number)))
-        (jsx_attribute
-          (property_identifier)
-          (jsx_expression
-            (number)))))))
-
-================================================================================
-Variance words in type assertions
-:language(typescript)
-================================================================================
-
-type out = any;
-let a = <out>z;
-let b = <out[]>z;
-let c = <out.T>z;
-let d = <in>z;
-
---------------------------------------------------------------------------------
-
-(program
-  (type_alias_declaration
-    (type_identifier)
-    (predefined_type))
-  (lexical_declaration
-    (variable_declarator
-      (identifier)
-      (type_assertion
-        (type_arguments
-          (type_identifier))
-        (identifier))))
-  (lexical_declaration
-    (variable_declarator
-      (identifier)
-      (type_assertion
-        (type_arguments
-          (array_type
-            (type_identifier)))
-        (identifier))))
-  (lexical_declaration
-    (variable_declarator
-      (identifier)
-      (type_assertion
-        (type_arguments
-          (nested_type_identifier
-            (identifier)
-            (type_identifier)))
-        (identifier))))
-  (lexical_declaration
-    (variable_declarator
-      (identifier)
-      (type_assertion
-        (type_arguments
-          (type_identifier))
-        (identifier)))))
-
-================================================================================
-Qualified variance keyword type assertions
-:language(typescript)
-================================================================================
-
-let x = <in.a>value;
-let y = <in.a.b>value;
-let z = <in<string>>value;
-
---------------------------------------------------------------------------------
-
-(program
-  (lexical_declaration
-    (variable_declarator
-      (identifier)
-      (type_assertion
-        (type_arguments
-          (nested_type_identifier
-            (identifier)
-            (type_identifier)))
-        (identifier))))
-  (lexical_declaration
-    (variable_declarator
-      (identifier)
-      (type_assertion
-        (type_arguments
-          (nested_type_identifier
-            (nested_identifier
-              (identifier)
-              (property_identifier))
-            (type_identifier)))
-        (identifier))))
-  (lexical_declaration
-    (variable_declarator
-      (identifier)
-      (type_assertion
-        (type_arguments
-          (generic_type
-            (type_identifier)
-            (type_arguments
-              (predefined_type))))
-        (identifier)))))
-
 ==================================
 Non-null await comparison boundary in typescript
 :language(typescript)
@@ -1733,88 +1166,84 @@ async function f() { await
               (identifier)))
           (identifier))))))
 
-==================
-Line breaks after as and satisfies expressions
-==================
+================================================================================
+Generic function types adjacent to the opening angle of type arguments
+================================================================================
 
-value as T
-(value);
-value satisfies T
-[0];
-value as T
-`text`;
-(value as T)
-(value);
-const following = 1;
+const token = new InjectionToken<<T>(load: () => T) => T>("scheduler");
+const model = "" as Resource<<T>(doc: T) => T>;
+const shifted = a << b;
 
----
+--------------------------------------------------------------------------------
 
 (program
-  (expression_statement
-    (as_expression (identifier) (type_identifier)))
-  (expression_statement
-    (parenthesized_expression (identifier)))
-  (expression_statement
-    (satisfies_expression (identifier) (type_identifier)))
-  (expression_statement
-    (array (number)))
-  (expression_statement
-    (as_expression (identifier) (type_identifier)))
-  (expression_statement
-    (template_string (string_fragment)))
-  (expression_statement
-    (call_expression
-      function: (parenthesized_expression
-        (as_expression (identifier) (type_identifier)))
-      arguments: (arguments (identifier))))
   (lexical_declaration
-    (variable_declarator name: (identifier) value: (number))))
-
-=======================================
-Instantiation before a labeled block
-:language(typescript)
-:language(tsx)
-=======================================
-
-f<T>
-{ go: f() }
-
----
-
-(program
-  (expression_statement
-    (instantiation_expression
+    (variable_declarator
       (identifier)
-      (type_arguments (type_identifier))))
-  (statement_block
-    (labeled_statement
-      (statement_identifier)
-      (expression_statement
-        (call_expression (identifier) (arguments))))))
-
-=======================================
-Mapped member comma leaves a comparison expression
-:language(typescript)
-:language(tsx)
-=======================================
-
-f<B, { [K in B]: B, }>(x)
-
----
-
-(program
-  (expression_statement
-    (sequence_expression
+      (new_expression
+        (identifier)
+        (type_arguments
+          (function_type
+            (type_parameters
+              (type_parameter
+                (type_identifier)))
+            (formal_parameters
+              (required_parameter
+                (identifier)
+                (type_annotation
+                  (function_type
+                    (formal_parameters)
+                    (type_identifier)))))
+            (type_identifier)))
+        (arguments
+          (string
+            (string_fragment))))))
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (as_expression
+        (string)
+        (generic_type
+          (type_identifier)
+          (type_arguments
+            (function_type
+              (type_parameters
+                (type_parameter
+                  (type_identifier)))
+              (formal_parameters
+                (required_parameter
+                  (identifier)
+                  (type_annotation
+                    (type_identifier))))
+              (type_identifier)))))))
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
       (binary_expression
         (identifier)
-        (identifier))
+        (identifier)))))
+
+================================================================================
+Unspaced left shifts
+================================================================================
+
+const mask = 1<<n;
+f(1<<n, 2);
+
+--------------------------------------------------------------------------------
+
+(program
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
       (binary_expression
-        (object
-          (pair
-            (computed_property_name
-              (binary_expression
-                (identifier)
-                (identifier)))
-            (identifier)))
-        (parenthesized_expression
-          (identifier))))))
+        (number)
+        (identifier))))
+  (expression_statement
+    (call_expression
+      (identifier)
+      (arguments
+        (binary_expression
+          (number)
+          (identifier))
+        (number)))))

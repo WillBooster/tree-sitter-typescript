@@ -13,8 +13,6 @@ export async function loadCurrentWasmBuild(grammar: string): Promise<Language> {
   const sources = [
     'common/defineGrammar.js',
     'common/scanner.h',
-    'common/functionContext.h',
-    'common/typeScriptKeywords.h',
     'javascript/literal.h',
     `${grammar}/grammar.js`,
     `${grammar}/src/parser.c`,

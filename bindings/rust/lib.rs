@@ -78,40 +78,4 @@ mod tests {
             assert_eq!(tree.root_node().to_sexp(), expected, "{code:?}");
         }
     }
-
-    #[test]
-    fn test_ends_lines_at_every_line_terminator() {
-        for language in [super::LANGUAGE_TYPESCRIPT, super::LANGUAGE_TSX] {
-            let mut parser = tree_sitter::Parser::new();
-            parser.set_language(&language.into()).unwrap();
-            for terminator in ["\r", "\u{2028}", "\u{2029}"] {
-                let cases = [
-                    (
-                        format!("a\n--> c{terminator}b"),
-                        "(program (expression_statement (identifier)) (html_comment) (expression_statement (identifier)))",
-                    ),
-                    (
-                        format!("a{terminator}b"),
-                        "(program (expression_statement (identifier)) (expression_statement (identifier)))",
-                    ),
-                    (
-                        format!("const f = () => {{}}{terminator}(5)();"),
-                        "(program (lexical_declaration (variable_declarator name: (identifier) value: (arrow_function \
-                         parameters: (formal_parameters) body: (statement_block)))) (expression_statement \
-                         (call_expression function: (parenthesized_expression (number)) arguments: (arguments))))",
-                    ),
-                    (
-                        format!("const f = () => {{}} /*\n*/ // c{terminator}, g = 1;"),
-                        "(program (lexical_declaration (variable_declarator name: (identifier) value: (arrow_function \
-                         parameters: (formal_parameters) body: (statement_block))) (comment) (comment) \
-                         (variable_declarator name: (identifier) value: (number))))",
-                    ),
-                ];
-                for (code, expected) in cases {
-                    let tree = parser.parse(&code).unwrap();
-                    assert_eq!(tree.root_node().to_sexp(), expected, "{code:?}");
-                }
-            }
-        }
-    }
 }

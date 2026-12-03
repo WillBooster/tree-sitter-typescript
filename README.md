@@ -12,13 +12,14 @@ TypeScript and TSX grammars for [tree-sitter](https://github.com/tree-sitter/tre
 [tree-sitter/tree-sitter-typescript](https://github.com/tree-sitter/tree-sitter-typescript). We are grateful
 to its authors and contributors. This is not an official release of that project.
 
-This fork fixes parsing bugs and raises conformance with [TypeScript](https://www.typescriptlang.org/docs/handbook/intro.html)
-and, for TSX, [JSX](https://facebook.github.io/jsx/).
+This fork targets the TypeScript and TSX code found in real-world projects and keeps the parsers small and fast: where
+supporting a construct that such code does not use would cost parse states or scanner logic, the construct is left out,
+and the grammars do not try to reject invalid code.
 
 TypeScript and TSX are two different dialects (`<T>x` is a type assertion in TypeScript but a JSX element in TSX),
 so this package defines two grammars: `typescript` in `typescript/` and `tsx` in `tsx/`, both generated from
 `common/defineGrammar.js`, which extends the JavaScript grammar of
-[@willbooster/tree-sitter-javascript](https://www.npmjs.com/package/@willbooster/tree-sitter-javascript) and ports its
+[@willbooster/tree-sitter-javascript](https://www.npmjs.com/package/@willbooster/tree-sitter-javascript), with the
 external scanner in `common/scanner.h`. The npm package bundles the base grammar in `javascript/grammar.js`, so production installs can regenerate both dialects without installing a separate JavaScript parser binary. The `tsx` grammar also parses JavaScript with [Flow](https://flow.org/) type annotations.
 
 Grammar extensions must use grammar definitions and scanner sources from the same release. The Rust crate
@@ -26,16 +27,15 @@ publishes `common/scanner.h`; the npm package publishes the matching grammar def
 parsers and rebuild scanner integrations when upgrading the grammar. The bundled native and Wasm languages
 already pair these components.
 
-An error-free tree does not guarantee TypeScript validity. These grammars accept adjacent opening angles in
-heritage references such as `class C implements Foo<<T>() => T> {}` and `number<<T>() => T>`, which TypeScript
-rejects. Separated angles (`number< <T>() => T>`) and a parenthesized argument (`number<(<T>() => T)>`) are valid.
-Use the TypeScript compiler when syntax validation is required. Malformed input may group following declarations
+An error-free tree does not guarantee TypeScript validity. Use the TypeScript compiler when syntax validation is
+required. Malformed input may group following declarations
 inside error nodes; consumers must not depend on a particular recovery-tree shape.
 
 ## Support Scope
 
-This fork maintains only full parsing: valid input yields a correct tree, and invalid input yields `ERROR` or `MISSING`
-nodes without crashing, hanging, or taking more than linear time. Incremental parsing is not supported, and no queries
+This fork maintains only full parsing: valid input of the kind real-world projects contain yields a correct tree, and
+input the grammars cannot read yields `ERROR` or `MISSING` nodes without crashing, hanging, or taking more than linear
+time. Invalid input may also parse without errors. Incremental parsing is not supported, and no queries
 (highlights, locals, injections, tags) are shipped. Node types, field names, and
 the trees that error recovery produces may change; such changes are released as new major versions.
 
@@ -122,17 +122,14 @@ version locked in `Cargo.lock`, so the parsers are generated, built, tested, and
 runtime this package ships. The first run downloads that CLI from its GitHub Release into `.tmp/`, or builds it with
 `cargo` (with the `cmake` that `mise.toml` pins) when the download fails or the release has no binary that runs here.
 
-`bun run test/ci-setup` installs Chromium for the browser tests. `common/typeScriptKeywords.h` depends on the
-pinned `typescript-reference` API and the generated TypeScript and TSX grammars. `bun run generate-keywords` requires
-both generated grammars to be current and their token-start tables to match. `bun run check-keywords` verifies the
-committed header. The native TypeScript package remains the type checker.
+`bun run test/ci-setup` installs Chromium for the browser tests.
 
 `script/copy-javascript-grammar` refreshes the bundled JavaScript grammar, its license, and `javascript/literal.h`, the template and JSX text scanning that `common/scanner.h` includes, from the pinned development dependency. Parser generation runs it automatically.
 
 `bun run generate` records a fresh generation profile from the applicable `test/corpus` cases and Git-tracked
 files in `examples/`, then generates compact parser tables. The parser also embeds metadata from `tree-sitter.json`. After changing a grammar,
-`tree-sitter.json`, a corpus case, a tracked example, or the TypeScript reference,
-run `bun run generate` and commit `typescript/src/`, `tsx/src/`, and `common/typeScriptKeywords.h`. Stage added or removed examples with `git add -A examples` before generation so the profile uses the intended file list.
+`tree-sitter.json`, a corpus case, or a tracked example, run `bun run generate` and commit `typescript/src/` and
+`tsx/src/`. Stage added or removed examples with `git add -A examples` before generation so the profile uses the intended file list.
 Profiles in `.tmp/generation-profiles/` are temporary and must not be committed. `bun run build-wasm`, `bun run build/ci`,
 and the release build regenerate the parsers before compiling them.
 

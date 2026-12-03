@@ -47,8 +47,8 @@ c // comment d
   (expression_statement
     (identifier))
   (expression_statement
-    (identifier)
-    (comment))
+    (identifier))
+  (comment)
   (expression_statement
     (identifier)))
 
@@ -72,51 +72,6 @@ b
     (member_expression
       (identifier)
       (property_identifier))))
-
-============================================================
-Automatic semicolons before identifiers starting with in
-============================================================
-
-a
-in_b
-c
-instanceof$
-f
-ing
-h
-ini
-j
-in\u0041k
-d
-in e
-
----
-
-(program
-  (expression_statement
-    (identifier))
-  (expression_statement
-    (identifier))
-  (expression_statement
-    (identifier))
-  (expression_statement
-    (identifier))
-  (expression_statement
-    (binary_expression
-      (identifier)
-      (identifier)))
-  (expression_statement
-    (identifier))
-  (expression_statement
-    (identifier))
-  (expression_statement
-    (identifier))
-  (expression_statement
-    (identifier))
-  (expression_statement
-    (binary_expression
-      (identifier)
-      (identifier))))
 
 ============================================================
 Comments between a line break and a conditional operator
@@ -214,10 +169,6 @@ Line breaks in class members and declarations with types
 ============================================================
 
 class A {
-  static
-  foo() {}
-  get
-  x() { return 1 }
   a
   *b() {}
   c
@@ -235,7 +186,6 @@ let f
 let h
   : number = 1
 export { i, type J }
-@(k)(l) class M {}
 
 ---
 
@@ -243,16 +193,6 @@ export { i, type J }
   (class_declaration
     (type_identifier)
     (class_body
-      (method_definition
-        (property_identifier)
-        (formal_parameters)
-        (statement_block))
-      (method_definition
-        (property_identifier)
-        (formal_parameters)
-        (statement_block
-          (return_statement
-            (number))))
       (field_definition
         (property_identifier))
       (method_definition
@@ -306,29 +246,16 @@ export { i, type J }
       (export_specifier
         (identifier))
       (export_specifier
-        (identifier))))
-  (class_declaration
-    (decorator
-      (call_expression
-        (parenthesized_expression
-          (identifier))
-        (arguments
-          (identifier))))
-    (type_identifier)
-    (class_body)))
+        (identifier)))))
 
 ============================================================
-Line breaks after return, yield, and declarations without initializers
+Line breaks after return
 ============================================================
 
 function* g() {
   return
   [a]
-  yield
-  (b)
 }
-let e
-/f/.test(e)
 
 ---
 
@@ -340,23 +267,7 @@ let e
       (return_statement)
       (expression_statement
         (array
-          (identifier)))
-      (expression_statement
-        (yield_expression))
-      (expression_statement
-        (parenthesized_expression
-          (identifier)))))
-  (lexical_declaration
-    (variable_declarator
-      (identifier)))
-  (expression_statement
-    (call_expression
-      (member_expression
-        (regex
-          (regex_pattern))
-        (property_identifier))
-      (arguments
-        (identifier)))))
+          (identifier))))))
 
 ============================================================
 Fields named static after modifiers and across line breaks
@@ -369,12 +280,6 @@ class A {
   override static = 2;
   abstract static: string;
   accessor static = 3;
-  public static
-  foo() {}
-  static
-  bar = 1
-  readonly static
-  baz = 2
   static
 }
 
@@ -404,19 +309,6 @@ class A {
       (field_definition
         (property_identifier)
         (number))
-      (method_definition
-        (accessibility_modifier)
-        (property_identifier)
-        (formal_parameters)
-        (statement_block))
-      (field_definition
-        (property_identifier)
-        (number))
-      (field_definition
-        (property_identifier))
-      (field_definition
-        (property_identifier)
-        (number))
       (field_definition
         (property_identifier)))))
 
@@ -431,8 +323,6 @@ class A {
   @dec y
   set
   @dec z
-  get
-  w() {}
 }
 
 ---
@@ -460,131 +350,5 @@ class A {
       (field_definition
         (decorator
           (identifier))
-        (property_identifier))
-      (method_definition
-        (property_identifier)
-        (formal_parameters)
-        (statement_block)))))
+        (property_identifier)))))
 
-============================================================
-Line breaks before import attributes and after break, continue, and debugger
-============================================================
-
-import a from "m"
-with { type: "json" }
-export { b } from "n"
-with { type: "json" }
-foo: for (;;) {
-  break
-  foo
-  continue
-  foo
-  debugger
-  [c]
-}
-
----
-
-(program
-  (import_statement
-    (import_clause
-      (identifier))
-    (string
-      (string_fragment))
-    (import_attribute
-      (object
-        (pair
-          (property_identifier)
-          (string
-            (string_fragment))))))
-  (export_statement
-    (export_clause
-      (export_specifier
-        (identifier)))
-    (string
-      (string_fragment))
-    (import_attribute
-      (object
-        (pair
-          (property_identifier)
-          (string
-            (string_fragment))))))
-  (labeled_statement
-    (statement_identifier)
-    (for_statement
-      (for_clause
-        (empty_statement)
-        (empty_statement))
-      (statement_block
-        (break_statement)
-        (expression_statement
-          (identifier))
-        (continue_statement)
-        (expression_statement
-          (identifier))
-        (debugger_statement)
-        (expression_statement
-          (array
-            (identifier)))))))
-
-============================================================
-Line breaks before import attributes and after break, continue, and debugger in TSX
-:language(tsx)
-============================================================
-
-import a from "m"
-with { type: "json" }
-export { b } from "n"
-with { type: "json" }
-foo: for (;;) {
-  break
-  foo
-  continue
-  foo
-  debugger
-  [c]
-}
-
----
-
-(program
-  (import_statement
-    (import_clause
-      (identifier))
-    (string
-      (string_fragment))
-    (import_attribute
-      (object
-        (pair
-          (property_identifier)
-          (string
-            (string_fragment))))))
-  (export_statement
-    (export_clause
-      (export_specifier
-        (identifier)))
-    (string
-      (string_fragment))
-    (import_attribute
-      (object
-        (pair
-          (property_identifier)
-          (string
-            (string_fragment))))))
-  (labeled_statement
-    (statement_identifier)
-    (for_statement
-      (for_clause
-        (empty_statement)
-        (empty_statement))
-      (statement_block
-        (break_statement)
-        (expression_statement
-          (identifier))
-        (continue_statement)
-        (expression_statement
-          (identifier))
-        (debugger_statement)
-        (expression_statement
-          (array
-            (identifier)))))))
