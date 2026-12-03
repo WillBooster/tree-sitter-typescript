@@ -250,22 +250,31 @@ static bool scan_adjacent_type_angle(TSLexer *lexer) {
     return lexer->lookahead == '>';
 }
 
-// Skips to the bracket that closes an already opened one, giving up at a `;` or the end of input. The `>` of `=>` and
-// brackets inside strings do not count.
+static void skip_arrow_or_string(TSLexer *lexer, int32_t first) {
+    if (first == '=') {
+        advance(lexer);
+        return;
+    }
+    while (!lexer_eof(lexer) && lexer->lookahead != first && !is_line_terminator(lexer->lookahead)) advance(lexer);
+    advance(lexer);
+}
+
+// Skips to the bracket that closes an already opened one, giving up at the end of input or at a `;` outside braces (a
+// `;` inside separates object type members). The `>` of `=>` and brackets inside strings do not count.
+// code-gauge-allow functionCognitiveComplexity -- One pass tracks brackets, braces, arrows, and strings together; splitting it would scatter the shared cursor state.
 static bool skip_balanced(TSLexer *lexer, int32_t open, int32_t close) {
+    unsigned braces = 0;
     for (unsigned depth = 1; depth;) {
         int32_t c = lexer->lookahead;
-        if (lexer_eof(lexer) || c == ';') return false;
+        if (lexer_eof(lexer) || (c == ';' && !braces)) return false;
         advance(lexer);
-        if (c == '=' && lexer->lookahead == '>') {
-            advance(lexer);
-        } else if (c == '"' || c == '\'' || c == '`') {
-            while (!lexer_eof(lexer) && lexer->lookahead != c && !is_line_terminator(lexer->lookahead)) advance(lexer);
-            advance(lexer);
-        } else if (c == open) {
-            depth++;
-        } else if (c == close) {
-            depth--;
+        if ((c == '=' && lexer->lookahead == '>') || c == '"' || c == '\'' || c == '`') {
+            skip_arrow_or_string(lexer, c);
+        } else if (c == '{' || c == '}') {
+            if (c == '}' && !braces) return false;
+            braces += c == '{' ? 1 : -1;
+        } else {
+            depth += (c == open) - (c == close);
         }
     }
     return true;
