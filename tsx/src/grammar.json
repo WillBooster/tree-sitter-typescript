@@ -5330,7 +5330,7 @@
         },
         {
           "type": "PREC_DYNAMIC",
-          "value": 1,
+          "value": 10,
           "content": {
             "type": "PREC",
             "value": "generic_call",
@@ -14117,7 +14117,7 @@
           },
           {
             "type": "PREC_DYNAMIC",
-            "value": -3,
+            "value": -10,
             "content": {
               "type": "SEQ",
               "members": [
@@ -14160,7 +14160,7 @@
           },
           {
             "type": "PREC_DYNAMIC",
-            "value": -3,
+            "value": -10,
             "content": {
               "type": "SEQ",
               "members": [

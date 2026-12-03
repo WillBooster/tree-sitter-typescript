@@ -836,9 +836,10 @@ module.exports = function defineGrammar(dialect) {
               field('arguments', $.arguments)
             )
           ),
-          // Comparisons may read the same tokens, as in `a < b > (c)`, where TypeScript reads a generic call.
+          // Comparisons may read the same tokens, as in `a < b > (c)`, where TypeScript reads a generic call. The weight
+          // outweighs the blocks of an arrow function that a comparison reading would put in `f<() => { a: { b: T } }>(x)`.
           prec.dynamic(
-            1,
+            10,
             prec(
               'generic_call',
               seq(
@@ -1528,7 +1529,7 @@ module.exports = function defineGrammar(dialect) {
  * @returns {PrecLeftRule}
  */
 function typeOperation($, operator) {
-  return prec.left(choice(seq($.type, operator, $.type), prec.dynamic(-3, seq(operator, $.type))));
+  return prec.left(choice(seq($.type, operator, $.type), prec.dynamic(-10, seq(operator, $.type))));
 }
 
 /**
