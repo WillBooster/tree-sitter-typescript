@@ -209,7 +209,6 @@ module.exports = function defineGrammar(dialect) {
       [$.expression, $.call_expression],
       [$.expression, $.call_expression, $.instantiation_expression],
 
-      [$.object, $._arrow_block],
       [$.template_literal_type, $.template_string],
       ...(tsx
         ? [
@@ -294,12 +293,13 @@ module.exports = function defineGrammar(dialect) {
           optional(seq('as', field('alias', $._module_export_name)))
         ),
 
-      _module_export_name: ($) => choice(reserved('properties', $.identifier), $.string),
+      _module_export_name: ($) => choice(reserved('properties', $.identifier), alias('type', $.identifier), $.string),
 
       import_statement: ($) =>
         seq(
           'import',
-          optional('type'),
+          // Flow, which the tsx grammar also parses, imports types with `import typeof`.
+          optional(tsx ? choice('type', 'typeof') : 'type'),
           choice(seq($.import_clause, $._from_clause), $.import_require_clause, field('source', $.string)),
           optional($.import_attribute),
           $._semicolon
@@ -495,7 +495,7 @@ module.exports = function defineGrammar(dialect) {
       statement_block: ($) => prec.right(seq('{', repeat($.statement), '}', optional($._automatic_semicolon))),
 
       // An arrow function's body starting with `{` is a block, never an object.
-      _arrow_block: ($) => prec.dynamic(2, seq('{', repeat($.statement), '}')),
+      _arrow_block: ($) => seq(alias(token(prec(1, '{')), '{'), repeat($.statement), '}'),
 
       else_clause: ($) => seq('else', $.statement),
 

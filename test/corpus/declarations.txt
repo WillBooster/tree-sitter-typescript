@@ -1749,3 +1749,37 @@ type T = typeof import("./data.json", { with: { type: "json" } });
                 (property_identifier)
                 (string
                   (string_fragment))))))))))
+
+================================================================================
+Imports and re-exports of members named type
+================================================================================
+
+import { type as arkType } from "arktype";
+export { type as category } from "./messages";
+import { type } from "os";
+
+--------------------------------------------------------------------------------
+
+(program
+  (import_statement
+    (import_clause
+      (named_imports
+        (import_specifier
+          (identifier)
+          (identifier))))
+    (string
+      (string_fragment)))
+  (export_statement
+    (export_clause
+      (export_specifier
+        (identifier)
+        (identifier)))
+    (string
+      (string_fragment)))
+  (import_statement
+    (import_clause
+      (named_imports
+        (import_specifier
+          (identifier))))
+    (string
+      (string_fragment))))
