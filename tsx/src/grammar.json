@@ -12486,6 +12486,14 @@
               },
               {
                 "type": "SYMBOL",
+                "name": "true"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "false"
+              },
+              {
+                "type": "SYMBOL",
                 "name": "this"
               }
             ]

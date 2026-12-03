@@ -1636,6 +1636,7 @@ Tuple labels that are type keywords
 type A = [object: object, message?: string, ...args: unknown[]];
 type E = [number?, ...string[], keyof T];
 type S = [null: null, undefined?: undefined, void: void];
+type B<T> = [true: T[], false: T[]];
 
 ---
 
@@ -1683,7 +1684,23 @@ type S = [null: null, undefined?: undefined, void: void];
       (required_parameter
         (identifier)
         (type_annotation
-          (predefined_type))))))
+          (predefined_type)))))
+  (type_alias_declaration
+    (type_identifier)
+    (type_parameters
+      (type_parameter
+        (type_identifier)))
+    (tuple_type
+      (required_parameter
+        (identifier)
+        (type_annotation
+          (array_type
+            (type_identifier))))
+      (required_parameter
+        (identifier)
+        (type_annotation
+          (array_type
+            (type_identifier)))))))
 
 ==================================
 Tuple labels that are type keywords in TSX
@@ -1693,6 +1710,7 @@ Tuple labels that are type keywords in TSX
 type A = [object: object, message?: string, ...args: unknown[]];
 type E = [number?, ...string[], keyof T];
 type S = [null: null, undefined?: undefined, void: void];
+type B<T> = [true: T[], false: T[]];
 
 ---
 
@@ -1740,7 +1758,23 @@ type S = [null: null, undefined?: undefined, void: void];
       (required_parameter
         (identifier)
         (type_annotation
-          (predefined_type))))))
+          (predefined_type)))))
+  (type_alias_declaration
+    (type_identifier)
+    (type_parameters
+      (type_parameter
+        (type_identifier)))
+    (tuple_type
+      (required_parameter
+        (identifier)
+        (type_annotation
+          (array_type
+            (type_identifier))))
+      (required_parameter
+        (identifier)
+        (type_annotation
+          (array_type
+            (type_identifier)))))))
 
 ==================================
 Conditional types

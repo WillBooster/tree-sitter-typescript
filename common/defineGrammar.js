@@ -1269,11 +1269,14 @@ module.exports = function defineGrammar(dialect) {
 
       optional_tuple_parameter: ($) => seq(field('name', $._tuple_label), '?', field('type', $.type_annotation)),
 
-      // Labels may be type keywords or `readonly` (`[null: null]`); other contextual words stay type names (`[type.T]`).
+      // Labels may be type keywords, literal keywords, or `readonly` (`[null: null]`); other contextual words stay type names (`[type.T]`).
       _tuple_label: ($) =>
         choice(
           $.identifier,
-          alias(choice(...PREDEFINED_TYPE_NAMES, 'readonly', 'void', $.null, $.undefined, $.this), $.identifier)
+          alias(
+            choice(...PREDEFINED_TYPE_NAMES, 'readonly', 'void', $.null, $.undefined, $.true, $.false, $.this),
+            $.identifier
+          )
         ),
 
       optional_type: ($) => seq($.type, '?'),
