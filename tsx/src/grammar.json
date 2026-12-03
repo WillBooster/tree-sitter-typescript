@@ -12423,6 +12423,10 @@
               {
                 "type": "STRING",
                 "value": "unknown"
+              },
+              {
+                "type": "STRING",
+                "value": "readonly"
               }
             ]
           },
