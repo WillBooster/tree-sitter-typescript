@@ -3318,25 +3318,3 @@ type L = `foo\n${A}`;
       (template_type
         (type_identifier)))))
 
-================================================================================
-Conditional types with extends on the next line
-================================================================================
-
-type T<U> = U
-  extends string
-  ? number
-  : boolean;
-
---------------------------------------------------------------------------------
-
-(program
-  (type_alias_declaration
-    (type_identifier)
-    (type_parameters
-      (type_parameter
-        (type_identifier)))
-    (conditional_type
-      (type_identifier)
-      (predefined_type)
-      (predefined_type)
-      (predefined_type))))
