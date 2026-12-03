@@ -99,6 +99,9 @@ const DYNAMIC_PRECEDENCE = {
   LEADING_TYPE_OPERATOR: -4,
   // Prefer assertion-only type continuations over value postfix readings such as `value as T!`.
   QUALIFIED_ASSERTION_TYPE: 1,
+  // A generic arrow over a comparison whose right operand is an arrow (`async <T>() => x` versus `async < T > (() => x)`),
+  // which both stay error-free while the body is parsed.
+  TYPE_PARAMETERS: 1,
 };
 
 // code-gauge-allow functionCognitiveComplexity -- The grammar's rule table is one object literal whose rules tree-sitter calls by name; splitting it would only scatter the rules.
@@ -2598,7 +2601,11 @@ module.exports = function defineGrammar(dialect) {
           )
         ),
 
-      type_parameters: ($) => seq(typeAngleOpening($), commaSep1($.type_parameter), optional(','), '>'),
+      type_parameters: ($) =>
+        prec.dynamic(
+          DYNAMIC_PRECEDENCE.TYPE_PARAMETERS,
+          seq(typeAngleOpening($), commaSep1($.type_parameter), optional(','), '>')
+        ),
 
       type_parameter: ($) => typeParameter($, dialect),
 
