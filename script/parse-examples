@@ -34,7 +34,8 @@ clone() {
   if [[ $(git -C "$dir" rev-parse HEAD 2> /dev/null) != "$commit" ]]; then
     local attempt
     for attempt in 1 2 3 4; do
-      if git -C "$dir" fetch -q --depth=1 "${filter[@]}" origin "$commit"; then
+      # macOS's Bash 3.2 treats an empty array as unset under `set -u`.
+      if git -C "$dir" fetch -q --depth=1 ${filter[@]+"${filter[@]}"} origin "$commit"; then
         break
       fi
       if [[ $attempt == 4 ]]; then
