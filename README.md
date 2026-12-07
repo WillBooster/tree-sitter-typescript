@@ -94,7 +94,7 @@ In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-
 same `0x5742000e` ABI requirement applies):
 
 ```sh
-cargo add willbooster-tree-sitter@33.3.0 --rename tree-sitter
+cargo add willbooster-tree-sitter@33.3.1 --rename tree-sitter
 cargo add willbooster-tree-sitter-typescript --rename tree-sitter-typescript
 ```
 
@@ -127,12 +127,7 @@ runtime this package ships. The first run downloads that CLI from its GitHub Rel
 
 `script/copy-javascript-grammar` refreshes the bundled JavaScript grammar, its license, and `javascript/literal.h`, the template and JSX text scanning that `common/scanner.h` includes, from the pinned development dependency. Parser generation runs it automatically.
 
-`bun run generate` records a fresh generation profile from the applicable `test/corpus` cases and Git-tracked
-files in `examples/`, then generates compact parser tables. The parser also embeds metadata from `tree-sitter.json`. After changing a grammar,
-`tree-sitter.json`, a corpus case, or a tracked example, run `bun run generate` and commit `typescript/src/` and
-`tsx/src/`. Stage added or removed examples with `git add -A examples` before generation so the profile uses the intended file list.
-Profiles in `.tmp/generation-profiles/` are temporary and must not be committed. `bun run build-wasm`, `bun run build/ci`,
-and the release build regenerate the parsers before compiling them.
+After changing the grammar or `tree-sitter.json`, run `bun run generate` and commit `typescript/src/` and `tsx/src/`. The Wasm build regenerates the parser sources before compilation.
 
 `bun run test` runs:
 
