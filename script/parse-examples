@@ -13,17 +13,29 @@ fi
 # Each example repository is pinned to a commit so that the list of failures changes only with the grammar.
 # Moving a pin requires running this script without --check to update the list. The checkouts under
 # examples/ belong to this script: local changes there are discarded so that the pinned files are parsed.
+# Arguments after the commit are sparse-checkout patterns; only the files they match are downloaded.
 # The hosts occasionally answer with a server error, so each fetch is retried in place.
 clone() {
-  local dir=examples/$1
-  if [[ $(git -C "$dir" rev-parse HEAD 2> /dev/null) != "$3" ]]; then
-    if [[ ! -d $dir/.git ]]; then
-      rm -rf "$dir"
-      git init -q "$dir"
-    fi
+  local dir=examples/$1 url=$2 commit=$3
+  shift 3
+  if [[ ! -d $dir/.git ]]; then
+    rm -rf "$dir"
+    git init -q "$dir"
+  fi
+  # A partial fetch requires a named remote, from which checkout lazily fetches the matched files.
+  git -C "$dir" config remote.origin.url "$url"
+  local filter=()
+  if (($#)); then
+    filter=(--filter=blob:none)
+    git -C "$dir" sparse-checkout set --no-cone "$@"
+  elif [[ $(git -C "$dir" config core.sparseCheckout) == true ]]; then
+    git -C "$dir" sparse-checkout disable
+  fi
+  if [[ $(git -C "$dir" rev-parse HEAD 2> /dev/null) != "$commit" ]]; then
     local attempt
     for attempt in 1 2 3 4; do
-      if git -C "$dir" fetch -q --depth=1 "$2" "$3"; then
+      # macOS's Bash 3.2 treats an empty array as unset under `set -u`.
+      if git -C "$dir" fetch -q --depth=1 ${filter[@]+"${filter[@]}"} origin "$commit"; then
         break
       fi
       if [[ $attempt == 4 ]]; then
@@ -31,7 +43,7 @@ clone() {
       fi
       sleep $((attempt * 15))
     done
-    git -C "$dir" checkout -q -f --detach "$3"
+    git -C "$dir" checkout -q -f --detach "$commit"
   fi
   git -C "$dir" reset -q --hard
   git -C "$dir" clean -q -ffdx
@@ -39,9 +51,20 @@ clone() {
 
 cd "$(dirname "$0")/.."
 
-clone desktop https://github.com/desktop/desktop f2686bcec9239a9f8c5d53e2e90bc3a4dd02059f
-clone redux https://github.com/reduxjs/redux 431c09612275e198e452b4de4bb6b41f5859bc0c
-clone vscode https://github.com/microsoft/vscode 12dc71b304d560398c1c991e9ebad13e917dcc38
+# Each repository's license (SPDX) follows its pin. Together they cover applications and libraries in React (TSX),
+# Angular (decorators), Vue, Node.js servers, type-level libraries, and declaration files.
+clone angular-components https://github.com/angular/components 5f192ecd077e5b595d2e3e48ef654e6aa0e274d6 '/src/cdk/' '/src/material/' # MIT
+clone definitely-typed https://github.com/DefinitelyTyped/DefinitelyTyped 8c7ad3baf00b5131e097a5a1d69b80ae8105662a '/types/express/' '/types/express-serve-static-core/' '/types/node/' '/types/react/' # MIT
+clone desktop https://github.com/desktop/desktop f2686bcec9239a9f8c5d53e2e90bc3a4dd02059f # MIT
+clone excalidraw https://github.com/excalidraw/excalidraw 4372494df0805507ec302026cdc69ae76b9304dc '/excalidraw-app/' '/packages/' '!/packages/excalidraw/fonts/*/index.ts' '!/packages/excalidraw/subset/*/*-wasm.ts' # MIT
+clone nest https://github.com/nestjs/nest 18326f418519b732805a8fbea0974fabf5189bf3 '/packages/' '/sample/' # MIT
+clone redux https://github.com/reduxjs/redux 431c09612275e198e452b4de4bb6b41f5859bc0c # MIT
+clone type-fest https://github.com/sindresorhus/type-fest 50dae0b4fd17fadf8ce5fbd5a2cea5d1f09deef6 '/source/' # MIT OR CC0-1.0
+clone vue-core https://github.com/vuejs/core ad81e5497830228a152df858a5b0516a2e7fc42b \
+  '/packages/reactivity/src/**/*.ts' '/packages/runtime-core/src/**/*.ts' '/packages/compiler-core/src/**/*.ts' \
+  '!**/__tests__/**' # MIT
+clone vscode https://github.com/microsoft/vscode 12dc71b304d560398c1c991e9ebad13e917dcc38 # MIT
+clone zod https://github.com/colinhacks/zod 9758cb66f47e82328f80ca59974dad0707f9ed48 '/packages/zod/src/' '!/packages/zod/src/**/tests/' # MIT
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT

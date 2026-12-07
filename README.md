@@ -5,16 +5,16 @@
 [![Test](https://github.com/WillBooster/tree-sitter-typescript/actions/workflows/test.yml/badge.svg)](https://github.com/WillBooster/tree-sitter-typescript/actions/workflows/test.yml)
 [![Test rust](https://github.com/WillBooster/tree-sitter-typescript/actions/workflows/test-rust.yml/badge.svg)](https://github.com/WillBooster/tree-sitter-typescript/actions/workflows/test-rust.yml)
 [![semantic-release](https://img.shields.io/badge/%20%20%F0%9F%93%A6%F0%9F%9A%80-semantic--release-e10079.svg)](https://github.com/semantic-release/semantic-release)
-[![wbfy](https://img.shields.io/badge/wbfy-22.4.0-1e90ff.svg)](https://github.com/WillBooster/shared/tree/main/packages/wbfy)
+[![wbfy](https://img.shields.io/badge/wbfy-22.4.1-1e90ff.svg)](https://github.com/WillBooster/shared/tree/main/packages/wbfy)
 [![crates.io](https://img.shields.io/crates/v/willbooster-tree-sitter-typescript.svg)](https://crates.io/crates/willbooster-tree-sitter-typescript)
 
 TypeScript and TSX grammars for [tree-sitter](https://github.com/tree-sitter/tree-sitter), forked from
 [tree-sitter/tree-sitter-typescript](https://github.com/tree-sitter/tree-sitter-typescript). We are grateful
 to its authors and contributors. This is not an official release of that project.
 
-This fork targets the TypeScript and TSX code found in real-world projects and keeps the parsers small and fast: where
-supporting a construct that such code does not use would cost parse states or scanner logic, the construct is left out,
-and the grammars do not try to reject invalid code.
+This fork targets the TypeScript and TSX code found in real-world projects and keeps the parsers small and fast: rare
+syntax whose support would noticeably grow the parsers may be left out, and the grammars do not try to reject invalid
+code.
 
 TypeScript and TSX are two different dialects (`<T>x` is a type assertion in TypeScript but a JSX element in TSX),
 so this package defines two grammars: `typescript` in `typescript/` and `tsx` in `tsx/`, both generated from
@@ -34,18 +34,18 @@ inside error nodes; consumers must not depend on a particular recovery-tree shap
 ## Support Scope
 
 This fork maintains only full parsing, optimized for binary size and parse speed: valid code as found in real-world
-projects yields a correct tree, other valid code yields a correct tree or one with `ERROR` or `MISSING` nodes, and any
-input parses without crashing, hanging, or taking more than linear time. Invalid input may parse without `ERROR` or
-`MISSING` nodes. Incremental parsing is not supported, and no queries (highlights, locals, injections, tags) are
-shipped. Node types, field names, and the trees that error recovery produces may change; such changes are released as
-new major versions.
+projects yields a correct tree, rare valid syntax whose support would noticeably grow the parser may instead yield
+`ERROR` or `MISSING` nodes, and valid code never yields an incorrect tree without them. Any input parses without
+crashing, hanging, or taking more than linear time. Invalid input may parse without `ERROR` or `MISSING` nodes.
+Incremental parsing is not supported, and no queries (highlights, locals, injections, tags) are shipped. Node types,
+field names, and the trees that error recovery produces may change; such changes are released as new major versions.
 
 ## Usage
 
 The npm package ships `tree-sitter-typescript.wasm` and `tree-sitter-tsx.wasm` for
 [@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter), which runs in Node.js,
 Bun, browsers, and Cloudflare Workers. Load `tree-sitter-typescript.wasm` for `.ts` files and `tree-sitter-tsx.wasm`
-for `.tsx` files. Use `@willbooster/web-tree-sitter` version 26.3.0 through 28.x. Each generated `TSLanguage`
+for `.tsx` files. Use `@willbooster/web-tree-sitter` version 26.3.0 through 33.x. Each generated `TSLanguage`
 carries the WillBooster ABI (`0x5742000e`), which upstream `tree-sitter` runtimes reject.
 
 In Node.js and Bun:
@@ -90,11 +90,11 @@ parser.setLanguage(await Language.load(typescript));
 The package also ships the node types in `typescript/src/node-types.json` and `tsx/src/node-types.json`.
 
 In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-typescript) and on
-[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter) version 26.3.0 through 28.x (the
+[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter) version 26.3.0 through 33.x (the
 same `0x5742000e` ABI requirement applies):
 
 ```sh
-cargo add willbooster-tree-sitter@28.0.0 --rename tree-sitter
+cargo add willbooster-tree-sitter@33.3.0 --rename tree-sitter
 cargo add willbooster-tree-sitter-typescript --rename tree-sitter-typescript
 ```
 
