@@ -45,7 +45,7 @@ field names, and the trees that error recovery produces may change; such changes
 The npm package ships `tree-sitter-typescript.wasm` and `tree-sitter-tsx.wasm` for
 [@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter), which runs in Node.js,
 Bun, browsers, and Cloudflare Workers. Load `tree-sitter-typescript.wasm` for `.ts` files and `tree-sitter-tsx.wasm`
-for `.tsx` files. Use `@willbooster/web-tree-sitter` version 26.3.0 through 27.x. Each generated `TSLanguage`
+for `.tsx` files. Use `@willbooster/web-tree-sitter` version 26.3.0 through 33.x. Each generated `TSLanguage`
 carries the WillBooster ABI (`0x5742000e`), which upstream `tree-sitter` runtimes reject.
 
 In Node.js and Bun:
@@ -90,11 +90,11 @@ parser.setLanguage(await Language.load(typescript));
 The package also ships the node types in `typescript/src/node-types.json` and `tsx/src/node-types.json`.
 
 In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-typescript) and on
-[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter) version 26.3.0 through 27.x (the
+[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter) version 26.3.0 through 33.x (the
 same `0x5742000e` ABI requirement applies):
 
 ```sh
-cargo add willbooster-tree-sitter@27.0.0 --rename tree-sitter
+cargo add willbooster-tree-sitter@33.3.0 --rename tree-sitter
 cargo add willbooster-tree-sitter-typescript --rename tree-sitter-typescript
 ```
 
