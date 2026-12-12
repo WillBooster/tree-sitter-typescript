@@ -14,10 +14,10 @@
 //! assert!(!tree.root_node().has_error());
 //! ```
 //!
-//! Use [willbooster-tree-sitter] version 26.3.0 through 33.x. Each generated `TSLanguage`
-//! carries the WillBooster ABI (`0x5742000e`), which upstream `tree-sitter` runtimes reject.
+//! Use [willbooster-tree-sitter] version 33.4.0 through 33.x. Each generated `TSLanguage`
+//! carries the WillBooster ABI (`0x57420015`), which upstream `tree-sitter` runtimes reject.
 //!
-//! [`Parser`]: https://docs.rs/willbooster-tree-sitter/33.3.1/tree_sitter/struct.Parser.html
+//! [`Parser`]: https://docs.rs/willbooster-tree-sitter/33.4.0/tree_sitter/struct.Parser.html
 //! [tree-sitter]: https://tree-sitter.github.io/
 //! [willbooster-tree-sitter]: https://crates.io/crates/willbooster-tree-sitter
 
