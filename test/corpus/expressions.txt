@@ -1319,3 +1319,21 @@ invoke<(undefined, next) => Result>(handler);
           (formal_parameters (required_parameter (identifier)) (required_parameter (identifier)))
           (type_identifier)))
       (arguments (identifier)))))
+
+==================================
+Names that compete with undefined expressions
+==================================
+
+undefined: f(undefined => undefined);
+type Dict = { [undefined: string]: number };
+
+---
+
+(program
+  (labeled_statement
+    (statement_identifier)
+    (expression_statement
+      (call_expression (identifier) (arguments (arrow_function (identifier) (identifier))))))
+  (type_alias_declaration
+    (type_identifier)
+    (object_type (index_signature (identifier) (predefined_type) (type_annotation (predefined_type))))))
