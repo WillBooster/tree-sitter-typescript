@@ -203,6 +203,7 @@ module.exports = function defineGrammar(dialect) {
       [$.primary_expression, $._parameter_name],
       [$.primary_expression, $._parameter_name, $.primary_type],
       [$.primary_expression, $.literal_type],
+      [$.primary_expression, $.literal_type, $.rest_pattern],
       [$.primary_expression, $.predefined_type, $.rest_pattern],
       [$.primary_expression, $.primary_type],
       [$.primary_expression, $.generic_type],
@@ -928,7 +929,7 @@ module.exports = function defineGrammar(dialect) {
 
       non_null_expression: ($) => prec.left('member', seq(choice($.primary_expression, $.new_expression), '!')),
 
-      _identifier: ($) => $.identifier,
+      _identifier: ($) => choice($.identifier, alias($.undefined, $.identifier)),
 
       _lhs_expression: ($) =>
         choice(
@@ -949,7 +950,7 @@ module.exports = function defineGrammar(dialect) {
           $.member_expression,
           $.subscript_expression,
           alias($._reserved_identifier, $.identifier),
-          $.identifier,
+          $._identifier,
           $.parenthesized_expression,
           $.non_null_expression
         ),

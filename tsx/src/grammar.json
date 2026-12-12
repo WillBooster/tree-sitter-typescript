@@ -6949,7 +6949,7 @@
         },
         {
           "type": "SYMBOL",
-          "name": "identifier"
+          "name": "_identifier"
         },
         {
           "type": "SYMBOL",
@@ -9758,8 +9758,22 @@
       }
     },
     "_identifier": {
-      "type": "SYMBOL",
-      "name": "identifier"
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "identifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "undefined"
+          },
+          "named": true,
+          "value": "identifier"
+        }
+      ]
     },
     "identifier": {
       "type": "TOKEN",
@@ -15174,6 +15188,11 @@
     [
       "primary_expression",
       "literal_type"
+    ],
+    [
+      "primary_expression",
+      "literal_type",
+      "rest_pattern"
     ],
     [
       "primary_expression",
