@@ -156,7 +156,7 @@ The tests compile the parsers into `.tmp/tree-sitter-lib` instead of the CLI's c
 `mise.toml` sets `TREE_SITTER_LIBDIR` to `.tmp/tree-sitter-lib` as well, so other `tree-sitter` commands run in the
 checkout use this checkout's parsers too.
 
-CI also runs these tests on Linux arm64 and macOS, where the Rust binding compiles the parsers natively, and fuzzes
+CI also runs these tests on Linux arm64, where the Rust binding compiles the parsers natively, and fuzzes
 both parsers with libFuzzer and sanitizers (`.github/workflows/robustness.yml`).
 
 ### References
