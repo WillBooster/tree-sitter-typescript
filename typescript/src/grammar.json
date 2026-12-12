@@ -6669,6 +6669,10 @@
       "members": [
         {
           "type": "SYMBOL",
+          "name": "parenthesized_expression"
+        },
+        {
+          "type": "SYMBOL",
           "name": "member_expression"
         },
         {
@@ -6865,17 +6869,8 @@
             "type": "FIELD",
             "name": "left",
             "content": {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "SYMBOL",
-                  "name": "parenthesized_expression"
-                },
-                {
-                  "type": "SYMBOL",
-                  "name": "_lhs_expression"
-                }
-              ]
+              "type": "SYMBOL",
+              "name": "_lhs_expression"
             }
           },
           {
@@ -9724,17 +9719,8 @@
       }
     },
     "_identifier": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "undefined"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "identifier"
-        }
-      ]
+      "type": "SYMBOL",
+      "name": "identifier"
     },
     "identifier": {
       "type": "TOKEN",
@@ -11687,17 +11673,8 @@
               "type": "FIELD",
               "name": "left",
               "content": {
-                "type": "CHOICE",
-                "members": [
-                  {
-                    "type": "SYMBOL",
-                    "name": "_lhs_expression"
-                  },
-                  {
-                    "type": "SYMBOL",
-                    "name": "parenthesized_expression"
-                  }
-                ]
+                "type": "SYMBOL",
+                "name": "_lhs_expression"
               }
             },
             {
@@ -13299,6 +13276,15 @@
               {
                 "type": "SYMBOL",
                 "name": "escape_sequence"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_invalid_template_escape"
+                },
+                "named": true,
+                "value": "escape_sequence"
               },
               {
                 "type": "SYMBOL",
@@ -15080,11 +15066,6 @@
     [
       "primary_expression",
       "literal_type"
-    ],
-    [
-      "primary_expression",
-      "literal_type",
-      "rest_pattern"
     ],
     [
       "primary_expression",

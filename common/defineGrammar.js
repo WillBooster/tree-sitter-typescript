@@ -203,7 +203,6 @@ module.exports = function defineGrammar(dialect) {
       [$.primary_expression, $._parameter_name],
       [$.primary_expression, $._parameter_name, $.primary_type],
       [$.primary_expression, $.literal_type],
-      [$.primary_expression, $.literal_type, $.rest_pattern],
       [$.primary_expression, $.predefined_type, $.rest_pattern],
       [$.primary_expression, $.primary_type],
       [$.primary_expression, $.generic_type],
@@ -568,7 +567,7 @@ module.exports = function defineGrammar(dialect) {
         seq(
           '(',
           choice(
-            field('left', choice($._lhs_expression, $.parenthesized_expression)),
+            field('left', $._lhs_expression),
             seq(
               field('kind', 'var'),
               field('left', choice($.identifier, $._destructuring_pattern)),
@@ -929,8 +928,11 @@ module.exports = function defineGrammar(dialect) {
 
       non_null_expression: ($) => prec.left('member', seq(choice($.primary_expression, $.new_expression), '!')),
 
+      _identifier: ($) => $.identifier,
+
       _lhs_expression: ($) =>
         choice(
+          $.parenthesized_expression,
           $.member_expression,
           $.subscript_expression,
           $._identifier,
@@ -940,10 +942,7 @@ module.exports = function defineGrammar(dialect) {
         ),
 
       assignment_expression: ($) =>
-        prec.right(
-          'assign',
-          seq(field('left', choice($.parenthesized_expression, $._lhs_expression)), '=', field('right', $.expression))
-        ),
+        prec.right('assign', seq(field('left', $._lhs_expression), '=', field('right', $.expression))),
 
       _augmented_assignment_lhs: ($) =>
         choice(
@@ -1322,7 +1321,18 @@ module.exports = function defineGrammar(dialect) {
       template_type: ($) => seq('${', $.type, '}'),
 
       template_literal_type: ($) =>
-        seq('`', repeat(choice(alias($._template_chars, $.string_fragment), $.escape_sequence, $.template_type)), '`'),
+        seq(
+          '`',
+          repeat(
+            choice(
+              alias($._template_chars, $.string_fragment),
+              $.escape_sequence,
+              alias($._invalid_template_escape, $.escape_sequence),
+              $.template_type
+            )
+          ),
+          '`'
+        ),
 
       infer_type: ($) => prec.right(seq('infer', $._type_identifier, optional(seq('extends', $.type)))),
 
