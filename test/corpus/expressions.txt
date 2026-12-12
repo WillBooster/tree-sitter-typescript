@@ -1247,3 +1247,93 @@ f(1<<n, 2);
           (number)
           (identifier))
         (number)))))
+
+==================================
+Parenthesized targets in destructuring assignments
+==================================
+
+[(value as number)] = values;
+({... (remaining)} = record);
+
+---
+
+(program
+  (expression_statement
+    (assignment_expression
+      (array_pattern (parenthesized_expression (as_expression (identifier) (predefined_type))))
+      (identifier)))
+  (expression_statement
+    (parenthesized_expression
+      (assignment_expression
+        (object_pattern (rest_pattern (parenthesized_expression (identifier))))
+        (identifier)))))
+
+==================================
+Shadowing undefined in an assignment
+==================================
+
+function inc(undefined: number) { undefined += 1; }
+
+---
+
+(program
+  (function_declaration
+    (identifier)
+    (formal_parameters (required_parameter (identifier) (type_annotation (predefined_type))))
+    (statement_block
+      (expression_statement (augmented_assignment_expression (identifier) (number))))))
+
+==================================
+Raw escape in a template literal type
+==================================
+
+type Raw = `\xGG`;
+
+---
+
+(program
+  (type_alias_declaration
+    (type_identifier)
+    (template_literal_type (escape_sequence) (string_fragment))))
+
+==================================
+Function types with a parameter named undefined
+==================================
+
+type F = (undefined: number) => void;
+invoke<(undefined, next) => Result>(handler);
+
+---
+
+(program
+  (type_alias_declaration
+    (type_identifier)
+    (function_type
+      (formal_parameters (required_parameter (identifier) (type_annotation (predefined_type))))
+      (predefined_type)))
+  (expression_statement
+    (call_expression
+      (identifier)
+      (type_arguments
+        (function_type
+          (formal_parameters (required_parameter (identifier)) (required_parameter (identifier)))
+          (type_identifier)))
+      (arguments (identifier)))))
+
+==================================
+Names that compete with undefined expressions
+==================================
+
+undefined: f(undefined => undefined);
+type Dict = { [undefined: string]: number };
+
+---
+
+(program
+  (labeled_statement
+    (statement_identifier)
+    (expression_statement
+      (call_expression (identifier) (arguments (arrow_function (identifier) (identifier))))))
+  (type_alias_declaration
+    (type_identifier)
+    (object_type (index_signature (identifier) (predefined_type) (type_annotation (predefined_type))))))

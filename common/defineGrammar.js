@@ -100,6 +100,7 @@ module.exports = function defineGrammar(dialect) {
       $._expressions,
       $._semicolon,
       $._identifier,
+      $._expression_name,
       $._reserved_identifier,
       $._jsx_attribute,
       $._jsx_element_name,
@@ -568,7 +569,7 @@ module.exports = function defineGrammar(dialect) {
         seq(
           '(',
           choice(
-            field('left', choice($._lhs_expression, $.parenthesized_expression)),
+            field('left', $._lhs_expression),
             seq(
               field('kind', 'var'),
               field('left', choice($.identifier, $._destructuring_pattern)),
@@ -622,7 +623,7 @@ module.exports = function defineGrammar(dialect) {
         prec.dynamic(
           -1,
           seq(
-            field('label', alias(choice($.identifier, $._reserved_identifier), $.statement_identifier)),
+            field('label', alias(choice($.identifier, $.undefined, $._reserved_identifier), $.statement_identifier)),
             ':',
             field('body', $.statement)
           )
@@ -678,8 +679,7 @@ module.exports = function defineGrammar(dialect) {
           $.subscript_expression,
           $.member_expression,
           $.parenthesized_expression,
-          $._identifier,
-          alias($._reserved_identifier, $.identifier),
+          $._expression_name,
           $.this,
           $.super,
           $.number,
@@ -825,10 +825,7 @@ module.exports = function defineGrammar(dialect) {
       arrow_function: ($) =>
         seq(
           optional('async'),
-          choice(
-            field('parameter', choice(alias($._reserved_identifier, $.identifier), $.identifier)),
-            $._call_signature
-          ),
+          choice(field('parameter', $._expression_name), $._call_signature),
           '=>',
           choice(
             field('body', $.expression),
@@ -929,28 +926,27 @@ module.exports = function defineGrammar(dialect) {
 
       non_null_expression: ($) => prec.left('member', seq(choice($.primary_expression, $.new_expression), '!')),
 
+      _identifier: ($) => choice($.identifier, alias($.undefined, $.identifier)),
+      _expression_name: ($) => choice($._identifier, alias($._reserved_identifier, $.identifier)),
+
       _lhs_expression: ($) =>
         choice(
+          $.parenthesized_expression,
           $.member_expression,
           $.subscript_expression,
-          $._identifier,
-          alias($._reserved_identifier, $.identifier),
+          $._expression_name,
           $._destructuring_pattern,
           $.non_null_expression
         ),
 
       assignment_expression: ($) =>
-        prec.right(
-          'assign',
-          seq(field('left', choice($.parenthesized_expression, $._lhs_expression)), '=', field('right', $.expression))
-        ),
+        prec.right('assign', seq(field('left', $._lhs_expression), '=', field('right', $.expression))),
 
       _augmented_assignment_lhs: ($) =>
         choice(
           $.member_expression,
           $.subscript_expression,
-          alias($._reserved_identifier, $.identifier),
-          $.identifier,
+          $._expression_name,
           $.parenthesized_expression,
           $.non_null_expression
         ),
@@ -1322,7 +1318,18 @@ module.exports = function defineGrammar(dialect) {
       template_type: ($) => seq('${', $.type, '}'),
 
       template_literal_type: ($) =>
-        seq('`', repeat(choice(alias($._template_chars, $.string_fragment), $.escape_sequence, $.template_type)), '`'),
+        seq(
+          '`',
+          repeat(
+            choice(
+              alias($._template_chars, $.string_fragment),
+              $.escape_sequence,
+              alias($._invalid_template_escape, $.escape_sequence),
+              $.template_type
+            )
+          ),
+          '`'
+        ),
 
       infer_type: ($) => prec.right(seq('infer', $._type_identifier, optional(seq('extends', $.type)))),
 
@@ -1518,14 +1525,7 @@ module.exports = function defineGrammar(dialect) {
       _index_signature_body: ($) =>
         seq(
           '[',
-          choice(
-            seq(
-              field('name', choice($.identifier, alias($._reserved_identifier, $.identifier))),
-              ':',
-              field('index_type', $.type)
-            ),
-            $.mapped_type_clause
-          ),
+          choice(seq(field('name', $._expression_name), ':', field('index_type', $.type)), $.mapped_type_clause),
           ']',
           field(
             'type',

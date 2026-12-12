@@ -156,15 +156,15 @@
         "named": true
       },
       {
+        "type": "parenthesized_expression",
+        "named": true
+      },
+      {
         "type": "rest_pattern",
         "named": true
       },
       {
         "type": "subscript_expression",
-        "named": true
-      },
-      {
-        "type": "undefined",
         "named": true
       }
     ]
@@ -255,10 +255,6 @@
       },
       {
         "type": "true",
-        "named": true
-      },
-      {
-        "type": "undefined",
         "named": true
       }
     ]
@@ -783,10 +779,6 @@
           },
           {
             "type": "subscript_expression",
-            "named": true
-          },
-          {
-            "type": "undefined",
             "named": true
           }
         ]
@@ -2147,10 +2139,6 @@
           },
           {
             "type": "subscript_expression",
-            "named": true
-          },
-          {
-            "type": "undefined",
             "named": true
           }
         ]
@@ -4375,11 +4363,11 @@
           "named": true
         },
         {
-          "type": "subscript_expression",
+          "type": "parenthesized_expression",
           "named": true
         },
         {
-          "type": "undefined",
+          "type": "subscript_expression",
           "named": true
         }
       ]
