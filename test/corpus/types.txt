@@ -406,31 +406,7 @@ const range = (document: any).selection.createRange()
         (arguments)))))
 
 =======================================
-Flow Maybe Types
-=======================================
-
-const editor: ?CodeEditor
-const miscArray: ?T[]
-
----
-
-(program
-  (lexical_declaration
-    (variable_declarator
-      (identifier)
-      (type_annotation
-        (flow_maybe_type
-          (type_identifier)))))
-  (lexical_declaration
-    (variable_declarator
-      (identifier)
-      (type_annotation
-        (flow_maybe_type
-          (array_type
-            (type_identifier)))))))
-
-=======================================
-Flow Import Types
+Import types
 =======================================
 
 import type {UserID, User} from "./User.js";
@@ -569,7 +545,7 @@ export type * as ns from './x.js';
       (string_fragment))))
 
 =======================================
-Flow Export Types
+Export types
 =======================================
 
 export type UserType = {};
@@ -892,25 +868,7 @@ class F extends G, H<T> {}
     (class_body)))
 
 =======================================
-Existential types
-=======================================
-
-let x: Array<*>
-
----
-
-(program
-  (lexical_declaration
-    (variable_declarator
-      (identifier)
-      (type_annotation
-        (generic_type
-          (type_identifier)
-          (type_arguments
-            (existential_type)))))))
-
-=======================================
-Flow Union types
+Union types with leading separators
 =======================================
 
 type U = number | string;
@@ -943,7 +901,7 @@ type Z = | "foo";
           (string_fragment))))))
 
 =======================================
-Flow Intersection types
+Intersection types
 =======================================
 
 type BrowserStats$ResourceTiming = number & string;
@@ -956,30 +914,6 @@ type BrowserStats$ResourceTiming = number & string;
     (intersection_type
       (predefined_type)
       (predefined_type))))
-
-=======================================
-Flow exact object types
-=======================================
-
-type BrowserStats = {|
-  url: string,
-  ms: number
-|}
-
----
-
-(program
-  (type_alias_declaration
-    (type_identifier)
-    (object_type
-      (property_signature
-        (property_identifier)
-        (type_annotation
-          (predefined_type)))
-      (property_signature
-        (property_identifier)
-        (type_annotation
-          (predefined_type))))))
 
 =======================================
 Literal types
@@ -1071,24 +1005,6 @@ let x: false
       (type_annotation
         (literal_type
           (false))))))
-
-=======================================
-Flow type parameter constraint syntax
-=======================================
-
-type HandlerFunction<T: Element> = void
-
----
-
-(program
-  (type_alias_declaration
-    (type_identifier)
-    (type_parameters
-      (type_parameter
-        (type_identifier)
-        (constraint
-          (type_identifier))))
-    (predefined_type)))
 
 =======================================
 Nested type arguments
@@ -1817,7 +1733,6 @@ Conditional types
 ==================================
 
 type T = X extends Y ? Z : Y
-type T = X extends ?Y ? ?X : Y
 type F<T, X, Y> = ((t: T) => X extends Y ? X : Y) extends ((t: T) => X extends Y ? Y : X) ? X : Y
 type F<T, X, Y> = (t: T) => X extends Y ? X : Y extends (t: T) => X extends Y ? Y : X ? X : Y
 type T<X, Y> = T extends X<infer Y> ? Y : X
@@ -1834,15 +1749,6 @@ type T<X> = T extends { x: infer X extends number } ? X : never;
       (type_identifier)
       (type_identifier)
       (type_identifier)
-      (type_identifier)))
-  (type_alias_declaration
-    (type_identifier)
-    (conditional_type
-      (type_identifier)
-      (flow_maybe_type
-        (type_identifier))
-      (flow_maybe_type
-        (type_identifier))
       (type_identifier)))
   (type_alias_declaration
     (type_identifier)

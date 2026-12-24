@@ -20,7 +20,7 @@ TypeScript and TSX are two different dialects (`<T>x` is a type assertion in Typ
 so this package defines two grammars: `typescript` in `typescript/` and `tsx` in `tsx/`, both generated from
 `common/defineGrammar.js`, which extends the JavaScript grammar of
 [@willbooster/tree-sitter-javascript](https://www.npmjs.com/package/@willbooster/tree-sitter-javascript), with the
-external scanner in `common/scanner.h`. The npm package bundles the base grammar in `javascript/grammar.js`, so production installs can regenerate both dialects without installing a separate JavaScript parser binary. The `tsx` grammar also parses JavaScript with [Flow](https://flow.org/) type annotations.
+external scanner in `common/scanner.h`. The npm package bundles the base grammar in `javascript/grammar.js`, so production installs can regenerate both dialects without installing a separate JavaScript parser binary.
 
 Grammar extensions must use grammar definitions and scanner sources from the same release. The Rust crate
 publishes `common/scanner.h`; the npm package publishes the matching grammar definitions. Regenerate downstream
