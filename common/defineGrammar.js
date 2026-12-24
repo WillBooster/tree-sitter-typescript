@@ -124,7 +124,6 @@ module.exports = function defineGrammar(dialect) {
         'binary_times',
         'binary_plus',
         'binary_shift',
-        'binary_compare',
         'binary_relation',
         'binary_equality',
         'bitwise_and',
@@ -142,7 +141,6 @@ module.exports = function defineGrammar(dialect) {
       [$.primary_expression, $.statement_block, 'object'],
       [$.meta_property, $.import],
       [$.import_statement, $.import],
-      [$.export_statement, $.primary_expression],
       ['new', 'generic_call'],
       [
         'postfix_type',
@@ -151,19 +149,12 @@ module.exports = function defineGrammar(dialect) {
         $.union_type,
         $.conditional_type,
         $.function_type,
-        $.constructor_type,
         'binary_relation',
         $.type_predicate,
       ],
-      // A qualified type name takes every `.` and name that follow it: `x as a.b.C` is not `(x as a.b).C`.
-      [$.nested_identifier, $.nested_type_identifier],
       [$.mapped_type_clause, $.primary_expression],
       [$.accessibility_modifier, $.primary_expression],
-      ['unary_void', $.expression],
-      [$.extends_clause, $.primary_expression],
-      ['declaration', $.expression],
       [$.predefined_type, $.unary_expression],
-      [$.tuple_type, $.array_type, $.pattern, $.type],
       [$.readonly_type, $.pattern],
       [$.readonly_type, $.primary_expression],
       [$.nested_type_identifier, $.generic_type, $.primary_type, $.lookup_type, $.type],
@@ -171,9 +162,6 @@ module.exports = function defineGrammar(dialect) {
       [$.decorator_call_expression, $.decorator],
       [$.literal_type, $.pattern],
       [$.predefined_type, $.pattern],
-      [$.new_expression, $.primary_expression],
-      [$.meta_property, $.primary_expression],
-      [$.construct_signature, $._property_name],
     ],
 
     conflicts: ($) => [
@@ -841,7 +829,7 @@ module.exports = function defineGrammar(dialect) {
             prec(
               'generic_call',
               seq(
-                field('function', choice($.primary_expression, $.new_expression, $.import)),
+                field('function', choice($.primary_expression, $.new_expression)),
                 field('type_arguments', $._type_arguments_or_adjacent),
                 choice(
                   field('arguments', choice($.arguments, $.template_string)),
@@ -886,7 +874,7 @@ module.exports = function defineGrammar(dialect) {
         prec(
           'member',
           seq(
-            field('object', choice($.primary_expression, $.new_expression, $.import)),
+            field('object', choice($.primary_expression, $.new_expression)),
             choice('.', field('optional_chain', $.optional_chain)),
             field(
               'property',
@@ -1243,17 +1231,7 @@ module.exports = function defineGrammar(dialect) {
           $.type
         ),
 
-      constructor_type: ($) =>
-        prec.left(
-          seq(
-            optional('abstract'),
-            'new',
-            field('type_parameters', optional($.type_parameters)),
-            field('parameters', $.formal_parameters),
-            '=>',
-            field('type', $.type)
-          )
-        ),
+      constructor_type: ($) => prec.left(seq(optional('abstract'), 'new', $.function_type)),
 
       template_type: ($) => seq('${', $.type, '}'),
 
@@ -1395,23 +1373,18 @@ module.exports = function defineGrammar(dialect) {
       object_type: ($) =>
         seq(
           tsx ? choice('{', '{|') : '{',
-          optional(
-            seq(
-              optional(choice(',', ';')),
-              sepBy1(
-                choice(',', $._semicolon),
-                choice(
-                  $.property_signature,
-                  $.call_signature,
-                  $.construct_signature,
-                  $.index_signature,
-                  alias($._type_method_signature, $.method_signature)
-                )
-              ),
-              optional(choice(',', $._semicolon))
-            )
-          ),
+          repeat(seq($._type_member, choice(',', $._semicolon))),
+          optional($._type_member),
           tsx ? choice('}', '|}') : '}'
+        ),
+
+      _type_member: ($) =>
+        choice(
+          $.property_signature,
+          $.call_signature,
+          $.construct_signature,
+          $.index_signature,
+          alias($._type_method_signature, $.method_signature)
         ),
 
       call_signature: ($) => $._call_signature,
@@ -1448,14 +1421,7 @@ module.exports = function defineGrammar(dialect) {
 
       constraint: ($) => seq(tsx ? choice('extends', ':') : 'extends', $.type),
 
-      construct_signature: ($) =>
-        seq(
-          optional('abstract'),
-          'new',
-          field('type_parameters', optional($.type_parameters)),
-          field('parameters', $.formal_parameters),
-          field('type', optional($.type_annotation))
-        ),
+      construct_signature: ($) => seq(optional('abstract'), 'new', $._call_signature),
 
       index_signature: ($) =>
         seq(optional(seq(field('sign', optional(choice('-', '+'))), 'readonly')), $._index_signature_body),
@@ -1513,7 +1479,7 @@ function typeOperation($, operator) {
  * @returns {SeqRule}
  */
 function commaSep1(rule) {
-  return sepBy1(',', rule);
+  return seq(rule, repeat(seq(',', rule)));
 }
 
 /**
@@ -1530,13 +1496,4 @@ function commaSep(rule) {
  */
 function trailingCommaSep(rule) {
   return optional(seq(commaSep1(rule), optional(',')));
-}
-
-/**
- * @param {RuleOrLiteral} separator
- * @param {RuleOrLiteral} rule
- * @returns {SeqRule}
- */
-function sepBy1(separator, rule) {
-  return seq(rule, repeat(seq(separator, rule)));
 }

@@ -1813,3 +1813,35 @@ class C {
             (type_annotation
               (predefined_type))))
         (statement_block)))))
+
+==================================
+Imports with a line break after the keyword
+==================================
+
+import
+{ a } from 'x'
+import // comment
+* as b from 'y'
+import
+'z'
+
+---
+
+(program
+  (import_statement
+    (import_clause
+      (named_imports
+        (import_specifier
+          (identifier))))
+    (string
+      (string_fragment)))
+  (import_statement
+    (comment)
+    (import_clause
+      (namespace_import
+        (identifier)))
+    (string
+      (string_fragment)))
+  (import_statement
+    (string
+      (string_fragment))))
