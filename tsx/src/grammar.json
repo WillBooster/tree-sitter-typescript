@@ -2955,10 +2955,6 @@
         },
         {
           "type": "SYMBOL",
-          "name": "import"
-        },
-        {
-          "type": "SYMBOL",
           "name": "call_expression"
         },
         {
@@ -4992,6 +4988,10 @@
                     {
                       "type": "SYMBOL",
                       "name": "new_expression"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "import"
                     }
                   ]
                 }

@@ -668,7 +668,6 @@ module.exports = function defineGrammar(dialect) {
           $.generator_function,
           $.class,
           $.meta_property,
-          $.import,
           $.call_expression,
           $.non_null_expression
         ),
@@ -818,7 +817,10 @@ module.exports = function defineGrammar(dialect) {
         choice(
           prec(
             'call',
-            seq(field('function', choice($.primary_expression, $.new_expression)), field('arguments', $.arguments))
+            seq(
+              field('function', choice($.primary_expression, $.new_expression, $.import)),
+              field('arguments', $.arguments)
+            )
           ),
           // Comparisons may read the same tokens, as in `a < b > (c)`, where TypeScript reads a generic call. The weight
           // outweighs the blocks of an arrow function that a comparison reading would put in `f<() => { a: { b: T } }>(x)`.

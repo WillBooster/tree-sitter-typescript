@@ -202,10 +202,6 @@
         "named": true
       },
       {
-        "type": "import",
-        "named": true
-      },
-      {
         "type": "member_expression",
         "named": true
       },
@@ -1122,6 +1118,10 @@
         "multiple": false,
         "required": true,
         "types": [
+          {
+            "type": "import",
+            "named": true
+          },
           {
             "type": "new_expression",
             "named": true
