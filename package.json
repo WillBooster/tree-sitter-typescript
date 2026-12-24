@@ -56,7 +56,7 @@
     "@types/bun": "1.4.5",
     "@vitest/browser-playwright": "5.1.2",
     "@willbooster/oxlint-config": "1.4.9",
-    "@willbooster/tree-sitter-javascript": "33.0.0",
+    "@willbooster/tree-sitter-javascript": "36.0.0",
     "@willbooster/wb": "24.6.0",
     "@willbooster/web-tree-sitter": "38.0.0",
     "lefthook": "2.3.2",

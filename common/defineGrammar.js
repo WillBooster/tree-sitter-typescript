@@ -96,7 +96,6 @@ module.exports = function defineGrammar(dialect) {
 
     inline: ($) => [
       $._statement,
-      $._single_statement,
       $._expressions,
       $._semicolon,
       $._identifier,
@@ -276,10 +275,6 @@ module.exports = function defineGrammar(dialect) {
 
       _statement: ($) => $.statement,
 
-      _single_statement: ($) => $.statement,
-
-      hash_bang_line: () => /#![^\n\r\u2028\u2029]*/,
-
       // Modules
 
       export_statement: ($) =>
@@ -307,10 +302,6 @@ module.exports = function defineGrammar(dialect) {
           seq('export', '=', $.expression, $._semicolon),
           seq('export', 'as', 'namespace', $.identifier, $._semicolon)
         ),
-
-      namespace_export: ($) => seq('*', 'as', $._module_export_name),
-
-      export_clause: ($) => seq('{', commaSep($.export_specifier), optional(','), '}'),
 
       export_specifier: ($) =>
         seq(
@@ -377,8 +368,6 @@ module.exports = function defineGrammar(dialect) {
           $.import_alias,
           $.ambient_declaration
         ),
-
-      variable_declaration: ($) => seq('var', commaSep1($.variable_declarator), $._semicolon),
 
       lexical_declaration: ($) =>
         seq(field('kind', choice('let', 'const')), commaSep1($.variable_declarator), $._semicolon),
@@ -746,8 +735,6 @@ module.exports = function defineGrammar(dialect) {
           field('right', $.expression)
         ),
 
-      array: ($) => seq('[', commaSep(optional(choice($.expression, $.spread_element))), ']'),
-
       array_pattern: ($) => seq('[', commaSep(optional(choice($.pattern, $.assignment_pattern))), ']'),
 
       _jsx_start_opening_element: ($) =>
@@ -1041,21 +1028,6 @@ module.exports = function defineGrammar(dialect) {
       type_assertion: ($) =>
         prec.left('unary_void', seq(choice($.type_arguments, seq('<', 'const', '>')), $.expression)),
 
-      template_string: ($) =>
-        seq(
-          '`',
-          repeat(
-            choice(
-              alias($._template_chars, $.string_fragment),
-              $.escape_sequence,
-              // Tagged templates may contain malformed escapes such as String.raw`\x`.
-              alias($._invalid_template_escape, $.escape_sequence),
-              $.template_substitution
-            )
-          ),
-          '`'
-        ),
-
       regex: ($) =>
         seq(
           '/',
@@ -1065,17 +1037,6 @@ module.exports = function defineGrammar(dialect) {
         ),
 
       arguments: ($) => seq('(', optional(seq(commaSep1(choice($.expression, $.spread_element)), optional(','))), ')'),
-
-      decorator: ($) =>
-        seq(
-          '@',
-          choice(
-            $.identifier,
-            alias($.decorator_member_expression, $.member_expression),
-            alias($.decorator_call_expression, $.call_expression),
-            $.parenthesized_expression
-          )
-        ),
 
       decorator_member_expression: ($) =>
         prec(
@@ -1166,8 +1127,6 @@ module.exports = function defineGrammar(dialect) {
       pattern: ($) => prec.dynamic(-1, choice($._lhs_expression, $.rest_pattern)),
 
       rest_pattern: ($) => prec.right(seq('...', $._lhs_expression)),
-
-      pair: ($) => seq(field('key', $._property_name), ':', field('value', $.expression)),
 
       pair_pattern: ($) =>
         seq(field('key', $._property_name), ':', field('value', choice($.pattern, $.assignment_pattern))),

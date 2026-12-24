@@ -1,9 +1,5 @@
 #include "tree_sitter/parser.h"
 
-// The grammar lexes template escapes, so this helper of javascript/literal.h is unused; the attribute must precede its
-// definition.
-__attribute__((unused)) static bool scan_template_escape(TSLexer *lexer, TSSymbol symbol);
-
 #include "../javascript/literal.h"
 
 enum TokenType {
