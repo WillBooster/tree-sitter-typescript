@@ -1196,7 +1196,17 @@ module.exports = function defineGrammar(dialect) {
           ...(tsx ? [$.flow_maybe_type, $.existential_type] : [])
         ),
 
-      import_type: ($) => seq($.import, '(', field('source', $.string), optional(seq(',', $.object)), ')'),
+      import_type: ($) =>
+        prec.right(
+          seq(
+            $.import,
+            '(',
+            field('source', $.string),
+            optional(seq(',', $.object)),
+            ')',
+            field('type_arguments', optional($.type_arguments))
+          )
+        ),
 
       tuple_parameter: ($) =>
         seq(

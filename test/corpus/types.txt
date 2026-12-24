@@ -3531,3 +3531,31 @@ type A = { [set in B as C]: D };
           (type_identifier))
         (type_annotation
           (type_identifier))))))
+
+==================================
+Type arguments of an imported module
+==================================
+
+type A = import('x')<B>;
+type A = typeof import('x')<B>;
+
+---
+
+(program
+  (type_alias_declaration
+    (type_identifier)
+    (import_type
+      (import)
+      (string
+        (string_fragment))
+      (type_arguments
+        (type_identifier))))
+  (type_alias_declaration
+    (type_identifier)
+    (type_query
+      (import_type
+        (import)
+        (string
+          (string_fragment))
+        (type_arguments
+          (type_identifier))))))
