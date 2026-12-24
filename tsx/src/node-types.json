@@ -36,6 +36,10 @@
         "named": true
       },
       {
+        "type": "import_statement",
+        "named": true
+      },
+      {
         "type": "interface_declaration",
         "named": true
       },
@@ -383,10 +387,6 @@
       },
       {
         "type": "if_statement",
-        "named": true
-      },
-      {
-        "type": "import_statement",
         "named": true
       },
       {
