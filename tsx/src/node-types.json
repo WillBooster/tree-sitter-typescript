@@ -272,6 +272,14 @@
         "named": true
       },
       {
+        "type": "existential_type",
+        "named": true
+      },
+      {
+        "type": "flow_maybe_type",
+        "named": true
+      },
+      {
         "type": "generic_type",
         "named": true
       },
@@ -538,7 +546,7 @@
     "named": true,
     "fields": {},
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": true,
       "types": [
         {
@@ -546,7 +554,15 @@
           "named": true
         },
         {
+          "type": "property_identifier",
+          "named": true
+        },
+        {
           "type": "statement_block",
+          "named": true
+        },
+        {
+          "type": "type",
           "named": true
         }
       ]
@@ -1792,6 +1808,11 @@
     }
   },
   {
+    "type": "existential_type",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "export_clause",
     "named": true,
     "fields": {},
@@ -2071,6 +2092,21 @@
           }
         ]
       }
+    }
+  },
+  {
+    "type": "flow_maybe_type",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "primary_type",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -6188,6 +6224,10 @@
     "named": false
   },
   {
+    "type": "{|",
+    "named": false
+  },
+  {
     "type": "|",
     "named": false
   },
@@ -6201,6 +6241,10 @@
   },
   {
     "type": "||=",
+    "named": false
+  },
+  {
+    "type": "|}",
     "named": false
   },
   {

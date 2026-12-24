@@ -18,6 +18,15 @@
       "external-files": ["common/scanner.h", "javascript/literal.h"],
       "file-types": ["tsx"],
       "injection-regex": "^(ts|typescript)$"
+    },
+    {
+      "name": "flow",
+      "camelcase": "Flow",
+      "scope": "source.js.flow",
+      "path": "tsx",
+      "external-files": ["common/scanner.h", "javascript/literal.h"],
+      "file-types": ["js"],
+      "content-regex": "@flow"
     }
   ],
   "metadata": {

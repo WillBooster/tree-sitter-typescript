@@ -13874,6 +13874,27 @@
         ]
       }
     },
+    "existential_type": {
+      "type": "STRING",
+      "value": "*"
+    },
+    "flow_maybe_type": {
+      "type": "PREC_RIGHT",
+      "value": 0,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "STRING",
+            "value": "?"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "primary_type"
+          }
+        ]
+      }
+    },
     "parenthesized_type": {
       "type": "SEQ",
       "members": [

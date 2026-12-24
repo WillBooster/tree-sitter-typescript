@@ -55,6 +55,7 @@ const TYPE_START_KEYWORDS = [
 
 const MEMBER_MODIFIERS = ['static', 'readonly', 'abstract', 'declare', 'accessor', 'async', 'get', 'set', '*'];
 
+// code-gauge-allow functionCognitiveComplexity -- The grammar's rule table is one object literal whose rules tree-sitter calls by name; splitting it would only scatter the rules.
 module.exports = function defineGrammar(dialect) {
   const tsx = dialect === 'tsx';
 
@@ -234,7 +235,14 @@ module.exports = function defineGrammar(dialect) {
       [$.expression, $.call_expression, $.instantiation_expression],
 
       [$.template_literal_type, $.template_string],
-      ...(tsx ? [[$.jsx_opening_element, $.type_parameter]] : [[$.primary_type, $.type_parameter]]),
+      ...(tsx
+        ? [
+            [$.jsx_opening_element, $.type_parameter],
+            [$.jsx_namespace_name, $.primary_type],
+            [$._tuple_label, $.readonly_type],
+            [$._tuple_label, $.index_type_query],
+          ]
+        : [[$.primary_type, $.type_parameter]]),
     ],
 
     rules: {
@@ -316,7 +324,8 @@ module.exports = function defineGrammar(dialect) {
       import_statement: ($) =>
         seq(
           'import',
-          optional('type'),
+          // Flow, which the tsx grammar also parses, imports types with `import typeof`.
+          optional(tsx ? choice('type', 'typeof') : 'type'),
           choice(seq($.import_clause, $._from_clause), $.import_require_clause, field('source', $.string)),
           optional($.import_attribute),
           $._semicolon
@@ -472,7 +481,16 @@ module.exports = function defineGrammar(dialect) {
           )
         ),
 
-      ambient_declaration: ($) => seq('declare', choice($.declaration, $._global_augmentation)),
+      ambient_declaration: ($) =>
+        seq(
+          'declare',
+          choice(
+            $.declaration,
+            $._global_augmentation,
+            // A Flow library definition types a CommonJS module's exports.
+            ...(tsx ? [seq('module', '.', alias($.identifier, $.property_identifier), ':', $.type, $._semicolon)] : [])
+          )
+        ),
 
       _global_augmentation: ($) => seq('global', $.statement_block),
 
@@ -627,8 +645,8 @@ module.exports = function defineGrammar(dialect) {
 
       // Expressions
 
-      // TypeScript rejects the annotation in `(x: T)`, but accepting it builds a smaller Wasm than
-      // `seq('(', $._expressions, ')')`.
+      // `(x: T)` is a Flow type cast, which TypeScript rejects, but accepting it in the typescript dialect too builds a
+      // smaller Wasm than `seq('(', $._expressions, ')')`.
       parenthesized_expression: ($) =>
         seq('(', choice(seq($.expression, field('type', optional($.type_annotation))), $.sequence_expression), ')'),
 
@@ -1242,7 +1260,8 @@ module.exports = function defineGrammar(dialect) {
           $.literal_type,
           $.lookup_type,
           $.template_literal_type,
-          $.import_type
+          $.import_type,
+          ...(tsx ? [$.flow_maybe_type, $.existential_type] : [])
         ),
 
       import_type: ($) => seq($.import, '(', field('source', $.string), optional(seq(',', $.object)), ')'),
@@ -1400,6 +1419,10 @@ module.exports = function defineGrammar(dialect) {
 
       _number: ($) => prec.left(1, seq(field('operator', choice('-', '+')), field('argument', $.number))),
 
+      existential_type: () => '*',
+
+      flow_maybe_type: ($) => prec.right(seq('?', $.primary_type)),
+
       parenthesized_type: ($) => seq('(', $.type, ')'),
 
       predefined_type: () =>
@@ -1427,7 +1450,7 @@ module.exports = function defineGrammar(dialect) {
 
       object_type: ($) =>
         seq(
-          '{',
+          tsx ? choice('{', '{|') : '{',
           optional(
             seq(
               optional(choice(',', ';')),
@@ -1444,7 +1467,7 @@ module.exports = function defineGrammar(dialect) {
               optional(choice(',', $._semicolon))
             )
           ),
-          '}'
+          tsx ? choice('}', '|}') : '}'
         ),
 
       call_signature: ($) => $._call_signature,
@@ -1479,7 +1502,7 @@ module.exports = function defineGrammar(dialect) {
 
       default_type: ($) => seq('=', $.type),
 
-      constraint: ($) => seq('extends', $.type),
+      constraint: ($) => seq(tsx ? choice('extends', ':') : 'extends', $.type),
 
       construct_signature: ($) =>
         seq(

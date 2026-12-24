@@ -1,8 +1,10 @@
 ==================================
-Generic function type references preserve nested bounds
+Generic function type references preserve Flow and nested bounds
 ==================================
 
+type U = string;
 type Box<T> = T;
+type FlowResult = Box<<T: U>(value: T) => T>;
 type NestedResult = Box<<T extends <V>() => V>() => T>;
 const following = 1;
 
@@ -11,10 +13,30 @@ const following = 1;
 (program
   (type_alias_declaration
     name: (type_identifier)
+    value: (predefined_type))
+  (type_alias_declaration
+    name: (type_identifier)
     type_parameters: (type_parameters
       (type_parameter
         name: (type_identifier)))
     value: (type_identifier))
+  (type_alias_declaration
+    name: (type_identifier)
+    value: (generic_type
+      name: (type_identifier)
+      type_arguments: (type_arguments
+        (function_type
+          type_parameters: (type_parameters
+            (type_parameter
+              name: (type_identifier)
+              constraint: (constraint
+                (type_identifier))))
+          parameters: (formal_parameters
+            (required_parameter
+              pattern: (identifier)
+              type: (type_annotation
+                (type_identifier))))
+          return_type: (type_identifier)))))
   (type_alias_declaration
     name: (type_identifier)
     value: (generic_type
