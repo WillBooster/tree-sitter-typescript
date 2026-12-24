@@ -337,17 +337,18 @@ let x: new < T1, T2 > ( p1, p2 ) => R;
       (identifier)
       (type_annotation
         (constructor_type
-          (type_parameters
-            (type_parameter
-              (type_identifier))
-            (type_parameter
-              (type_identifier)))
-          (formal_parameters
-            (required_parameter
-              (identifier))
-            (required_parameter
-              (identifier)))
-          (type_identifier))))))
+          (function_type
+            (type_parameters
+              (type_parameter
+                (type_identifier))
+              (type_parameter
+                (type_identifier)))
+            (formal_parameters
+              (required_parameter
+                (identifier))
+              (required_parameter
+                (identifier)))
+            (type_identifier)))))))
 
 =======================================
 Symbol types
@@ -2275,13 +2276,14 @@ type Foo<T extends new (...args: any) => any> = T;
         (type_identifier)
         (constraint
           (constructor_type
-            (formal_parameters
-              (required_parameter
-                (rest_pattern
-                  (identifier))
-                (type_annotation
-                  (predefined_type))))
-            (predefined_type)))))
+            (function_type
+              (formal_parameters
+                (required_parameter
+                  (rest_pattern
+                    (identifier))
+                  (type_annotation
+                    (predefined_type))))
+              (predefined_type))))))
     (type_identifier))
   (type_alias_declaration
     (type_identifier)
@@ -2290,13 +2292,14 @@ type Foo<T extends new (...args: any) => any> = T;
         (type_identifier)
         (constraint
           (constructor_type
-            (formal_parameters
-              (required_parameter
-                (rest_pattern
-                  (identifier))
-                (type_annotation
-                  (predefined_type))))
-            (predefined_type)))))
+            (function_type
+              (formal_parameters
+                (required_parameter
+                  (rest_pattern
+                    (identifier))
+                  (type_annotation
+                    (predefined_type))))
+              (predefined_type))))))
     (type_identifier)))
 
 ========
@@ -2314,8 +2317,9 @@ type Foo<T> = abstract new () => T;
       (type_parameter
         (type_identifier)))
     (constructor_type
-      (formal_parameters)
-      (type_identifier))))
+      (function_type
+        (formal_parameters)
+        (type_identifier)))))
 
 =========================
 Indexed Access Precedence
@@ -3205,53 +3209,60 @@ interface Registry { make: UnionFactory; merge: IntersectionFactory; conditional
   (type_alias_declaration
     name: (type_identifier)
     value: (constructor_type
-      parameters: (formal_parameters)
-      type: (union_type
-        (type_identifier)
-        (type_identifier))))
+      (function_type
+        parameters: (formal_parameters)
+        return_type: (union_type
+          (type_identifier)
+          (type_identifier)))))
   (type_alias_declaration
     name: (type_identifier)
     value: (constructor_type
-      parameters: (formal_parameters)
-      type: (intersection_type
-        (type_identifier)
-        (type_identifier))))
+      (function_type
+        parameters: (formal_parameters)
+        return_type: (intersection_type
+          (type_identifier)
+          (type_identifier)))))
   (type_alias_declaration
     name: (type_identifier)
     type_parameters: (type_parameters
       (type_parameter
         name: (type_identifier)))
     value: (constructor_type
-      parameters: (formal_parameters
-        (required_parameter
-          pattern: (identifier)
-          type: (type_annotation
-            (type_identifier))))
-      type: (conditional_type
-        left: (type_identifier)
-        right: (type_identifier)
-        consequence: (type_identifier)
-        alternative: (type_identifier))))
+      (function_type
+        parameters: (formal_parameters
+          (required_parameter
+            pattern: (identifier)
+            type: (type_annotation
+              (type_identifier))))
+        return_type: (conditional_type
+          left: (type_identifier)
+          right: (type_identifier)
+          consequence: (type_identifier)
+          alternative: (type_identifier)))))
   (type_alias_declaration
     name: (type_identifier)
     value: (constructor_type
-      parameters: (formal_parameters)
-      type: (constructor_type
+      (function_type
         parameters: (formal_parameters)
-        type: (union_type
-          (type_identifier)
-          (type_identifier)))))
+        return_type: (constructor_type
+          (function_type
+            parameters: (formal_parameters)
+            return_type: (union_type
+              (type_identifier)
+              (type_identifier)))))))
   (type_alias_declaration
     name: (type_identifier)
     value: (union_type
       (parenthesized_type
         (constructor_type
-          parameters: (formal_parameters)
-          type: (type_identifier)))
+          (function_type
+            parameters: (formal_parameters)
+            return_type: (type_identifier))))
       (parenthesized_type
         (constructor_type
-          parameters: (formal_parameters)
-          type: (type_identifier)))))
+          (function_type
+            parameters: (formal_parameters)
+            return_type: (type_identifier))))))
   (interface_declaration
     name: (type_identifier)
     body: (interface_body
