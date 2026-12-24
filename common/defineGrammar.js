@@ -934,19 +934,6 @@ module.exports = function defineGrammar(dialect) {
           $.non_null_expression
         ),
 
-      augmented_assignment_expression: ($) =>
-        prec.right(
-          'assign',
-          seq(
-            field('left', $._augmented_assignment_lhs),
-            field(
-              'operator',
-              choice('+=', '-=', '*=', '/=', '%=', '^=', '&=', '|=', '>>=', '>>>=', '<<=', '**=', '&&=', '||=', '??=')
-            ),
-            field('right', $.expression)
-          )
-        ),
-
       ternary_expression: ($) =>
         prec.right(
           'ternary',
@@ -1148,8 +1135,6 @@ module.exports = function defineGrammar(dialect) {
       _member_name: ($) => choice($._property_name, alias(choice(...MEMBER_NAME_KEYWORDS), $.property_identifier)),
 
       _reserved_identifier: () => choice(...CONTEXTUAL_KEYWORDS),
-
-      _semicolon: ($) => choice($._automatic_semicolon, ';'),
 
       accessibility_modifier: () => choice('public', 'private', 'protected'),
 
