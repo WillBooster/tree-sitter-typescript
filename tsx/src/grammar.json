@@ -585,6 +585,10 @@
         },
         {
           "type": "SYMBOL",
+          "name": "import_statement"
+        },
+        {
+          "type": "SYMBOL",
           "name": "ambient_declaration"
         }
       ]
@@ -975,10 +979,6 @@
         {
           "type": "SYMBOL",
           "name": "export_statement"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "import_statement"
         },
         {
           "type": "SYMBOL",

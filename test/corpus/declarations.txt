@@ -1845,3 +1845,26 @@ import
   (import_statement
     (string
       (string_fragment))))
+
+==================================
+Exported imports of modules by require
+==================================
+
+export import a = require('x');
+export import type b = require('y');
+
+---
+
+(program
+  (export_statement
+    (import_statement
+      (import_require_clause
+        (identifier)
+        (string
+          (string_fragment)))))
+  (export_statement
+    (import_statement
+      (import_require_clause
+        (identifier)
+        (string
+          (string_fragment))))))

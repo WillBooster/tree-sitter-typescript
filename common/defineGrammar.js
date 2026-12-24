@@ -238,7 +238,6 @@ module.exports = function defineGrammar(dialect) {
       statement: ($) =>
         choice(
           $.export_statement,
-          $.import_statement,
           $.debugger_statement,
           $.expression_statement,
           $.declaration,
@@ -354,6 +353,7 @@ module.exports = function defineGrammar(dialect) {
           $.enum_declaration,
           $.interface_declaration,
           $.import_alias,
+          $.import_statement,
           $.ambient_declaration
         ),
 
