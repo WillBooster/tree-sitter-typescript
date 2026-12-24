@@ -1426,19 +1426,18 @@ module.exports = function defineGrammar(dialect) {
       index_signature: ($) =>
         seq(optional(seq(field('sign', optional(choice('-', '+'))), 'readonly')), $._index_signature_body),
 
-      _class_index_signature: ($) => seq(optional($._member_modifiers), $._index_signature_body),
+      _class_index_signature: ($) =>
+        seq(optional($._member_modifiers), '[', $._index_parameter, ']', optional($._index_annotation)),
+
+      _index_parameter: ($) => seq(field('name', $._expression_name), ':', field('index_type', $.type)),
 
       _index_signature_body: ($) =>
-        seq(
-          '[',
-          choice(seq(field('name', $._expression_name), ':', field('index_type', $.type)), $.mapped_type_clause),
-          ']',
-          field(
-            'type',
-            optional(
-              choice($.type_annotation, $.omitting_type_annotation, $.adding_type_annotation, $.opting_type_annotation)
-            )
-          )
+        seq('[', choice($._index_parameter, $.mapped_type_clause), ']', optional($._index_annotation)),
+
+      _index_annotation: ($) =>
+        field(
+          'type',
+          choice($.type_annotation, $.omitting_type_annotation, $.adding_type_annotation, $.opting_type_annotation)
         ),
 
       tuple_type: ($) => seq('[', commaSep($._tuple_type_member), optional(','), ']'),
