@@ -1330,7 +1330,7 @@ module.exports = function defineGrammar(dialect) {
 
       mapped_type_clause: ($) =>
         seq(
-          field('name', $._type_identifier),
+          field('name', choice($._type_identifier, alias($._reserved_identifier, $.type_identifier))),
           'in',
           field('type', $.type),
           optional(seq('as', field('alias', $.type)))
