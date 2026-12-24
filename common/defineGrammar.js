@@ -645,14 +645,10 @@ module.exports = function defineGrammar(dialect) {
 
       // Expressions
 
+      // `(x: T)` is a Flow type cast, which TypeScript rejects, but accepting it in the typescript dialect too builds a
+      // smaller Wasm than `seq('(', $._expressions, ')')`.
       parenthesized_expression: ($) =>
-        seq(
-          '(',
-          tsx
-            ? choice(seq($.expression, field('type', optional($.type_annotation))), $.sequence_expression)
-            : $._expressions,
-          ')'
-        ),
+        seq('(', choice(seq($.expression, field('type', optional($.type_annotation))), $.sequence_expression), ')'),
 
       expression: ($) =>
         choice(
