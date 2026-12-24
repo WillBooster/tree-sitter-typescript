@@ -118,11 +118,11 @@ static bool scan_automatic_semicolon(TSLexer *lexer, const bool *valid_symbols, 
 
     if (lexer->lookahead == '}') {
         // A semicolon before `}` would end the members of an object type that a destructuring pattern in a typed
-        // parameter list reads as well: `type F = ({a}: {a: number}) => number;`.
+        // parameter list reads as well: `type F = ({a}: {a: number}) => number;` or `type F = ({a}?: A) => number;`.
         do {
             skip(lexer);
         } while (is_whitespace(lexer->lookahead));
-        return lexer->lookahead != ':' || valid_symbols[LOGICAL_OR];
+        return (lexer->lookahead != ':' && lexer->lookahead != '?') || valid_symbols[LOGICAL_OR];
     }
 
     if (!saw_newline) return false;
@@ -223,11 +223,12 @@ static bool scan_ternary_qmark(TSLexer *lexer) {
         return is_ascii_digit(lexer->lookahead);
     }
 
-    // The `?` of an optional parameter precedes `:`, `)`, `,`, or `=`.
+    // The `?` of an optional parameter or tuple element precedes `:`, `)`, `]`, `,`, or `=`.
     while (is_whitespace(lexer->lookahead)) advance(lexer);
     switch (lexer->lookahead) {
         case ':':
         case ')':
+        case ']':
         case ',':
         case '=':
             return false;
