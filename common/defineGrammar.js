@@ -164,7 +164,6 @@ module.exports = function defineGrammar(dialect) {
       [$.override_modifier, $.primary_expression],
       [$.decorator_call_expression, $.decorator],
       [$.literal_type, $.pattern],
-      [$.predefined_type, $.pattern],
     ],
 
     conflicts: ($) => [
@@ -199,6 +198,8 @@ module.exports = function defineGrammar(dialect) {
       [$.primary_expression, $.primary_type],
       [$.primary_expression, $.generic_type],
       [$.primary_expression, $.predefined_type],
+      [$.primary_expression, $.predefined_type, $.pattern],
+      [$.predefined_type, $.pattern],
       [$.primary_expression, $.pattern, $.primary_type],
       [$._parameter_name, $.primary_type],
       [$.pattern, $.primary_type],

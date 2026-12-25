@@ -13348,6 +13348,15 @@
     ],
     [
       "primary_expression",
+      "predefined_type",
+      "pattern"
+    ],
+    [
+      "predefined_type",
+      "pattern"
+    ],
+    [
+      "primary_expression",
       "pattern",
       "primary_type"
     ],
@@ -13736,16 +13745,6 @@
       {
         "type": "SYMBOL",
         "name": "literal_type"
-      },
-      {
-        "type": "SYMBOL",
-        "name": "pattern"
-      }
-    ],
-    [
-      {
-        "type": "SYMBOL",
-        "name": "predefined_type"
       },
       {
         "type": "SYMBOL",
