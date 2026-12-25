@@ -75,12 +75,13 @@ module.exports = function defineGrammar(dialect) {
       // read as the shift operator: `new Token<<T>() => T>()`.
       $._adjacent_type_angle,
       // Never emitted: its validity tells the scanner that a type may continue.
-      'extends',
+      $._type_continues,
     ],
 
     // The scanner emits it only if the raw text after `<<`, comments included, looks like a generic function type, so a
-    // merged state misreads a shift only before such text.
-    mergeableExternals: ($) => [$._adjacent_type_angle],
+    // merged state misreads a shift only before such text. A state that merges the validity of `_type_continues` skips the
+    // semicolon only before a `}` that `:` or `?` directly follows.
+    mergeableExternals: ($) => [$._adjacent_type_angle, $._type_continues],
 
     extras: ($) => [$.comment, /[\s\p{Zs}\uFEFF\u2028\u2029\u2060\u200B]/u],
 
@@ -1278,7 +1279,7 @@ module.exports = function defineGrammar(dialect) {
         prec.right(
           seq(
             field('left', $.type),
-            'extends',
+            choice('extends', $._type_continues),
             field('right', $.type),
             '?',
             field('consequence', $.type),

@@ -11755,8 +11755,17 @@
             }
           },
           {
-            "type": "STRING",
-            "value": "extends"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "STRING",
+                "value": "extends"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "_type_continues"
+              }
+            ]
           },
           {
             "type": "FIELD",
@@ -13846,8 +13855,8 @@
       "name": "_adjacent_type_angle"
     },
     {
-      "type": "STRING",
-      "value": "extends"
+      "type": "SYMBOL",
+      "name": "_type_continues"
     }
   ],
   "inline": [
@@ -13878,7 +13887,8 @@
     "primary_type"
   ],
   "mergeable_externals": [
-    "_adjacent_type_angle"
+    "_adjacent_type_angle",
+    "_type_continues"
   ],
   "reserved": {
     "global": [
