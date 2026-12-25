@@ -184,7 +184,6 @@ module.exports = function defineGrammar(dialect) {
       [$.assignment_expression, $.object_assignment_pattern],
       [$.labeled_statement, $._property_name],
       [$.computed_property_name, $.array],
-      [$.binary_expression, $._initializer],
       [$.class_static_block, $._property_name],
 
       [$.class],
@@ -572,12 +571,7 @@ module.exports = function defineGrammar(dialect) {
           choice(
             field('left', $._lhs_expression),
             seq(
-              field('kind', 'var'),
-              field('left', choice($.identifier, $._destructuring_pattern)),
-              optional($._initializer)
-            ),
-            seq(
-              field('kind', choice('let', 'const', 'using', seq('await', 'using'))),
+              field('kind', choice('var', 'let', 'const', 'using', seq('await', 'using'))),
               field('left', choice($.identifier, $._destructuring_pattern)),
               optional($._automatic_semicolon)
             )
