@@ -2739,10 +2739,6 @@
         },
         {
           "type": "SYMBOL",
-          "name": "new_expression"
-        },
-        {
-          "type": "SYMBOL",
           "name": "await_expression"
         },
         {
@@ -2755,23 +2751,7 @@
         },
         {
           "type": "SYMBOL",
-          "name": "type_assertion"
-        },
-        {
-          "type": "SYMBOL",
           "name": "binary_expression"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "as_expression"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "satisfies_expression"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "instantiation_expression"
         }
       ]
     },
@@ -12419,6 +12399,15 @@
       "literal_type"
     ],
     [
+      "expression",
+      "call_expression"
+    ],
+    [
+      "expression",
+      "call_expression",
+      "instantiation_expression"
+    ],
+    [
       "template_literal_type",
       "template_string"
     ],
@@ -12437,15 +12426,6 @@
     [
       "_tuple_label",
       "index_type_query"
-    ],
-    [
-      "expression",
-      "call_expression"
-    ],
-    [
-      "expression",
-      "call_expression",
-      "instantiation_expression"
     ]
   ],
   "precedences": [

@@ -59,11 +59,11 @@ const MEMBER_MODIFIERS = ['static', 'readonly', 'abstract', 'declare', 'accessor
 module.exports = function defineGrammar(dialect) {
   const tsx = dialect === 'tsx';
 
-  // An arrow function is no operand. Otherwise an assertion of an arrow function is a second reading of each generic
-  // arrow function in `<T>(a) => <T>(b) => c`, and the parse time is quadratic in the nesting depth. The tsx dialect has
-  // no assertions and builds a smaller Wasm when it accepts any expression as an operand.
+  // An arrow function is no operand of a unary operator. Otherwise an assertion of an arrow function is a second reading
+  // of each generic arrow function in `<T>(a) => <T>(b) => c`, and the parse time is quadratic in the nesting depth. The
+  // tsx dialect has no assertions and builds a smaller Wasm when it accepts any expression as an operand. Binary operators
+  // accept any expression in both, because the scanner takes the validity of `||` for the end of an expression.
   const unaryOperand = ($) => (tsx ? $.expression : $._unary_operand);
-  const binaryOperand = ($) => (tsx ? $.expression : $._binary_operand);
 
   return grammar(JavaScript, {
     name: dialect,
@@ -148,7 +148,7 @@ module.exports = function defineGrammar(dialect) {
         $.arrow_function,
       ],
       ['assign', $.primary_expression],
-      ['member', 'template_call', 'new', 'call', $.expression, ...(tsx ? [] : [$._binary_operand, $._unary_operand])],
+      ['member', 'template_call', 'new', 'call', $.expression, ...(tsx ? [] : [$._unary_operand])],
       ['declaration', 'literal', $.function_signature],
       [$.primary_expression, $.statement_block, 'object'],
       [$.meta_property, $.import],
@@ -231,6 +231,9 @@ module.exports = function defineGrammar(dialect) {
       [$._tuple_label, $.predefined_type],
       [$._tuple_label, $.literal_type],
 
+      [$.expression, $.call_expression],
+      [$.expression, $.call_expression, $.instantiation_expression],
+
       [$.template_literal_type, $.template_string],
       ...(tsx
         ? [
@@ -238,14 +241,10 @@ module.exports = function defineGrammar(dialect) {
             [$.jsx_namespace_name, $.primary_type],
             [$._tuple_label, $.readonly_type],
             [$._tuple_label, $.index_type_query],
-            [$.expression, $.call_expression],
-            [$.expression, $.call_expression, $.instantiation_expression],
           ]
         : [
             [$.primary_type, $.type_parameter],
             [$._unary_operand, $.call_expression],
-            [$._binary_operand, $.call_expression],
-            [$._binary_operand, $.call_expression, $.instantiation_expression],
           ]),
     ],
 
@@ -661,20 +660,6 @@ module.exports = function defineGrammar(dialect) {
           $.type_assertion
         ),
 
-      _binary_operand: ($) =>
-        choice(
-          $.primary_expression,
-          $.new_expression,
-          $.await_expression,
-          $.unary_expression,
-          $.update_expression,
-          $.type_assertion,
-          $.binary_expression,
-          $.as_expression,
-          $.satisfies_expression,
-          $.instantiation_expression
-        ),
-
       primary_expression: ($) =>
         choice(
           $.subscript_expression,
@@ -956,7 +941,7 @@ module.exports = function defineGrammar(dialect) {
         prec.right(
           'ternary',
           seq(
-            field('condition', binaryOperand($)),
+            field('condition', $.expression),
             alias($._ternary_qmark, '?'),
             field('consequence', $.expression),
             ':',
@@ -997,12 +982,9 @@ module.exports = function defineGrammar(dialect) {
             (associativity === 'right' ? prec.right : prec.left)(
               precedence,
               seq(
-                field(
-                  'left',
-                  operator === 'in' ? choice(binaryOperand($), $.private_property_identifier) : binaryOperand($)
-                ),
+                field('left', operator === 'in' ? choice($.expression, $.private_property_identifier) : $.expression),
                 field('operator', operator),
-                field('right', binaryOperand($))
+                field('right', $.expression)
               )
             )
           )
@@ -1025,9 +1007,9 @@ module.exports = function defineGrammar(dialect) {
           )
         ),
 
-      as_expression: ($) => prec.left('binary_relation', seq(binaryOperand($), 'as', choice('const', $.type))),
+      as_expression: ($) => prec.left('binary_relation', seq($.expression, 'as', choice('const', $.type))),
 
-      satisfies_expression: ($) => prec.left('binary_relation', seq(binaryOperand($), 'satisfies', $.type)),
+      satisfies_expression: ($) => prec.left('binary_relation', seq($.expression, 'satisfies', $.type)),
 
       // Comparisons that read the same tokens, as in `f < T > +x` written `f<T> + x`, win over an instantiation expression.
       instantiation_expression: ($) =>

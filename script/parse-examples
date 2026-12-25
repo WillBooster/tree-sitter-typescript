@@ -64,6 +64,7 @@ clone mobx https://github.com/mobxjs/mobx 781f62129da63793bb90cc6234c854c81bebe8
 clone module-federation https://github.com/module-federation/core d695f7661ef2880cf6ef33b540df94e9859a050e '/webpack/lib/template/' # MIT
 clone nest https://github.com/nestjs/nest 18326f418519b732805a8fbea0974fabf5189bf3 '/packages/' '/sample/' # MIT
 clone query https://github.com/TanStack/query 84d1a19b02762172184c47a5a7eb1beef7d25719 '/types/' # MIT
+clone query-angular https://github.com/TanStack/query af5dcd523398cc7dafa16a0fb3ca039fe2df41d3 '/package.json' '/packages/angular-query/src/utils/' # MIT
 clone react-material-ui-carousel https://github.com/Learus/react-material-ui-carousel 3357104c8d5c7ce06ea9a33a08fe460a80f2d4ef '/src/' # MIT
 clone redux https://github.com/reduxjs/redux 431c09612275e198e452b4de4bb6b41f5859bc0c # MIT
 clone type-fest https://github.com/sindresorhus/type-fest 50dae0b4fd17fadf8ce5fbd5a2cea5d1f09deef6 '/source/' # MIT OR CC0-1.0
