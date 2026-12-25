@@ -118,10 +118,12 @@ static bool scan_automatic_semicolon(TSLexer *lexer, const bool *valid_symbols, 
     if (lexer->lookahead == '}') {
         // A semicolon before `}` would end the members of an object type that a destructuring pattern in a typed
         // parameter list reads as well: `type F = ({a}: {a: number}) => number;` or `type F = ({a}?: A) => number;`.
+        // Such members are no place where a binary operator may continue, unlike the end of a block.
+        if (valid_symbols[LOGICAL_OR]) return true;
         skip(lexer);
         if (valid_symbols[TYPE_CONTINUES] && (lexer->lookahead == ':' || lexer->lookahead == '?')) return false;
         while (is_whitespace(lexer->lookahead)) skip(lexer);
-        return (lexer->lookahead != ':' && lexer->lookahead != '?') || valid_symbols[LOGICAL_OR];
+        return lexer->lookahead != ':' && lexer->lookahead != '?';
     }
 
     if (!saw_newline) return false;
