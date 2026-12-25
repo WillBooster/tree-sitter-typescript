@@ -13934,6 +13934,10 @@
     {
       "type": "SYMBOL",
       "name": "_adjacent_type_angle"
+    },
+    {
+      "type": "STRING",
+      "value": "extends"
     }
   ],
   "inline": [

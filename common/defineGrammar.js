@@ -74,6 +74,8 @@ module.exports = function defineGrammar(dialect) {
       // The first `<` of `<<` that opens type arguments with a generic function type, which the lexer would otherwise
       // read as the shift operator: `new Token<<T>() => T>()`.
       $._adjacent_type_angle,
+      // Never emitted: its validity tells the scanner that a type may continue.
+      'extends',
     ],
 
     // The scanner emits it only if the raw text after `<<`, comments included, looks like a generic function type, so a

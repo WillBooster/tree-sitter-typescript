@@ -3659,3 +3659,60 @@ let c = d<(boolean) => void>(e);
             (predefined_type)))
         (arguments
           (identifier))))))
+
+====================================================================================
+Function types whose only parameter renames a single property
+====================================================================================
+
+type A = ({ a: b }: C) => D;
+type E = { f: ({ g: h }?: { g: string }) => void };
+let i = j ? () => { return k as L } : m;
+
+---
+
+(program
+  (type_alias_declaration
+    (type_identifier)
+    (function_type
+      (formal_parameters
+        (required_parameter
+          (object_pattern
+            (pair_pattern
+              (property_identifier)
+              (identifier)))
+          (type_annotation
+            (type_identifier))))
+      (type_identifier)))
+  (type_alias_declaration
+    (type_identifier)
+    (object_type
+      (property_signature
+        (property_identifier)
+        (type_annotation
+          (function_type
+            (formal_parameters
+              (optional_parameter
+                (object_pattern
+                  (pair_pattern
+                    (property_identifier)
+                    (identifier)))
+                (type_annotation
+                  (object_type
+                    (property_signature
+                      (property_identifier)
+                      (type_annotation
+                        (predefined_type)))))))
+            (predefined_type))))))
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (ternary_expression
+        (identifier)
+        (arrow_function
+          (formal_parameters)
+          (statement_block
+            (return_statement
+              (as_expression
+                (identifier)
+                (type_identifier)))))
+        (identifier)))))
