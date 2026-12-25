@@ -76,8 +76,8 @@ module.exports = function defineGrammar(dialect) {
       $._adjacent_type_angle,
     ],
 
-    // The scanner emits it only if a bounded probe finds text shaped like a generic function type after `<<`, so a merged
-    // state that accepts only the shift misreads it only if the shifted operand has that shape.
+    // The scanner emits it only if the raw text after `<<`, comments included, looks like a generic function type, so a
+    // merged state misreads a shift only before such text.
     mergeableExternals: ($) => [$._adjacent_type_angle],
 
     extras: ($) => [$.comment, /[\s\p{Zs}\uFEFF\u2028\u2029\u2060\u200B]/u],
