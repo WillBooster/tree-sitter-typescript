@@ -200,6 +200,31 @@
                               "name": "value",
                               "content": {
                                 "type": "SYMBOL",
+                                "name": "_anonymous_declaration"
+                              }
+                            },
+                            {
+                              "type": "CHOICE",
+                              "members": [
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "_automatic_semicolon"
+                                },
+                                {
+                                  "type": "BLANK"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "SEQ",
+                          "members": [
+                            {
+                              "type": "FIELD",
+                              "name": "value",
+                              "content": {
+                                "type": "SYMBOL",
                                 "name": "expression"
                               }
                             },
@@ -9254,6 +9279,27 @@
           "value": ";"
         }
       ]
+    },
+    "_anonymous_declaration": {
+      "type": "PREC",
+      "value": 1,
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "function_expression"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "generator_function"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "class"
+          }
+        ]
+      }
     },
     "import_require_clause": {
       "type": "SEQ",

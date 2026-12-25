@@ -286,13 +286,20 @@ module.exports = function defineGrammar(dialect) {
               field('declaration', $.declaration),
               seq(
                 'default',
-                choice(field('declaration', $.declaration), seq(field('value', $.expression), $._semicolon))
+                choice(
+                  field('declaration', $.declaration),
+                  seq(field('value', $._anonymous_declaration), optional($._automatic_semicolon)),
+                  seq(field('value', $.expression), $._semicolon)
+                )
               )
             )
           ),
           seq('export', '=', $.expression, $._semicolon),
           seq('export', 'as', 'namespace', $.identifier, $._semicolon)
         ),
+
+      // Outranks the reading as an operand, which the token after the body could continue.
+      _anonymous_declaration: ($) => prec(1, choice($.function_expression, $.generator_function, $.class)),
 
       export_specifier: ($) =>
         seq(
