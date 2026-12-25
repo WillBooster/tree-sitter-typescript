@@ -352,3 +352,25 @@ class A {
           (identifier))
         (property_identifier)))))
 
+
+====================================================================================
+For-in and for-of headers with a line break after a var binding
+====================================================================================
+
+for (var a
+  of b) {}
+for (var { c }
+  in d) {}
+
+---
+
+(program
+  (for_in_statement
+    (identifier)
+    (identifier)
+    (statement_block))
+  (for_in_statement
+    (object_pattern
+      (shorthand_property_identifier_pattern))
+    (identifier)
+    (statement_block)))
