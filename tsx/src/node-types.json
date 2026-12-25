@@ -1375,7 +1375,7 @@
       },
       "name": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "type_identifier",
@@ -1887,10 +1887,6 @@
         "required": false,
         "types": [
           {
-            "type": "class",
-            "named": true
-          },
-          {
             "type": "expression",
             "named": true
           },
@@ -1970,7 +1966,11 @@
         "required": true,
         "types": [
           {
-            "type": "expression",
+            "type": "new_expression",
+            "named": true
+          },
+          {
+            "type": "primary_expression",
             "named": true
           }
         ]

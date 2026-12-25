@@ -1167,6 +1167,63 @@ async function f() { await
           (identifier))))))
 
 ================================================================================
+Blocks in a ternary expression that end with an arrow function or a bare yield
+================================================================================
+
+const f = a ? () => { return () => {} } : b;
+const g = a ? function* () { yield } : b;
+
+--------------------------------------------------------------------------------
+
+(program
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (ternary_expression
+        (identifier)
+        (arrow_function
+          (formal_parameters)
+          (statement_block
+            (return_statement
+              (arrow_function
+                (formal_parameters)
+                (statement_block)))))
+        (identifier))))
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (ternary_expression
+        (identifier)
+        (generator_function
+          (formal_parameters)
+          (statement_block
+            (expression_statement
+              (yield_expression))))
+        (identifier)))))
+
+================================================================================
+Comparisons and generic calls of a variable named async
+================================================================================
+
+async < b;
+async<T>(x);
+
+--------------------------------------------------------------------------------
+
+(program
+  (expression_statement
+    (binary_expression
+      (identifier)
+      (identifier)))
+  (expression_statement
+    (call_expression
+      (identifier)
+      (type_arguments
+        (type_identifier))
+      (arguments
+        (identifier)))))
+
+================================================================================
 Generic function types adjacent to the opening angle of type arguments
 ================================================================================
 
