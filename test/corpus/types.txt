@@ -3716,3 +3716,19 @@ let i = j ? () => { return k as L } : m;
                 (identifier)
                 (type_identifier)))))
         (identifier)))))
+
+====================================================================================
+Type parameter modifiers in any order
+====================================================================================
+
+class A<in out const T> {}
+
+---
+
+(program
+  (class_declaration
+    (type_identifier)
+    (type_parameters
+      (type_parameter
+        (type_identifier)))
+    (class_body)))

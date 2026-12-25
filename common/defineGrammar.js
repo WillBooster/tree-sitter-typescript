@@ -1073,11 +1073,13 @@ module.exports = function defineGrammar(dialect) {
           '}'
         ),
 
-      _member_modifiers: ($) => repeat1(choice($.accessibility_modifier, $.override_modifier, ...MEMBER_MODIFIERS)),
+      _member_modifiers: ($) =>
+        repeat1(
+          choice(field('decorator', $.decorator), $.accessibility_modifier, $.override_modifier, ...MEMBER_MODIFIERS)
+        ),
 
       field_definition: ($) =>
         seq(
-          repeat(field('decorator', $.decorator)),
           optional($._member_modifiers),
           field('name', $._member_name),
           optional(choice('?', '!')),
@@ -1426,9 +1428,7 @@ module.exports = function defineGrammar(dialect) {
 
       type_parameter: ($) =>
         seq(
-          optional('const'),
-          optional('in'),
-          optional('out'),
+          repeat(choice('const', 'in', 'out')),
           // A parameter may be named `out`, as in `type excludeErrors<out> = ...`.
           field('name', choice($._type_identifier, alias('out', $.type_identifier))),
           field('constraint', optional($.constraint)),
@@ -1484,13 +1484,7 @@ module.exports = function defineGrammar(dialect) {
  * @returns {RuleOrLiteral[]}
  */
 function methodHead($) {
-  return [
-    repeat(field('decorator', $.decorator)),
-    optional($._member_modifiers),
-    field('name', $._member_name),
-    optional('?'),
-    $._call_signature,
-  ];
+  return [optional($._member_modifiers), field('name', $._member_name), optional('?'), $._call_signature];
 }
 
 /**
