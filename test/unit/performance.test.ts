@@ -17,12 +17,16 @@ for (const grammar of ['typescript', 'tsx']) {
       expect(timeRatio(parser, '$ a\n'.repeat(2000), '$ a\n'.repeat(20_000), true)).toBeLessThan(18);
     });
 
-    // Quadratic parsing of the longer source takes over a minute.
-    test('parses nested generic arrow functions in linear time', { timeout: 300_000 }, () => {
-      const arrow = '<T,>(a: T) => ';
-      expect(timeRatio(parser, `${arrow.repeat(200)}b;`, `${arrow.repeat(2000)}b;`, false)).toBeLessThan(18);
+    // Quadratic parsing takes minutes.
+    test('parses nested generic arrow functions in linear time', { timeout: 600_000 }, () => {
+      expect(timeRatio(parser, nestedArrowFunctions(50), nestedArrowFunctions(500), false)).toBeLessThan(3);
     });
   });
+}
+
+// Both depths yield 5,000 functions, enough for the parse to exceed the resolution of the CPU clock on Linux.
+function nestedArrowFunctions(depth: number): string {
+  return `${'<T,>(a: T) => '.repeat(depth)}b;\n`.repeat(5000 / depth);
 }
 
 /**
