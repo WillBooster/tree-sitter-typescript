@@ -1141,9 +1141,9 @@ module.exports = function defineGrammar(dialect) {
 
       type_annotation: ($) => seq(':', $.type),
 
-      omitting_type_annotation: ($) => seq('-?:', $.type),
-      adding_type_annotation: ($) => seq('+?:', $.type),
-      opting_type_annotation: ($) => seq('?:', $.type),
+      omitting_type_annotation: ($) => seq('-', '?', ':', $.type),
+      adding_type_annotation: ($) => seq('+', '?', ':', $.type),
+      opting_type_annotation: ($) => seq('?', ':', $.type),
 
       asserts: ($) => seq('asserts', choice($.type_predicate, $.identifier, $.this)),
 

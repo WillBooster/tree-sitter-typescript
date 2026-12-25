@@ -3559,3 +3559,46 @@ type A = typeof import('x')<B>;
           (string_fragment))
         (type_arguments
           (type_identifier))))))
+
+====================================================================================
+Spaces and comments inside the optional mark of a mapped type
+====================================================================================
+
+type A = { [K in keyof B]? : C };
+type D = { [K in keyof B]-? : C };
+type E = { [K in keyof B]+ ? /* c */ : C };
+
+---
+
+(program
+  (type_alias_declaration
+    (type_identifier)
+    (object_type
+      (index_signature
+        (mapped_type_clause
+          (type_identifier)
+          (index_type_query
+            (type_identifier)))
+        (opting_type_annotation
+          (type_identifier)))))
+  (type_alias_declaration
+    (type_identifier)
+    (object_type
+      (index_signature
+        (mapped_type_clause
+          (type_identifier)
+          (index_type_query
+            (type_identifier)))
+        (omitting_type_annotation
+          (type_identifier)))))
+  (type_alias_declaration
+    (type_identifier)
+    (object_type
+      (index_signature
+        (mapped_type_clause
+          (type_identifier)
+          (index_type_query
+            (type_identifier)))
+        (adding_type_annotation
+          (comment)
+          (type_identifier))))))
