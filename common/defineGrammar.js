@@ -808,6 +808,8 @@ module.exports = function defineGrammar(dialect) {
           )
         ),
 
+      // The time to parse nested `async <T>(a) => b` is quadratic in the depth, because `async < T` is also read as a
+      // comparison. A precedence for the modifier would make it linear, but turn the valid `async < b` into an error.
       arrow_function: ($) =>
         seq(
           optional('async'),

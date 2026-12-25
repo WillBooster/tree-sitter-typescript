@@ -1202,6 +1202,28 @@ const g = a ? function* () { yield } : b;
         (identifier)))))
 
 ================================================================================
+Comparisons and generic calls of a variable named async
+================================================================================
+
+async < b;
+async<T>(x);
+
+--------------------------------------------------------------------------------
+
+(program
+  (expression_statement
+    (binary_expression
+      (identifier)
+      (identifier)))
+  (expression_statement
+    (call_expression
+      (identifier)
+      (type_arguments
+        (type_identifier))
+      (arguments
+        (identifier)))))
+
+================================================================================
 Generic function types adjacent to the opening angle of type arguments
 ================================================================================
 
