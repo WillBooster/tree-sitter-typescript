@@ -1920,3 +1920,36 @@ export default (function () {})();
           (formal_parameters)
           (statement_block)))
       (arguments))))
+
+====================================================================================
+Import equals declarations named type
+====================================================================================
+
+import type = require("a");
+import type type = require("b");
+import type = C.D;
+import type e = require("f");
+
+---
+
+(program
+  (import_statement
+    (import_require_clause
+      (identifier)
+      (string
+        (string_fragment))))
+  (import_statement
+    (import_require_clause
+      (identifier)
+      (string
+        (string_fragment))))
+  (import_alias
+    (identifier)
+    (nested_identifier
+      (identifier)
+      (property_identifier)))
+  (import_statement
+    (import_require_clause
+      (identifier)
+      (string
+        (string_fragment)))))

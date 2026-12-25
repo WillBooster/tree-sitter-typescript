@@ -9310,12 +9310,30 @@
         ]
       }
     },
+    "_import_equals_name": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "identifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "type"
+          },
+          "named": true,
+          "value": "identifier"
+        }
+      ]
+    },
     "import_require_clause": {
       "type": "SEQ",
       "members": [
         {
           "type": "SYMBOL",
-          "name": "identifier"
+          "name": "_import_equals_name"
         },
         {
           "type": "STRING",
@@ -9364,7 +9382,7 @@
         },
         {
           "type": "SYMBOL",
-          "name": "identifier"
+          "name": "_import_equals_name"
         },
         {
           "type": "STRING",

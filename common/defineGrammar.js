@@ -341,10 +341,19 @@ module.exports = function defineGrammar(dialect) {
 
       import_attribute: ($) => seq(choice('with', 'assert'), $.object),
 
-      import_require_clause: ($) => seq($.identifier, '=', 'require', '(', field('source', $.string), ')'),
+      _import_equals_name: ($) => choice($.identifier, alias('type', $.identifier)),
+
+      import_require_clause: ($) => seq($._import_equals_name, '=', 'require', '(', field('source', $.string), ')'),
 
       import_alias: ($) =>
-        seq('import', optional('type'), $.identifier, '=', choice($.identifier, $.nested_identifier), $._semicolon),
+        seq(
+          'import',
+          optional('type'),
+          $._import_equals_name,
+          '=',
+          choice($.identifier, $.nested_identifier),
+          $._semicolon
+        ),
 
       // Declarations
 
