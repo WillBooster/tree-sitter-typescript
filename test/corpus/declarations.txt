@@ -1879,6 +1879,7 @@ export default async function* () {}
 [b].c;
 export default class {}
 `d`;
+export default class {};
 export default (function () {})();
 
 ---
@@ -1908,6 +1909,10 @@ export default (function () {})();
   (expression_statement
     (template_string
       (string_fragment)))
+  (export_statement
+    (class
+      (class_body)))
+  (empty_statement)
   (export_statement
     (call_expression
       (parenthesized_expression
