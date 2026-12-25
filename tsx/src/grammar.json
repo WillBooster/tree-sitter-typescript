@@ -4625,6 +4625,18 @@
             "name": "_call_signature"
           },
           {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_automatic_semicolon"
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
+          },
+          {
             "type": "FIELD",
             "name": "body",
             "content": {
@@ -4668,6 +4680,18 @@
           {
             "type": "SYMBOL",
             "name": "_call_signature"
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_automatic_semicolon"
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
           },
           {
             "type": "FIELD",
@@ -8373,12 +8397,8 @@
                     "type": "CHOICE",
                     "members": [
                       {
-                        "type": "SYMBOL",
-                        "name": "_semicolon"
-                      },
-                      {
-                        "type": "SYMBOL",
-                        "name": "_function_signature_automatic_semicolon"
+                        "type": "STRING",
+                        "value": ";"
                       },
                       {
                         "type": "STRING",
@@ -8387,6 +8407,15 @@
                     ]
                   }
                 ]
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_terminated_method_signature"
+                },
+                "named": true,
+                "value": "method_signature"
               },
               {
                 "type": "SYMBOL",
@@ -8815,6 +8844,18 @@
           {
             "type": "SYMBOL",
             "name": "_call_signature"
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_automatic_semicolon"
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
           },
           {
             "type": "FIELD",
@@ -9342,17 +9383,8 @@
           "name": "_call_signature"
         },
         {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "_semicolon"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "_function_signature_automatic_semicolon"
-            }
-          ]
+          "type": "SYMBOL",
+          "name": "_semicolon"
         }
       ]
     },
@@ -10601,6 +10633,62 @@
         {
           "type": "SYMBOL",
           "name": "_call_signature"
+        }
+      ]
+    },
+    "_terminated_method_signature": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "FIELD",
+            "name": "decorator",
+            "content": {
+              "type": "SYMBOL",
+              "name": "decorator"
+            }
+          }
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_member_modifiers"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "FIELD",
+          "name": "name",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_member_name"
+          }
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "?"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_call_signature"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_automatic_semicolon"
         }
       ]
     },
@@ -13538,6 +13626,10 @@
       {
         "type": "STRING",
         "value": "literal"
+      },
+      {
+        "type": "SYMBOL",
+        "name": "function_signature"
       }
     ],
     [
@@ -13754,10 +13846,6 @@
     },
     {
       "type": "SYMBOL",
-      "name": "_function_signature_automatic_semicolon"
-    },
-    {
-      "type": "SYMBOL",
       "name": "_arrow_block_end"
     },
     {
@@ -13791,6 +13879,9 @@
     "pattern",
     "type",
     "primary_type"
+  ],
+  "mergeable_externals": [
+    "_adjacent_type_angle"
   ],
   "reserved": {
     "global": [
