@@ -1868,3 +1868,50 @@ export import type b = require('y');
         (identifier)
         (string
           (string_fragment))))))
+
+====================================================================================
+Statements after an anonymous default export
+====================================================================================
+
+export default function () {}
+(a)();
+export default async function* () {}
+[b].c;
+export default class {}
+`d`;
+export default (function () {})();
+
+---
+
+(program
+  (export_statement
+    (function_expression
+      (formal_parameters)
+      (statement_block)))
+  (expression_statement
+    (call_expression
+      (parenthesized_expression
+        (identifier))
+      (arguments)))
+  (export_statement
+    (generator_function
+      (formal_parameters)
+      (statement_block)))
+  (expression_statement
+    (member_expression
+      (array
+        (identifier))
+      (property_identifier)))
+  (export_statement
+    (class
+      (class_body)))
+  (expression_statement
+    (template_string
+      (string_fragment)))
+  (export_statement
+    (call_expression
+      (parenthesized_expression
+        (function_expression
+          (formal_parameters)
+          (statement_block)))
+      (arguments))))
