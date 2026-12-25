@@ -69,13 +69,16 @@ module.exports = function defineGrammar(dialect) {
       // Never emitted: its validity tells the scanner that an expression may continue.
       '||',
       $.jsx_text,
-      $._function_signature_automatic_semicolon,
       // Never emitted: its validity tells the scanner that an arrow function's block body has just ended.
       $._arrow_block_end,
       // The first `<` of `<<` that opens type arguments with a generic function type, which the lexer would otherwise
       // read as the shift operator: `new Token<<T>() => T>()`.
       $._adjacent_type_angle,
     ],
+
+    // The scanner emits it only if the raw text after `<<`, comments included, looks like a generic function type, so a
+    // merged state misreads a shift only before such text.
+    mergeableExternals: ($) => [$._adjacent_type_angle],
 
     extras: ($) => [$.comment, /[\s\p{Zs}\uFEFF\u2028\u2029\u2060\u200B]/u],
 
@@ -137,7 +140,7 @@ module.exports = function defineGrammar(dialect) {
       ],
       ['assign', $.primary_expression],
       ['member', 'template_call', 'new', 'call', $.expression],
-      ['declaration', 'literal'],
+      ['declaration', 'literal', $.function_signature],
       [$.primary_expression, $.statement_block, 'object'],
       [$.meta_property, $.import],
       [$.import_statement, $.import],
@@ -388,6 +391,7 @@ module.exports = function defineGrammar(dialect) {
             'function',
             field('name', $.identifier),
             $._call_signature,
+            optional($._automatic_semicolon),
             field('body', $.statement_block),
             optional($._automatic_semicolon)
           )
@@ -414,7 +418,7 @@ module.exports = function defineGrammar(dialect) {
           // `export default function (x: T): R;` declares an anonymous overload.
           field('name', optional($.identifier)),
           $._call_signature,
-          choice($._semicolon, $._function_signature_automatic_semicolon)
+          $._semicolon
         ),
 
       class_declaration: ($) =>
@@ -776,6 +780,7 @@ module.exports = function defineGrammar(dialect) {
             'function',
             field('name', optional($.identifier)),
             $._call_signature,
+            optional($._automatic_semicolon),
             field('body', $.statement_block)
           )
         ),
@@ -1041,7 +1046,8 @@ module.exports = function defineGrammar(dialect) {
           repeat(
             choice(
               seq($.method_definition, optional(';')),
-              seq($.method_signature, choice($._semicolon, $._function_signature_automatic_semicolon, ',')),
+              seq($.method_signature, choice(';', ',')),
+              alias($._terminated_method_signature, $.method_signature),
               $.class_static_block,
               seq(
                 choice(alias($._class_index_signature, $.index_signature), $.field_definition),
@@ -1066,16 +1072,7 @@ module.exports = function defineGrammar(dialect) {
         ),
 
       method_definition: ($) =>
-        prec.left(
-          seq(
-            repeat(field('decorator', $.decorator)),
-            optional($._member_modifiers),
-            field('name', $._member_name),
-            optional('?'),
-            $._call_signature,
-            field('body', $.statement_block)
-          )
-        ),
+        prec.left(seq(...methodHead($), optional($._automatic_semicolon), field('body', $.statement_block))),
 
       _object_method: ($) =>
         seq(
@@ -1086,14 +1083,11 @@ module.exports = function defineGrammar(dialect) {
           field('body', $.statement_block)
         ),
 
-      method_signature: ($) =>
-        seq(
-          repeat(field('decorator', $.decorator)),
-          optional($._member_modifiers),
-          field('name', $._member_name),
-          optional('?'),
-          $._call_signature
-        ),
+      method_signature: ($) => seq(...methodHead($)),
+
+      // Like `method_definition`, it contains the automatic semicolon, so the parser decides by the next token whether a
+      // body follows on the next line. A semicolon after `method_signature` would end the signature before that token.
+      _terminated_method_signature: ($) => seq(...methodHead($), $._automatic_semicolon),
 
       class_static_block: ($) => seq('static', optional($._automatic_semicolon), field('body', $.statement_block)),
 
@@ -1470,6 +1464,20 @@ module.exports = function defineGrammar(dialect) {
     },
   });
 };
+
+/**
+ * @param {GrammarSymbols<'decorator' | '_member_modifiers' | '_member_name' | '_call_signature'>} $
+ * @returns {RuleOrLiteral[]}
+ */
+function methodHead($) {
+  return [
+    repeat(field('decorator', $.decorator)),
+    optional($._member_modifiers),
+    field('name', $._member_name),
+    optional('?'),
+    $._call_signature,
+  ];
+}
 
 /**
  * A leading `|` or `&` is valid only at the start of a type, so it loses to any other reading, whatever the generic call

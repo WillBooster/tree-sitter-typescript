@@ -8,7 +8,6 @@ enum TokenType {
     TERNARY_QMARK,
     LOGICAL_OR,
     JSX_TEXT,
-    FUNCTION_SIGNATURE_AUTOMATIC_SEMICOLON,
     ARROW_BLOCK_END,
     ADJACENT_TYPE_ANGLE,
 };
@@ -105,8 +104,7 @@ static bool skip_block_comment(TSLexer *lexer, bool *saw_newline) {
 }
 
 static bool scan_automatic_semicolon(TSLexer *lexer, const bool *valid_symbols, bool *scanned_comment) {
-    lexer->result_symbol =
-        valid_symbols[AUTOMATIC_SEMICOLON] ? AUTOMATIC_SEMICOLON : FUNCTION_SIGNATURE_AUTOMATIC_SEMICOLON;
+    lexer->result_symbol = AUTOMATIC_SEMICOLON;
     lexer->mark_end(lexer);
 
     bool saw_newline = false;
@@ -153,10 +151,6 @@ static bool ends_statement_after_line_break(TSLexer *lexer, const bool *valid_sy
         case '&':
         case ':':
             return false;
-
-        // A body follows a function signature on the next line.
-        case '{':
-            return !valid_symbols[FUNCTION_SIGNATURE_AUTOMATIC_SEMICOLON];
 
         // An expression continues with a call, a subscript, or an operator, but a type or a class member ends before a
         // call signature, an index signature, the type parameters of a call signature, or a generator method.
@@ -320,7 +314,7 @@ static inline bool external_scanner_scan(TSLexer *lexer, const bool *valid_symbo
 
     if (valid_symbols[JSX_TEXT] && scan_jsx_text(lexer, JSX_TEXT)) return true;
 
-    if (valid_symbols[AUTOMATIC_SEMICOLON] || valid_symbols[FUNCTION_SIGNATURE_AUTOMATIC_SEMICOLON]) {
+    if (valid_symbols[AUTOMATIC_SEMICOLON]) {
         bool scanned_comment = false;
         if (scan_automatic_semicolon(lexer, valid_symbols, &scanned_comment)) return true;
         return !scanned_comment && valid_symbols[TERNARY_QMARK] && lexer->lookahead == '?' &&

@@ -437,3 +437,67 @@ function foo()
     (formal_parameters)
     (type_annotation
       (predefined_type))))
+
+====================================================================================
+Line breaks between a signature and a brace that starts a body or a block
+====================================================================================
+
+let limit: Limit
+{ reset() }
+
+function next(): Limit
+{}
+
+export default function (limit: Limit): void
+{}
+
+abstract class Counter {
+  abstract next(): Limit
+  reset(): void // clears the count
+  {}
+}
+
+---
+
+(program
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (type_annotation
+        (type_identifier))))
+  (statement_block
+    (expression_statement
+      (call_expression
+        (identifier)
+        (arguments))))
+  (function_declaration
+    (identifier)
+    (formal_parameters)
+    (type_annotation
+      (type_identifier))
+    (statement_block))
+  (export_statement
+    (function_expression
+      (formal_parameters
+        (required_parameter
+          (identifier)
+          (type_annotation
+            (type_identifier))))
+      (type_annotation
+        (predefined_type))
+      (statement_block)))
+  (abstract_class_declaration
+    (type_identifier)
+    (class_body
+      (method_signature
+        (property_identifier)
+        (formal_parameters)
+        (type_annotation
+          (type_identifier)))
+      (method_definition
+        (property_identifier)
+        (formal_parameters)
+        (type_annotation
+          (predefined_type))
+        (comment)
+        (statement_block)))))
