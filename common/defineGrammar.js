@@ -1480,7 +1480,7 @@ module.exports = function defineGrammar(dialect) {
 };
 
 /**
- * @param {GrammarSymbols<'decorator' | '_member_modifiers' | '_member_name' | '_call_signature'>} $
+ * @param {GrammarSymbols<'_member_modifiers' | '_member_name' | '_call_signature'>} $
  * @returns {RuleOrLiteral[]}
  */
 function methodHead($) {
