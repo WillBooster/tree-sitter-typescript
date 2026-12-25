@@ -59,6 +59,12 @@ const MEMBER_MODIFIERS = ['static', 'readonly', 'abstract', 'declare', 'accessor
 module.exports = function defineGrammar(dialect) {
   const tsx = dialect === 'tsx';
 
+  // An arrow function is no operand. Otherwise an assertion of an arrow function is a second reading of each generic
+  // arrow function in `<T>(a) => <T>(b) => c`, and the parse time is quadratic in the nesting depth. The tsx dialect has
+  // no assertions and builds a smaller Wasm when it accepts any expression as an operand.
+  const unaryOperand = ($) => (tsx ? $.expression : $._unary_operand);
+  const binaryOperand = ($) => (tsx ? $.expression : $._binary_operand);
+
   return grammar(JavaScript, {
     name: dialect,
 
@@ -142,7 +148,7 @@ module.exports = function defineGrammar(dialect) {
         $.arrow_function,
       ],
       ['assign', $.primary_expression],
-      ['member', 'template_call', 'new', 'call', $.expression],
+      ['member', 'template_call', 'new', 'call', $.expression, ...(tsx ? [] : [$._binary_operand, $._unary_operand])],
       ['declaration', 'literal', $.function_signature],
       [$.primary_expression, $.statement_block, 'object'],
       [$.meta_property, $.import],
@@ -179,6 +185,7 @@ module.exports = function defineGrammar(dialect) {
       [$.primary_expression, $._for_header],
       [$.variable_declarator, $._for_header],
       [$.array, $.array_pattern],
+      [$.primary_expression, $.object, $.object_pattern],
       [$.object, $.object_pattern],
       [$.assignment_expression, $.pattern],
       [$.assignment_expression, $.object_assignment_pattern],
@@ -224,9 +231,6 @@ module.exports = function defineGrammar(dialect) {
       [$._tuple_label, $.predefined_type],
       [$._tuple_label, $.literal_type],
 
-      [$.expression, $.call_expression],
-      [$.expression, $.call_expression, $.instantiation_expression],
-
       [$.template_literal_type, $.template_string],
       ...(tsx
         ? [
@@ -234,8 +238,15 @@ module.exports = function defineGrammar(dialect) {
             [$.jsx_namespace_name, $.primary_type],
             [$._tuple_label, $.readonly_type],
             [$._tuple_label, $.index_type_query],
+            [$.expression, $.call_expression],
+            [$.expression, $.call_expression, $.instantiation_expression],
           ]
-        : [[$.primary_type, $.type_parameter]]),
+        : [
+            [$.primary_type, $.type_parameter],
+            [$._unary_operand, $.call_expression],
+            [$._binary_operand, $.call_expression],
+            [$._binary_operand, $.call_expression, $.instantiation_expression],
+          ]),
     ],
 
     rules: {
@@ -290,7 +301,7 @@ module.exports = function defineGrammar(dialect) {
                 'default',
                 choice(
                   field('declaration', $.declaration),
-                  seq(field('value', $._anonymous_declaration), optional($._automatic_semicolon)),
+                  seq(field('value', $._anonymous_function), optional($._automatic_semicolon)),
                   seq(field('value', $.expression), $._semicolon)
                 )
               )
@@ -301,7 +312,7 @@ module.exports = function defineGrammar(dialect) {
         ),
 
       // Outranks the reading as an operand, which the token after the body could continue.
-      _anonymous_declaration: ($) => prec(1, choice($.function_expression, $.generator_function, $.class)),
+      _anonymous_function: ($) => prec(1, choice($.function_expression, $.generator_function)),
 
       export_specifier: ($) =>
         seq(
@@ -443,31 +454,11 @@ module.exports = function defineGrammar(dialect) {
       class_declaration: ($) =>
         prec.right(
           'declaration',
-          seq(
-            repeat(field('decorator', $.decorator)),
-            'class',
-            field('name', $._type_identifier),
-            field('type_parameters', optional($.type_parameters)),
-            optional($.class_heritage),
-            field('body', $.class_body),
-            optional($._automatic_semicolon)
-          )
+          seq(repeat(field('decorator', $.decorator)), $._class_tail, optional($._automatic_semicolon))
         ),
 
       abstract_class_declaration: ($) =>
-        prec(
-          'declaration',
-          seq(
-            repeat(field('decorator', $.decorator)),
-            'abstract',
-            'class',
-            // `export default abstract class {}` omits the name.
-            field('name', optional($._type_identifier)),
-            field('type_parameters', optional($.type_parameters)),
-            optional($.class_heritage),
-            field('body', $.class_body)
-          )
-        ),
+        prec('declaration', seq(repeat(field('decorator', $.decorator)), 'abstract', $._class_tail)),
 
       module: ($) => seq('module', $._module),
 
@@ -506,12 +497,7 @@ module.exports = function defineGrammar(dialect) {
 
       enum_declaration: ($) => seq(optional('const'), 'enum', field('name', $.identifier), field('body', $.enum_body)),
 
-      enum_body: ($) =>
-        seq(
-          '{',
-          optional(seq(commaSep1(choice(field('name', $._property_name), $.enum_assignment)), optional(','))),
-          '}'
-        ),
+      enum_body: ($) => seq('{', trailingCommaSep(choice(field('name', $._property_name), $.enum_assignment)), '}'),
 
       enum_assignment: ($) => seq(field('name', $._property_name), $._initializer),
 
@@ -665,6 +651,30 @@ module.exports = function defineGrammar(dialect) {
           $.arrow_function
         ),
 
+      _unary_operand: ($) =>
+        choice(
+          $.primary_expression,
+          $.new_expression,
+          $.await_expression,
+          $.unary_expression,
+          $.update_expression,
+          $.type_assertion
+        ),
+
+      _binary_operand: ($) =>
+        choice(
+          $.primary_expression,
+          $.new_expression,
+          $.await_expression,
+          $.unary_expression,
+          $.update_expression,
+          $.type_assertion,
+          $.binary_expression,
+          $.as_expression,
+          $.satisfies_expression,
+          $.instantiation_expression
+        ),
+
       primary_expression: ($) =>
         choice(
           $.subscript_expression,
@@ -764,17 +774,15 @@ module.exports = function defineGrammar(dialect) {
 
       jsx_self_closing_element: ($) => prec.dynamic(-1, seq($._jsx_start_opening_element, '/>')),
 
-      class: ($) =>
-        prec(
-          'literal',
-          seq(
-            repeat(field('decorator', $.decorator)),
-            'class',
-            field('name', optional($._type_identifier)),
-            field('type_parameters', optional($.type_parameters)),
-            optional($.class_heritage),
-            field('body', $.class_body)
-          )
+      class: ($) => prec('literal', seq(repeat(field('decorator', $.decorator)), $._class_tail)),
+
+      _class_tail: ($) =>
+        seq(
+          'class',
+          field('name', optional($._type_identifier)),
+          field('type_parameters', optional($.type_parameters)),
+          optional($.class_heritage),
+          field('body', $.class_body)
         ),
 
       class_heritage: ($) => choice(seq($.extends_clause, optional($.implements_clause)), $.implements_clause),
@@ -782,7 +790,10 @@ module.exports = function defineGrammar(dialect) {
       extends_clause: ($) => seq('extends', commaSep1($._extends_clause_single)),
 
       _extends_clause_single: ($) =>
-        seq(field('value', $.expression), field('type_arguments', optional($.type_arguments))),
+        seq(
+          field('value', choice($.primary_expression, $.new_expression)),
+          field('type_arguments', optional($._type_arguments_or_adjacent))
+        ),
 
       implements_clause: ($) => seq('implements', commaSep1($.type)),
 
@@ -887,7 +898,7 @@ module.exports = function defineGrammar(dialect) {
           )
         ),
 
-      await_expression: ($) => prec('unary_void', seq('await', $.expression)),
+      await_expression: ($) => prec('unary_void', seq('await', unaryOperand($))),
 
       member_expression: ($) =>
         prec(
@@ -945,7 +956,7 @@ module.exports = function defineGrammar(dialect) {
         prec.right(
           'ternary',
           seq(
-            field('condition', $.expression),
+            field('condition', binaryOperand($)),
             alias($._ternary_qmark, '?'),
             field('consequence', $.expression),
             ':',
@@ -986,9 +997,12 @@ module.exports = function defineGrammar(dialect) {
             (associativity === 'right' ? prec.right : prec.left)(
               precedence,
               seq(
-                field('left', operator === 'in' ? choice($.expression, $.private_property_identifier) : $.expression),
+                field(
+                  'left',
+                  operator === 'in' ? choice(binaryOperand($), $.private_property_identifier) : binaryOperand($)
+                ),
                 field('operator', operator),
-                field('right', $.expression)
+                field('right', binaryOperand($))
               )
             )
           )
@@ -999,28 +1013,28 @@ module.exports = function defineGrammar(dialect) {
           'unary_void',
           seq(
             field('operator', choice('!', '~', '-', '+', 'typeof', 'void', 'delete')),
-            field('argument', $.expression)
+            field('argument', unaryOperand($))
           )
         ),
 
       update_expression: ($) =>
         prec.left(
           choice(
-            seq(field('argument', $.expression), field('operator', choice('++', '--'))),
-            seq(field('operator', choice('++', '--')), field('argument', $.expression))
+            seq(field('argument', unaryOperand($)), field('operator', choice('++', '--'))),
+            seq(field('operator', choice('++', '--')), field('argument', unaryOperand($)))
           )
         ),
 
-      as_expression: ($) => prec.left('binary_relation', seq($.expression, 'as', choice('const', $.type))),
+      as_expression: ($) => prec.left('binary_relation', seq(binaryOperand($), 'as', choice('const', $.type))),
 
-      satisfies_expression: ($) => prec.left('binary_relation', seq($.expression, 'satisfies', $.type)),
+      satisfies_expression: ($) => prec.left('binary_relation', seq(binaryOperand($), 'satisfies', $.type)),
 
       // Comparisons that read the same tokens, as in `f < T > +x` written `f<T> + x`, win over an instantiation expression.
       instantiation_expression: ($) =>
         prec.dynamic(-1, seq($.primary_expression, field('type_arguments', $._type_arguments_or_adjacent))),
 
       type_assertion: ($) =>
-        prec.left('unary_void', seq(choice($.type_arguments, seq('<', 'const', '>')), $.expression)),
+        prec.left('unary_void', seq(choice($.type_arguments, seq('<', 'const', '>')), $._unary_operand)),
 
       regex: ($) =>
         seq(
@@ -1030,7 +1044,7 @@ module.exports = function defineGrammar(dialect) {
           optional(field('flags', $.regex_flags))
         ),
 
-      arguments: ($) => seq('(', optional(seq(commaSep1(choice($.expression, $.spread_element)), optional(','))), ')'),
+      arguments: ($) => seq('(', trailingCommaSep(choice($.expression, $.spread_element)), ')'),
 
       decorator_member_expression: ($) =>
         prec(
@@ -1107,7 +1121,7 @@ module.exports = function defineGrammar(dialect) {
 
       class_static_block: ($) => seq('static', optional($._automatic_semicolon), field('body', $.statement_block)),
 
-      formal_parameters: ($) => seq('(', optional(seq(commaSep1($._formal_parameter), optional(','))), ')'),
+      formal_parameters: ($) => seq('(', trailingCommaSep($._formal_parameter), ')'),
 
       pattern: ($) => prec.dynamic(-1, choice($._lhs_expression, $.rest_pattern)),
 
@@ -1458,7 +1472,7 @@ module.exports = function defineGrammar(dialect) {
           choice($.type_annotation, $.omitting_type_annotation, $.adding_type_annotation, $.opting_type_annotation)
         ),
 
-      tuple_type: ($) => seq('[', commaSep($._tuple_type_member), optional(','), ']'),
+      tuple_type: ($) => seq('[', trailingCommaSep($._tuple_type_member), ']'),
 
       union_type: ($) => typeOperation($, '|'),
 
@@ -1517,8 +1531,8 @@ function commaSep(rule) {
 
 /**
  * @param {RuleOrLiteral} rule
- * @returns {ChoiceRule}
+ * @returns {SeqRule}
  */
 function trailingCommaSep(rule) {
-  return optional(seq(commaSep1(rule), optional(',')));
+  return seq(repeat(seq(rule, ',')), optional(rule));
 }

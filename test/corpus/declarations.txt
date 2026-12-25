@@ -1904,13 +1904,13 @@ export default (function () {})();
         (identifier))
       (property_identifier)))
   (export_statement
-    (class
+    (class_declaration
       (class_body)))
   (expression_statement
     (template_string
       (string_fragment)))
   (export_statement
-    (class
+    (class_declaration
       (class_body)))
   (empty_statement)
   (export_statement
