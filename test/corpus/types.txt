@@ -3602,3 +3602,60 @@ type E = { [K in keyof B]+ ? /* c */ : C };
         (adding_type_annotation
           (comment)
           (type_identifier))))))
+
+====================================================================================
+Parameters without a type that are named like a predefined type
+====================================================================================
+
+type A = { notify: (any) => void, sum: (number, string?, ...object) => number };
+type B = (string) | (number)[];
+let c = d<(boolean) => void>(e);
+
+---
+
+(program
+  (type_alias_declaration
+    (type_identifier)
+    (object_type
+      (property_signature
+        (property_identifier)
+        (type_annotation
+          (function_type
+            (formal_parameters
+              (required_parameter
+                (identifier)))
+            (predefined_type))))
+      (property_signature
+        (property_identifier)
+        (type_annotation
+          (function_type
+            (formal_parameters
+              (required_parameter
+                (identifier))
+              (optional_parameter
+                (identifier))
+              (required_parameter
+                (rest_pattern
+                  (identifier))))
+            (predefined_type))))))
+  (type_alias_declaration
+    (type_identifier)
+    (union_type
+      (parenthesized_type
+        (predefined_type))
+      (array_type
+        (parenthesized_type
+          (predefined_type)))))
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (call_expression
+        (identifier)
+        (type_arguments
+          (function_type
+            (formal_parameters
+              (required_parameter
+                (identifier)))
+            (predefined_type)))
+        (arguments
+          (identifier))))))

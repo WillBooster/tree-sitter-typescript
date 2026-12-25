@@ -60,6 +60,7 @@ clone desktop https://github.com/desktop/desktop f2686bcec9239a9f8c5d53e2e90bc3a
 clone devphase https://github.com/l00k/devphase c98d8d7c66e4ddbd4c7e528f14eb0bcff637be05 '/workspaces/service/src/' # MIT
 clone effect https://github.com/Effect-TS/effect dae59779ac627a6c5ba76f1f6e9a5977d52aa2ac '/packages/effect/typetest/schema/' # MIT
 clone excalidraw https://github.com/excalidraw/excalidraw 4372494df0805507ec302026cdc69ae76b9304dc '/excalidraw-app/' '/packages/' '!/packages/excalidraw/fonts/*/index.ts' '!/packages/excalidraw/subset/*/*-wasm.ts' # MIT
+clone mobx https://github.com/mobxjs/mobx 781f62129da63793bb90cc6234c854c81bebe84b '/packages/mobx/src/' # MIT
 clone module-federation https://github.com/module-federation/core d695f7661ef2880cf6ef33b540df94e9859a050e '/webpack/lib/template/' # MIT
 clone nest https://github.com/nestjs/nest 18326f418519b732805a8fbea0974fabf5189bf3 '/packages/' '/sample/' # MIT
 clone query https://github.com/TanStack/query 84d1a19b02762172184c47a5a7eb1beef7d25719 '/types/' # MIT
