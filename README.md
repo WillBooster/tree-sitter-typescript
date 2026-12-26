@@ -95,7 +95,7 @@ In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-
 same `0x57420016` ABI requirement applies):
 
 ```sh
-cargo add willbooster-tree-sitter@57.0.1 --rename tree-sitter
+cargo add willbooster-tree-sitter@58.0.3 --rename tree-sitter
 cargo add willbooster-tree-sitter-typescript --rename tree-sitter-typescript
 ```
 
