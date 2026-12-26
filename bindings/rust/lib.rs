@@ -14,7 +14,7 @@
 //! assert!(!tree.root_node().has_error());
 //! ```
 //!
-//! Use [willbooster-tree-sitter] version 33.4.0 through 33.x, 36.0.3 through 36.x, 38.x, 52.0.2 through 52.x, or 53.x. Each generated `TSLanguage`
+//! Use [willbooster-tree-sitter] version 33.4.0 through 33.x, 36.0.3 through 36.x, 38.x, 52.0.2 through 52.x, 53.x, or 56.x. Each generated `TSLanguage`
 //! carries the WillBooster ABI (`0x57420015`), which upstream `tree-sitter` runtimes reject.
 //!
 //! [`Parser`]: https://docs.rs/willbooster-tree-sitter/53.0.0/tree_sitter/struct.Parser.html
