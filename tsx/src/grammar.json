@@ -4656,29 +4656,6 @@
           "name": "_identifier"
         },
         {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_reserved_identifier"
-              },
-              "named": true,
-              "value": "identifier"
-            },
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_async_keyword"
-              },
-              "named": true,
-              "value": "identifier"
-            }
-          ]
-        },
-        {
           "type": "SYMBOL",
           "name": "this"
         },
@@ -7788,29 +7765,6 @@
         {
           "type": "SYMBOL",
           "name": "_identifier"
-        },
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_reserved_identifier"
-              },
-              "named": true,
-              "value": "identifier"
-            },
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_async_keyword"
-              },
-              "named": true,
-              "value": "identifier"
-            }
-          ]
         },
         {
           "type": "SYMBOL",
@@ -12183,21 +12137,32 @@
   ],
   "conflicts": [
     [
-      "primary_expression",
-      "_property_name"
+      "_reserved_identifier",
+      "predefined_type"
     ],
     [
-      "primary_expression",
+      "_reserved_identifier",
+      "class_static_block"
+    ],
+    [
+      "_reserved_identifier",
+      "_for_header"
+    ],
+    [
+      "_reserved_identifier",
+      "_parameter_name"
+    ],
+    [
+      "_reserved_identifier",
+      "_object_method"
+    ],
+    [
+      "_reserved_identifier",
       "arrow_function"
     ],
     [
       "primary_expression",
-      "arrow_function",
       "_property_name"
-    ],
-    [
-      "primary_expression",
-      "_object_method"
     ],
     [
       "primary_expression",
@@ -12245,10 +12210,6 @@
       "array"
     ],
     [
-      "class_static_block",
-      "_property_name"
-    ],
-    [
       "class"
     ],
     [
@@ -12284,29 +12245,11 @@
     ],
     [
       "primary_expression",
-      "predefined_type",
-      "rest_pattern"
-    ],
-    [
-      "primary_expression",
       "primary_type"
     ],
     [
       "primary_expression",
       "generic_type"
-    ],
-    [
-      "primary_expression",
-      "predefined_type"
-    ],
-    [
-      "primary_expression",
-      "predefined_type",
-      "pattern"
-    ],
-    [
-      "predefined_type",
-      "pattern"
     ],
     [
       "primary_expression",
@@ -12631,7 +12574,7 @@
       },
       {
         "type": "SYMBOL",
-        "name": "primary_expression"
+        "name": "_reserved_identifier"
       }
     ],
     [
@@ -12651,17 +12594,7 @@
       },
       {
         "type": "SYMBOL",
-        "name": "pattern"
-      }
-    ],
-    [
-      {
-        "type": "SYMBOL",
-        "name": "readonly_type"
-      },
-      {
-        "type": "SYMBOL",
-        "name": "primary_expression"
+        "name": "_reserved_identifier"
       }
     ],
     [
@@ -12693,7 +12626,7 @@
       },
       {
         "type": "SYMBOL",
-        "name": "primary_expression"
+        "name": "_reserved_identifier"
       }
     ],
     [
@@ -12757,7 +12690,6 @@
     "_semicolon",
     "_identifier",
     "_expression_name",
-    "_reserved_identifier",
     "_jsx_attribute",
     "_jsx_element_name",
     "_jsx_child",

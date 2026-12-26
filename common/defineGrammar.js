@@ -112,7 +112,6 @@ module.exports = function defineGrammar(dialect) {
       $._semicolon,
       $._identifier,
       $._expression_name,
-      $._reserved_identifier,
       $._jsx_attribute,
       $._jsx_element_name,
       $._jsx_child,
@@ -165,21 +164,23 @@ module.exports = function defineGrammar(dialect) {
         $.type_predicate,
       ],
       [$.mapped_type_clause, $.primary_expression],
-      [$.accessibility_modifier, $.primary_expression],
+      [$.accessibility_modifier, $._reserved_identifier],
       [$.predefined_type, $.unary_expression],
-      [$.readonly_type, $.pattern],
-      [$.readonly_type, $.primary_expression],
+      [$.readonly_type, $._reserved_identifier],
       [$.nested_type_identifier, $.generic_type, $.primary_type, $.lookup_type, $.type],
-      [$.override_modifier, $.primary_expression],
+      [$.override_modifier, $._reserved_identifier],
       [$.decorator_call_expression, $.decorator],
       [$.literal_type, $.pattern],
     ],
 
     conflicts: ($) => [
+      [$._reserved_identifier, $.predefined_type],
+      [$._reserved_identifier, $.class_static_block],
+      [$._reserved_identifier, $._for_header],
+      [$._reserved_identifier, $._parameter_name],
+      [$._reserved_identifier, $._object_method],
+      [$._reserved_identifier, $.arrow_function],
       [$.primary_expression, $._property_name],
-      [$.primary_expression, $.arrow_function],
-      [$.primary_expression, $.arrow_function, $._property_name],
-      [$.primary_expression, $._object_method],
       [$.primary_expression, $.rest_pattern],
       [$.primary_expression, $.pattern],
       [$.primary_expression, $._for_header],
@@ -191,7 +192,6 @@ module.exports = function defineGrammar(dialect) {
       [$.assignment_expression, $.object_assignment_pattern],
       [$.labeled_statement, $._property_name],
       [$.computed_property_name, $.array],
-      [$.class_static_block, $._property_name],
 
       [$.class],
       [$.class, $._parameter_name],
@@ -203,12 +203,8 @@ module.exports = function defineGrammar(dialect) {
       [$.primary_expression, $._parameter_name, $.primary_type],
       [$.primary_expression, $.literal_type],
       [$.primary_expression, $.literal_type, $.rest_pattern],
-      [$.primary_expression, $.predefined_type, $.rest_pattern],
       [$.primary_expression, $.primary_type],
       [$.primary_expression, $.generic_type],
-      [$.primary_expression, $.predefined_type],
-      [$.primary_expression, $.predefined_type, $.pattern],
-      [$.predefined_type, $.pattern],
       [$.primary_expression, $.pattern, $.primary_type],
       [$._parameter_name, $.primary_type],
       [$.pattern, $.primary_type],
@@ -277,8 +273,6 @@ module.exports = function defineGrammar(dialect) {
         ),
 
       _statement: ($) => $.statement,
-
-      // Modules
 
       export_statement: ($) =>
         choice(
@@ -366,8 +360,6 @@ module.exports = function defineGrammar(dialect) {
           choice($.identifier, $.nested_identifier),
           $._semicolon
         ),
-
-      // Declarations
 
       declaration: ($) =>
         choice(
@@ -512,8 +504,6 @@ module.exports = function defineGrammar(dialect) {
       extends_type_clause: ($) =>
         seq('extends', commaSep1(field('type', choice($._type_identifier, $.nested_type_identifier, $.generic_type)))),
 
-      // Statements
-
       // The automatic semicolon after a block keeps a `{}` statement from reading as an object.
       statement_block: ($) =>
         prec.dynamic(2, prec.right(seq('{', repeat($.statement), '}', optional($._automatic_semicolon)))),
@@ -622,8 +612,6 @@ module.exports = function defineGrammar(dialect) {
           ),
           field('body', $.statement_block)
         ),
-
-      // Expressions
 
       // `(x: T)` is a Flow type cast, which TypeScript rejects, but accepting it in the typescript dialect too builds a
       // smaller Wasm than `seq('(', $._expressions, ')')`.
@@ -1050,8 +1038,6 @@ module.exports = function defineGrammar(dialect) {
           )
         ),
 
-      // Classes
-
       class_body: ($) =>
         seq(
           '{',
@@ -1150,8 +1136,6 @@ module.exports = function defineGrammar(dialect) {
           optional('readonly'),
           field('pattern', choice($.pattern, $.this))
         ),
-
-      // Types
 
       type_annotation: ($) => seq(':', $.type),
 

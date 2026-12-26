@@ -4475,6 +4475,11 @@
     }
   },
   {
+    "type": "property_identifier",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "property_signature",
     "named": true,
     "fields": {
@@ -4743,6 +4748,16 @@
     }
   },
   {
+    "type": "shorthand_property_identifier",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "shorthand_property_identifier_pattern",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "spread_element",
     "named": true,
     "fields": {},
@@ -4771,6 +4786,11 @@
         }
       ]
     }
+  },
+  {
+    "type": "statement_identifier",
+    "named": true,
+    "fields": {}
   },
   {
     "type": "string",
@@ -5197,6 +5217,11 @@
         }
       ]
     }
+  },
+  {
+    "type": "type_identifier",
+    "named": true,
+    "fields": {}
   },
   {
     "type": "type_parameter",
@@ -6061,10 +6086,6 @@
     "named": true
   },
   {
-    "type": "property_identifier",
-    "named": true
-  },
-  {
     "type": "protected",
     "named": false
   },
@@ -6099,18 +6120,6 @@
   {
     "type": "set",
     "named": false
-  },
-  {
-    "type": "shorthand_property_identifier",
-    "named": true
-  },
-  {
-    "type": "shorthand_property_identifier_pattern",
-    "named": true
-  },
-  {
-    "type": "statement_identifier",
-    "named": true
   },
   {
     "type": "static",
@@ -6163,10 +6172,6 @@
   {
     "type": "type",
     "named": false
-  },
-  {
-    "type": "type_identifier",
-    "named": true
   },
   {
     "type": "typeof",
