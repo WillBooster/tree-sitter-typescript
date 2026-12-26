@@ -166,7 +166,6 @@ module.exports = function defineGrammar(dialect) {
       [$.mapped_type_clause, $.primary_expression],
       [$.accessibility_modifier, $._reserved_identifier],
       [$.predefined_type, $.unary_expression],
-      [$.readonly_type, $.pattern],
       [$.readonly_type, $._reserved_identifier],
       [$.nested_type_identifier, $.generic_type, $.primary_type, $.lookup_type, $.type],
       [$.override_modifier, $._reserved_identifier],

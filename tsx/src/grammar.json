@@ -12594,16 +12594,6 @@
       },
       {
         "type": "SYMBOL",
-        "name": "pattern"
-      }
-    ],
-    [
-      {
-        "type": "SYMBOL",
-        "name": "readonly_type"
-      },
-      {
-        "type": "SYMBOL",
         "name": "_reserved_identifier"
       }
     ],
