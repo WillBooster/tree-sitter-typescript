@@ -1057,7 +1057,7 @@ module.exports = function defineGrammar(dialect) {
           '{',
           repeat(
             choice(
-              seq($.method_definition, optional(';')),
+              $.method_definition,
               seq($.method_signature, choice(';', ',')),
               alias($._terminated_method_signature, $.method_signature),
               $.class_static_block,
