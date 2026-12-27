@@ -113,13 +113,16 @@ module.exports = function defineGrammar(dialect) {
       $._identifier,
       $._expression_name,
       $._jsx_attribute,
-      $._jsx_element_name,
       $._jsx_child,
       $._jsx_element,
       $._jsx_attribute_name,
       $._jsx_attribute_value,
       $._jsx_identifier,
       $._lhs_expression,
+      $._destructuring_pattern,
+      $._formal_parameter,
+      $._index_annotation,
+      $._type_arguments_or_adjacent,
       $._type_identifier,
       $._jsx_start_opening_element,
     ],
@@ -528,15 +531,18 @@ module.exports = function defineGrammar(dialect) {
         seq(
           'for',
           '(',
-          choice(
-            field('initializer', choice($.lexical_declaration, $.variable_declaration, $.using_declaration)),
-            seq(field('initializer', $._expressions), ';'),
-            field('initializer', $.empty_statement)
-          ),
-          field('condition', choice(seq($._expressions, ';'), $.empty_statement)),
+          $._for_initializer,
+          $._for_condition,
           field('increment', optional($._expressions)),
           ')',
           field('body', $.statement)
+        ),
+
+      _for_initializer: ($) =>
+        choice(
+          field('initializer', choice($.lexical_declaration, $.variable_declaration, $.using_declaration)),
+          seq(field('initializer', $._expressions), ';'),
+          field('initializer', $.empty_statement)
         ),
 
       for_in_statement: ($) => seq('for', optional('await'), $._for_header, field('body', $.statement)),
@@ -802,13 +808,15 @@ module.exports = function defineGrammar(dialect) {
       arrow_function: ($) =>
         seq(
           optional('async'),
-          choice(field('parameter', $._expression_name), $._call_signature),
+          $._arrow_parameters,
           '=>',
           choice(
             field('body', $.expression),
             seq(field('body', alias($._arrow_block, $.statement_block)), optional($._arrow_block_end))
           )
         ),
+
+      _arrow_parameters: ($) => choice(field('parameter', $._expression_name), $._call_signature),
 
       _call_signature: ($) =>
         seq(
@@ -1073,7 +1081,7 @@ module.exports = function defineGrammar(dialect) {
         ),
 
       method_definition: ($) =>
-        prec.left(seq(...methodHead($), optional($._automatic_semicolon), field('body', $.statement_block))),
+        prec.left(seq($._method_head, optional($._automatic_semicolon), field('body', $.statement_block))),
 
       _object_method: ($) =>
         seq(
@@ -1084,11 +1092,14 @@ module.exports = function defineGrammar(dialect) {
           field('body', $.statement_block)
         ),
 
-      method_signature: ($) => seq(...methodHead($)),
+      method_signature: ($) => $._method_head,
+
+      _method_head: ($) =>
+        seq(optional($._member_modifiers), field('name', $._member_name), optional('?'), $._call_signature),
 
       // Like `method_definition`, it contains the automatic semicolon, so the parser decides by the next token whether a
       // body follows on the next line. A semicolon after `method_signature` would end the signature before that token.
-      _terminated_method_signature: ($) => seq(...methodHead($), $._automatic_semicolon),
+      _terminated_method_signature: ($) => seq($._method_head, $._automatic_semicolon),
 
       class_static_block: ($) => seq('static', optional($._automatic_semicolon), field('body', $.statement_block)),
 
@@ -1461,14 +1472,6 @@ module.exports = function defineGrammar(dialect) {
     },
   });
 };
-
-/**
- * @param {GrammarSymbols<'_member_modifiers' | '_member_name' | '_call_signature'>} $
- * @returns {RuleOrLiteral[]}
- */
-function methodHead($) {
-  return [optional($._member_modifiers), field('name', $._member_name), optional('?'), $._call_signature];
-}
 
 /**
  * A leading `|` or `&` is valid only at the start of a type, so it loses to any other reading, whatever the generic call
