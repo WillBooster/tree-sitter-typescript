@@ -195,6 +195,7 @@ module.exports = function defineGrammar(dialect) {
 
       [$.class],
       [$.class, $._parameter_name],
+      [$.nested_identifier, $.primary_expression],
       [$.nested_identifier, $.nested_type_identifier, $.primary_expression],
 
       [$._call_signature, $.function_type],

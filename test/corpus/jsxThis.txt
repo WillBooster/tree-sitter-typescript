@@ -1,0 +1,31 @@
+========================================
+Instance components with type arguments
+:language(tsx)
+========================================
+
+<this.Row<Item> />;
+<this.ui.List></this.ui.List>;
+
+---
+
+(program
+  (expression_statement
+    (jsx_self_closing_element
+      name: (member_expression
+        object: (this)
+        property: (property_identifier))
+      type_arguments: (type_arguments (type_identifier))))
+  (expression_statement
+    (jsx_element
+      open_tag: (jsx_opening_element
+        name: (member_expression
+          object: (member_expression
+            object: (this)
+            property: (property_identifier))
+          property: (property_identifier)))
+      close_tag: (jsx_closing_element
+        name: (member_expression
+          object: (member_expression
+            object: (this)
+            property: (property_identifier))
+          property: (property_identifier))))))
