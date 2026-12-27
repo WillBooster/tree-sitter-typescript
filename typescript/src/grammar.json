@@ -3505,8 +3505,17 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "SYMBOL",
-            "name": "jsx_identifier"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "jsx_identifier"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "this"
+              }
+            ]
           },
           "named": true,
           "value": "identifier"
@@ -3533,6 +3542,10 @@
             "content": {
               "type": "CHOICE",
               "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "this"
+                },
                 {
                   "type": "RESERVED",
                   "content": {
@@ -12137,6 +12150,10 @@
     [
       "class",
       "_parameter_name"
+    ],
+    [
+      "nested_identifier",
+      "primary_expression"
     ],
     [
       "nested_identifier",

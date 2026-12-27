@@ -67,6 +67,7 @@ clone query https://github.com/TanStack/query 84d1a19b02762172184c47a5a7eb1beef7
 clone query-angular https://github.com/TanStack/query af5dcd523398cc7dafa16a0fb3ca039fe2df41d3 '/package.json' '/packages/angular-query/src/utils/' # MIT
 clone react-material-ui-carousel https://github.com/Learus/react-material-ui-carousel 3357104c8d5c7ce06ea9a33a08fe460a80f2d4ef '/src/' # MIT
 clone redux https://github.com/reduxjs/redux 431c09612275e198e452b4de4bb6b41f5859bc0c # MIT
+clone redux-devtools https://github.com/reduxjs/redux-devtools 3498baf7cd74349634faf280d9e205b7bf99ed35 '/packages/redux-devtools-ui/src/Tabs/Tabs.tsx' # MIT
 clone type-fest https://github.com/sindresorhus/type-fest 50dae0b4fd17fadf8ce5fbd5a2cea5d1f09deef6 '/source/' # MIT OR CC0-1.0
 clone vue-core https://github.com/vuejs/core ad81e5497830228a152df858a5b0516a2e7fc42b \
   '/packages/reactivity/src/**/*.ts' '/packages/runtime-core/src/**/*.ts' '/packages/compiler-core/src/**/*.ts' \
