@@ -411,8 +411,7 @@ module.exports = function defineGrammar(dialect) {
         prec.right(
           'declaration',
           seq(
-            optional('async'),
-            'function',
+            $._function_start,
             field('name', $.identifier),
             $._call_signature,
             optional($._automatic_semicolon),
@@ -425,8 +424,7 @@ module.exports = function defineGrammar(dialect) {
         prec.right(
           'declaration',
           seq(
-            optional('async'),
-            'function',
+            $._function_start,
             '*',
             field('name', $.identifier),
             $._call_signature,
@@ -437,8 +435,7 @@ module.exports = function defineGrammar(dialect) {
 
       function_signature: ($) =>
         seq(
-          optional('async'),
-          'function',
+          $._function_start,
           // `export default function (x: T): R;` declares an anonymous overload.
           field('name', optional($.identifier)),
           $._call_signature,
@@ -479,15 +476,9 @@ module.exports = function defineGrammar(dialect) {
 
       _global_augmentation: ($) => seq('global', $.statement_block),
 
-      type_alias_declaration: ($) =>
-        seq(
-          'type',
-          field('name', $._type_identifier),
-          field('type_parameters', optional($.type_parameters)),
-          '=',
-          field('value', $.type),
-          $._semicolon
-        ),
+      _type_head: ($) => seq(field('name', $._type_identifier), field('type_parameters', optional($.type_parameters))),
+
+      type_alias_declaration: ($) => seq('type', $._type_head, '=', field('value', $.type), $._semicolon),
 
       enum_declaration: ($) => seq(optional('const'), 'enum', field('name', $.identifier), field('body', $.enum_body)),
 
@@ -498,8 +489,7 @@ module.exports = function defineGrammar(dialect) {
       interface_declaration: ($) =>
         seq(
           'interface',
-          field('name', $._type_identifier),
-          field('type_parameters', optional($.type_parameters)),
+          $._type_head,
           optional($.extends_type_clause),
           field('body', alias($.object_type, $.interface_body))
         ),
@@ -776,12 +766,13 @@ module.exports = function defineGrammar(dialect) {
 
       implements_clause: ($) => seq('implements', commaSep1($.type)),
 
+      _function_start: () => seq(optional('async'), 'function'),
+
       function_expression: ($) =>
         prec(
           'literal',
           seq(
-            optional('async'),
-            'function',
+            $._function_start,
             field('name', optional($.identifier)),
             $._call_signature,
             optional($._automatic_semicolon),
@@ -793,8 +784,7 @@ module.exports = function defineGrammar(dialect) {
         prec(
           'literal',
           seq(
-            optional('async'),
-            'function',
+            $._function_start,
             '*',
             field('name', optional($.identifier)),
             $._call_signature,
@@ -1070,10 +1060,11 @@ module.exports = function defineGrammar(dialect) {
           choice(field('decorator', $.decorator), $.accessibility_modifier, $.override_modifier, ...MEMBER_MODIFIERS)
         ),
 
+      _member_head: ($) => seq(optional($._member_modifiers), field('name', $._member_name)),
+
       field_definition: ($) =>
         seq(
-          optional($._member_modifiers),
-          field('name', $._member_name),
+          $._member_head,
           optional(choice('?', '!')),
           field('type', optional($.type_annotation)),
           optional($._initializer)
@@ -1093,8 +1084,7 @@ module.exports = function defineGrammar(dialect) {
 
       method_signature: ($) => $._method_head,
 
-      _method_head: ($) =>
-        seq(optional($._member_modifiers), field('name', $._member_name), optional('?'), $._call_signature),
+      _method_head: ($) => seq($._member_head, optional('?'), $._call_signature),
 
       // Like `method_definition`, it contains the automatic semicolon, so the parser decides by the next token whether a
       // body follows on the next line. A semicolon after `method_signature` would end the signature before that token.
