@@ -83,7 +83,7 @@ trap 'rm -rf "$tmp"' EXIT
 # because another checkout's grammar with the same name would share the compiled library.
 ln -s "$PWD" "$tmp/tree-sitter-typescript"
 printf '{"parser-directories":["%s"]}\n' "$tmp" > "$tmp/config.json"
-export TREE_SITTER_LIBDIR="$PWD/.tmp/tree-sitter-lib"
+export TREE_SITTER_LIBDIR="${2:-$tmp/lib}"
 
 # Each extension has its own grammar: `<T>x` is a type assertion in .ts files but a JSX element in .tsx files.
 for grammar_and_extension in typescript:ts tsx:tsx; do

@@ -11,17 +11,19 @@ const KillMargin = 10_000;
 // Tests that a command run from the repository root exits zero within the timeout. The command runs in its own
 // process group, which the timeout kills as a whole: a scanner stuck in a loop keeps busy the CLI that a script such
 // as script/parse-examples starts, not the direct child.
-export function testCommand(name: string, command: [string, ...string[]], timeout: number): void {
+export function testCommand(
+  name: string,
+  command: [string, ...string[]],
+  timeout: number,
+  parserLibDir = path.join(repositoryRoot, '.tmp/tree-sitter-lib')
+): void {
   test(
     name,
     async () => {
       const child = spawn(command[0], command.slice(1), {
         cwd: repositoryRoot,
         detached: true,
-        // The CLI caches compiled parsers by language name in a directory shared by every checkout and reuses one that is
-        // newer than the sources, so another checkout's parser could be tested instead of this one, also through a
-        // TREE_SITTER_LIBDIR set in the environment.
-        env: { ...process.env, TREE_SITTER_LIBDIR: `${repositoryRoot}/.tmp/tree-sitter-lib` },
+        env: { ...process.env, TREE_SITTER_LIBDIR: parserLibDir },
         stdio: ['ignore', 'pipe', 'pipe'],
       });
       let output = '';
