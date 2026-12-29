@@ -137,11 +137,9 @@ module.exports = grammar({
 
   inline: ($) => [
     $._call_signature,
-    $._formal_parameter,
     $._expressions,
     $._semicolon,
     $._reserved_identifier,
-    $._jsx_attribute,
     $._jsx_child,
     $._jsx_element,
     $._jsx_attribute_name,
@@ -149,6 +147,10 @@ module.exports = grammar({
     $._jsx_identifier,
     $._lhs_expression,
     $._object_rest_target,
+    $._destructuring_pattern,
+    $._module_export_name,
+    $._from_clause,
+    $._augmented_assignment_lhs,
   ],
 
   precedences: ($) => [
@@ -601,7 +603,7 @@ module.exports = grammar({
     jsx_element: ($) =>
       seq(field('open_tag', $.jsx_opening_element), repeat($._jsx_child), field('close_tag', $.jsx_closing_element)),
 
-    html_character_reference: () => /&(#([xX][0-9a-fA-F]{1,6}|[0-9]{1,5})|[A-Za-z]{1,30});/,
+    html_character_reference: () => /&(#([xX][0-9a-fA-F]+|[0-9]+)|[A-Za-z]+);/,
 
     jsx_expression: ($) => seq('{', optional(choice($.expression, $.sequence_expression, $.spread_element)), '}'),
 
@@ -1153,31 +1155,27 @@ module.exports = grammar({
           seq(
             optional('static'),
             choice(
-              seq(field('name', $._field_name), optional(choice($._field_initializer, sym('_line_break_after_field')))),
+              seq(field('name', $._field_name), optional(choice($._initializer, sym('_line_break_after_field')))),
               // A line break after `get` or `set` continues a getter or setter. Allowing both sentinels here tells
               // the scanner that a `*` on the next line cannot continue the member, unlike after `static`.
               seq(
                 field('name', alias(choice('get', 'set'), sym('property_identifier'))),
-                optional(
-                  choice($._field_initializer, sym('_line_break_after_modifier'), sym('_line_break_after_field'))
-                )
+                optional(choice($._initializer, sym('_line_break_after_modifier'), sym('_line_break_after_field')))
               )
             )
           ),
           // A line break after a leading `static` continues a static member; after `static static`, it ends the field.
           seq(
             field('name', alias('static', sym('property_identifier'))),
-            optional(choice($._field_initializer, sym('_line_break_after_modifier')))
+            optional(choice($._initializer, sym('_line_break_after_modifier')))
           ),
           seq(
             'static',
             field('name', alias('static', sym('property_identifier'))),
-            optional(choice($._field_initializer, sym('_line_break_after_field')))
+            optional(choice($._initializer, sym('_line_break_after_field')))
           )
         )
       ),
-
-    _field_initializer: ($) => seq('=', field('value', $.expression)),
 
     formal_parameters: ($) =>
       seq(

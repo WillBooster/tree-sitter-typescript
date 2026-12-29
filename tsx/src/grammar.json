@@ -3342,7 +3342,7 @@
     },
     "html_character_reference": {
       "type": "PATTERN",
-      "value": "&(#([xX][0-9a-fA-F]{1,6}|[0-9]{1,5})|[A-Za-z]{1,30});"
+      "value": "&(#([xX][0-9a-fA-F]+|[0-9]+)|[A-Za-z]+);"
     },
     "jsx_expression": {
       "type": "SEQ",
@@ -7496,23 +7496,6 @@
               "type": "BLANK"
             }
           ]
-        }
-      ]
-    },
-    "_field_initializer": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "STRING",
-          "value": "="
-        },
-        {
-          "type": "FIELD",
-          "name": "value",
-          "content": {
-            "type": "SYMBOL",
-            "name": "expression"
-          }
         }
       ]
     },
@@ -12575,7 +12558,6 @@
     "_jsx_identifier",
     "_lhs_expression",
     "_destructuring_pattern",
-    "_formal_parameter",
     "_index_annotation",
     "_type_arguments_or_adjacent",
     "_type_identifier",
