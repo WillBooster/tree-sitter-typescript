@@ -83,7 +83,13 @@ trap 'rm -rf "$tmp"' EXIT
 # because another checkout's grammar with the same name would share the compiled library.
 ln -s "$PWD" "$tmp/tree-sitter-typescript"
 printf '{"parser-directories":["%s"]}\n' "$tmp" > "$tmp/config.json"
-export TREE_SITTER_LIBDIR="${2:-$tmp/lib}"
+# GitHub Actions runs the corpus and examples against a fixed checkout. Locally, an edit
+# during a corpus build can be older than the compiled library and escape the CLI's mtime check.
+if [[ ${GITHUB_ACTIONS:-} == true ]]; then
+  export TREE_SITTER_LIBDIR="$PWD/.tmp/tree-sitter-lib"
+else
+  export TREE_SITTER_LIBDIR="$tmp/lib"
+fi
 
 # Each extension has its own grammar: `<T>x` is a type assertion in .ts files but a JSX element in .tsx files.
 for grammar_and_extension in typescript:ts tsx:tsx; do
