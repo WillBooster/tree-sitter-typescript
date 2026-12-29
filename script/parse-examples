@@ -75,19 +75,31 @@ clone vue-core https://github.com/vuejs/core ad81e5497830228a152df858a5b0516a2e7
 clone vscode https://github.com/microsoft/vscode 12dc71b304d560398c1c991e9ebad13e917dcc38 # MIT
 clone zod https://github.com/colinhacks/zod 9758cb66f47e82328f80ca59974dad0707f9ed48 '/packages/zod/src/' '!/packages/zod/src/**/tests/' # MIT
 
-tmp=$(mktemp -d)
+mkdir -p .tmp
+tmp=$(mktemp -d .tmp/parse-examples.XXXXXX)
 trap 'rm -rf "$tmp"' EXIT
+
+# The CLI discovers scopes only in tree-sitter-* directories. Limit discovery to this checkout
+# because another checkout's grammar with the same name would share the compiled library.
+ln -s "$PWD" "$tmp/tree-sitter-typescript"
+printf '{"parser-directories":["%s"]}\n' "$tmp" > "$tmp/config.json"
+# GitHub Actions runs the corpus and examples against a fixed checkout. Locally, an edit
+# during a corpus build can be older than the compiled library and escape the CLI's mtime check.
+if [[ ${GITHUB_ACTIONS:-} == true ]]; then
+  export TREE_SITTER_LIBDIR="$PWD/.tmp/tree-sitter-lib"
+else
+  export TREE_SITTER_LIBDIR="$tmp/lib"
+fi
 
 # Each extension has its own grammar: `<T>x` is a type assertion in .ts files but a JSX element in .tsx files.
 for grammar_and_extension in typescript:ts tsx:tsx; do
   grammar=${grammar_and_extension%:*}
-  find examples -type f -name "*.${grammar_and_extension#*:}" -print | LC_ALL=C sort > "$tmp/files"
-  # `parse --grammar-path` would recompile the parser for every file.
-  script/tree-sitter build -o "$tmp/$grammar.parser" "$grammar"
+  extension=${grammar_and_extension#*:}
+  find examples -type f -name "*.$extension" -print | LC_ALL=C sort > "$tmp/files"
   # The CLI exits non-zero whenever a file fails, so the output decides success. `--time` makes it print
   # a line for each file, including files that exceed `--timeout` (30 s), which bounds a runaway parse. The
   # largest example (8 MB) takes about 1 s on Apple silicon and over 2 s on GitHub's Intel macOS runners.
-  script/tree-sitter parse --lib-path "$tmp/$grammar.parser" --lang-name "$grammar" -q -s --time --timeout 30000000 \
+  script/tree-sitter parse --config-path "$tmp/config.json" --scope "source.$extension" -q -s --time --timeout 30000000 \
     --paths "$tmp/files" > "$tmp/$grammar" || true
   if ! grep -q '^Total parses' "$tmp/$grammar"; then
     cat "$tmp/$grammar" >&2
