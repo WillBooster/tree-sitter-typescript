@@ -6,16 +6,39 @@
 set -euo pipefail
 
 check=false
+parallel=false
 if [[ ${1-} == --check ]]; then
   check=true
+  # Only the test runner can stop the entire process group on interruption or timeout.
+  if [[ ${2-} == --private-process-group ]]; then
+    parallel=true
+  fi
 fi
 
-# Each example repository is pinned to a commit so that the list of failures changes only with the grammar.
-# Moving a pin requires running this script without --check to update the list. The checkouts under
-# examples/ belong to this script: local changes there are discarded so that the pinned files are parsed.
-# Arguments after the commit are sparse-checkout patterns; only the files they match are downloaded.
-# The hosts occasionally answer with a server error, so each fetch is retried in place.
+pids=()
 clone() {
+  if [[ $parallel == false ]]; then
+    prepareCheckout "$@"
+    return
+  fi
+  if ((${#pids[@]} == 5)); then
+    waitForCheckouts
+  fi
+  prepareCheckout "$@" &
+  pids+=("$!")
+}
+
+waitForCheckouts() {
+  local pid status=0
+  for pid in "${pids[@]}"; do
+    wait "$pid" || status=1
+  done
+  pids=()
+  return "$status"
+}
+
+# The checkouts under examples/ belong to this script. Local changes there are discarded.
+prepareCheckout() {
   local dir=examples/$1 url=$2 commit=$3
   shift 3
   if [[ ! -d $dir/.git ]]; then
@@ -74,6 +97,10 @@ clone vue-core https://github.com/vuejs/core ad81e5497830228a152df858a5b0516a2e7
   '!**/__tests__/**' # MIT
 clone vscode https://github.com/microsoft/vscode 12dc71b304d560398c1c991e9ebad13e917dcc38 # MIT
 clone zod https://github.com/colinhacks/zod 9758cb66f47e82328f80ca59974dad0707f9ed48 '/packages/zod/src/' '!/packages/zod/src/**/tests/' # MIT
+
+if [[ $parallel == true ]]; then
+  waitForCheckouts
+fi
 
 mkdir -p .tmp
 tmp=$(mktemp -d .tmp/parse-examples.XXXXXX)
