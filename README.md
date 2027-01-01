@@ -154,8 +154,9 @@ After changing the grammar or `tree-sitter.json`, run `bun run generate` and com
 
 On GitHub Actions, the native corpus and example tests share compiled parsers in `.tmp/tree-sitter-lib`.
 Locally, `script/parse-examples` builds fresh parsers in a temporary directory so edits during a corpus
-build cannot leave it with a stale parser. `mise.toml` sets `TREE_SITTER_LIBDIR` to `.tmp/tree-sitter-lib`
-so other `tree-sitter` commands use this checkout's parsers.
+build cannot leave it with a stale parser. The corpus tests and `mise.toml` set `TREE_SITTER_LIBDIR`
+to `.tmp/tree-sitter-lib` so deleting the checkout also removes its compiled parsers. The CLI
+distinguishes parsers by source path even in a shared cache.
 
 CI also runs these tests on Linux arm64, where the Rust binding compiles the parsers natively, and fuzzes
 both parsers with libFuzzer and sanitizers (`.github/workflows/robustness.yml`).
