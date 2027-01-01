@@ -106,8 +106,7 @@ mkdir -p .tmp
 tmp=$(mktemp -d .tmp/parse-examples.XXXXXX)
 trap 'rm -rf "$tmp"' EXIT
 
-# The CLI discovers scopes only in tree-sitter-* directories. Limit discovery to this checkout
-# because another checkout's grammar with the same name would share the compiled library.
+# The CLI discovers scopes only in tree-sitter-* directories.
 ln -s "$PWD" "$tmp/tree-sitter-typescript"
 printf '{"parser-directories":["%s"]}\n' "$tmp" > "$tmp/config.json"
 # GitHub Actions runs the corpus and examples against a fixed checkout. Locally, an edit
