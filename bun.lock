@@ -11,7 +11,7 @@
         "@types/bun": "1.5.0",
         "@vitest/browser-playwright": "5.1.2",
         "@willbooster/oxlint-config": "1.4.9",
-        "@willbooster/tree-sitter-javascript": "46.0.0",
+        "@willbooster/tree-sitter-javascript": "48.0.0",
         "@willbooster/wb": "26.5.1",
         "@willbooster/web-tree-sitter": "63.0.0",
         "lefthook": "2.3.3",
@@ -360,7 +360,7 @@
 
     "@willbooster/shared-lib": ["@willbooster/shared-lib@10.18.0", "", {}, "sha512-R3wgsiueBaFvWU/uj8JXCvq3nkRQPfsb7j2ShZlkgAHYodiOBQt13kXuj/kDiEI9YJTdn9b0UvchuV3JBootOw=="],
 
-    "@willbooster/tree-sitter-javascript": ["@willbooster/tree-sitter-javascript@46.0.0", "", { "peerDependencies": { "@willbooster/web-tree-sitter": ">=60.0.3" }, "optionalPeers": ["@willbooster/web-tree-sitter"] }, "sha512-b+1rXN/OI+P9TEHEHp3TLDRiDmKoIcTMN3ec/TPWuR6rfRC9WA5su3XOa+aEprzoSf7cM/K6w5IMvfhzijG2Zg=="],
+    "@willbooster/tree-sitter-javascript": ["@willbooster/tree-sitter-javascript@48.0.0", "", { "peerDependencies": { "@willbooster/web-tree-sitter": ">=63.0.0" }, "optionalPeers": ["@willbooster/web-tree-sitter"] }, "sha512-hfKJORVlA9cqSeVfMYqBR9m9YI/XSlessuMfV1oV9TZbaz+kvOtPaKMBNJQQXD8QSM0KPaD9VMNxbcgAl9dyZQ=="],
 
     "@willbooster/wb": ["@willbooster/wb@26.5.1", "", { "dependencies": { "code-gauge": "15.0.2" }, "bin": { "wb": "bin/index.js" } }, "sha512-3SPtUNB7d7rsiRotuelCiUp0tUxScbOl/EYeTXmBfFjxg+jy8NFWzux7z2cnRRdNMq0+TrepgjFpzdQ4M/3ewA=="],
 
